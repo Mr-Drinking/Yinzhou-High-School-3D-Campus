@@ -96,7 +96,7 @@ function paintWorld(ctx, level, rng, view) {
     [-47, -48, 36, -40], [-45, 40, 43, 61], [-27, 58, 29, 112], [-57, 20, -30, 25.5], [-30.5, -40, -16.5, 40], [17.5, -40, 36.5, 40],
     [36, -48, 43, 50], [115, -48, 127, 68], [28, 61, 120, 69.5], [149, -47, 160, 13], [153, -47.5, 312, -40], [160, -53, 226, -46.5], [160, -116, 168, -50], [219, -116, 232, -46], [224, -232, 232, -46],
     [100, -210, 224, -128], [95, -122, 131, -101], [90, -101, 141, -90.5], [116, -65.5, 165, -57], [-49, -127.5, 97, -117.5], [93, -236, 100, -117], [160, 14, 300, 18.5], [293, -48, 346, 12],
-    [271, -230, 285, -50], [381, -205, 396, -72], [-152, -180, -147, -48], [-152, -50.3, -75, -46], [-62.5, -131, -47, -118], [-62, -48, -47, -30], [-148, -182, -60, -176.5],
+    [271, -230, 285, -50], [381, -205, 396, -72], [-146.8, -50.3, -75, -46], [-62.5, -131, -47, -118], [-62, -48, -47, -30], [-148, -182, -60, -176.5],
     [-110, -48, -60, -42], [-123, -11, -94, -6.5], [100, -128, 168, -116], [232, -216, 271, -212], [311, -52, 346, -40]
   ];
   for (const p of paved) R(ctx, p[0], p[1], p[2], p[3], pave);
@@ -115,19 +115,25 @@ function paintWorld(ctx, level, rng, view) {
     strokeLine(ctx, [[96.5, -120], [96.5, -234]], 5, 'rgb(128,130,134)');
   }
   /* lawns */
-  const lawns = [[-15.5, -40, 17, 39.5], [-12, 61.5, 18, 91], [-135, -46, -124, -27], [-106, -46, -62, -26], [-90, -24, -62, -8], [-178, -120, -153, -50], [-178, -176, -153, -150], [60, -236, 92, -188],
+  const lawns = [[-15.5, -40, 17, 39.5], [-12, 61.5, 18, 91], [-135, -46, -124, -27], [-106, -46, -62, -26], [-90, -24, -62, -8], [-186.4, -100.8, -156.2, -52], [-186.4, -152, -156.2, -124.6], [-158.6, -122.4, -156.2, -101], [60, -236, 92, -188],
   [100, -128, 150, -118], [176, -128, 219, -117], [398, -210, 440, -188], [300, -250, 390, -232], [60, 72, 112, 100], [-60, -30, -46, -8]];
   for (const p of lawns) R(ctx, p[0], p[1], p[2], p[3], lawn);
   if (level === 0) {
     // mowing stripes on the main lawn
     for (let z = -40; z < 39.5; z += 8) { ctx.fillStyle = 'rgba(140,200,80,0.16)'; ctx.fillRect(-15.5, z, 32.5, 4); }
-    // school farm plots west of the labs
-    // the school farm west of the 科艺楼 (satellite + 2026 footage): soil plots, the rapeseed patch, paths and the capsule's pad
-    R(ctx, -199, -154, -166, -116, 'rgb(132,108,82)');
-    for (let z = -153; z < -117; z += 2.2) R(ctx, -198, z, -167, z + 1.2, 'rgb(98,134,72)');
-    R(ctx, -183, -114, -148.5, -97.5, 'rgb(150,170,62)');
-    for (let k = 0; k < 560; k++) { ctx.fillStyle = 'rgba(' + (224 + rng() * 24 | 0) + ',' + (200 + rng() * 26 | 0) + ',40,0.85)'; ctx.fillRect(-183 + rng() * 34.5, -114 + rng() * 16.5, 0.5, 0.5); }
-    R(ctx, -161.5, -78, -152.5, -68.5, pave); R(ctx, -158.6, -150, -157, -114, pave); R(ctx, -165, -116, -148.5, -114, pave);
+    /* west garden, as filmed in 2024-09 and in spring 2026: the campus road runs past the 课间物语 terraces and under the 回廊;
+       west of it the rapeseed field and the fenced vegetable plot lie between brick paths, the capsule's pad at the foot of the tail */
+    const cRoad = 'rgb(126,128,132)', brickP = 'rgb(170,112,96)', pale = 'rgb(198,194,186)', rape = 'rgb(168,176,60)';
+    strokeLine(ctx, [[-153, -182], [-153, -126], [-153.4, -110], [-153.4, -64], [-151.5, -53], [-146, -48.2]], 5.2, cRoad);
+    R(ctx, -151.2, -115.6, -146.8, -107.8, pave);                                             // entrance forecourt between the two terraces
+    R(ctx, -169.2, -102.2, -161.2, -96.2, pale);                                               // the capsule's pad
+    R(ctx, -188.4, -124.3, -186.6, -70, brickP); R(ctx, -188.4, -124.3, -156, -122.6, brickP); R(ctx, -194, -102.6, -173.8, -101.2, brickP);
+    R(ctx, -173.8, -124.3, -172.3, -96.4, pale);
+    R(ctx, -185.4, -121.8, -174.4, -102.8, 'rgb(126,102,80)');                                 // soil of the fenced plot
+    for (const q of [[-171.4, -121.6, -158.8, -102.9], [-163.4, -141.4, -157.6, -125.2], [-171.4, -132.8, -163.4, -125.2]]) R(ctx, q[0], q[1], q[2], q[3], rape);
+    // the road from the pond bridge through the dormitory gate to the courts
+    R(ctx, 150.5, -131.6, 167.4, -116, pave); R(ctx, 157.5, -120.7, 167.4, -116, 'rgb(176,128,112)');     // forecourt of the 小卖部; brick paving by the canteen corner
+    strokeLine(ctx, [[90.5, -121.3], [104, -122], [128, -122.85], [228, -122.85]], 4.2, cRoad);
     // curved terrace path around the lecture hall
     ctx.beginPath(); ctx.arc(-62.5, -152.3, 20.2, -1.3, 1.5); ctx.lineWidth = 7.7; ctx.strokeStyle = 'rgb(128,76,68)'; ctx.stroke();          // timber deck of the 演播厅
     ctx.lineWidth = 0.18; ctx.strokeStyle = 'rgba(70,36,32,0.5)'; for (let rr = 17; rr < 24; rr += 1) { ctx.beginPath(); ctx.arc(-62.5, -152.3, rr, -1.3, 1.5); ctx.stroke(); }
@@ -208,6 +214,7 @@ function paintWorld(ctx, level, rng, view) {
   if (level === 0) {
     const zebra = (x, z, ang, len, wid) => { ctx.save(); ctx.translate(x, z); ctx.rotate(ang); ctx.fillStyle = 'rgba(255,255,255,0.88)'; for (let s = -len / 2; s < len / 2; s += 1.1) ctx.fillRect(s, -wid / 2, 0.55, wid); ctx.restore(); };
     zebra(8, 131, ROT, 26, 5);                                // in front of the main gate
+    zebra(-153.4, -79.5, 0, 5.2, 3);                          // south of the 回廊
     zebra(-262, -62, ROT + Math.PI / 2, 26, 5); zebra(160, 240, ROT + Math.PI / 2, 26, 5); zebra(360, 0, ROT, 30, 5); zebra(398, -36, ROT + Math.PI / 2, 30, 5);
     ctx.fillStyle = 'rgba(244,196,60,0.85)';
     ctx.save(); ctx.translate(182, 262); ctx.rotate(ROT); for (let i = -9; i < 9; i += 2) ctx.fillRect(i, -9, 0.25, 18); ctx.restore();

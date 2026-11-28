@@ -51,7 +51,7 @@ function buildRoofs(G, rng) {
   const bulk = (x0, z0, x1, z1, y, h, col) => G.misc.box(x0, y, z0, x1, y + h, z1, col || grey, C([120, 122, 126]), true);
 
   /* ===== 教学楼 1–4 ===== */
-  const yT = H5 - 1.1, yT4 = H4 - 1.1;                // 蓝青楼 is one floor taller than 教学楼 1–3 and the spine
+  const yT = H5 - 1.1, yT4 = H4 - 1.1;                // 教学楼 4 is one floor taller than 教学楼 1–3 and the spine
   // each bar: two rows along its length, a tray between them, the south band left clear with a small plant housing
   for (const [zN, depth] of [[-23.5, 11], [13, 11], [50, 12]]) {
     strip(48.6, 103, zN + 1.1, zN + 3.9, yT4); strip(48.6, 103, zN + 5.1, zN + 7.9, yT4);
@@ -82,22 +82,23 @@ function buildRoofs(G, rng) {
     bulk(22.5, -66.5, 25.8, -62.5, y, 1.5, C([200, 176, 160]));
   })();
 
-  /* ===== 科教中心 ===== */
+  /* ===== 科教中心 (four storeys) ===== */
+  const yK = H4 - 1.1;
   // south bar: clear band on its north side
-  strip(-145, -76, -57.5, -54.7, yT); strip(-145, -76, -54.0, -51.2, yT); tray([[-145.6, -58.1], [-75.4, -58.1]], yT);
-  for (const x of [-128, -112, -84]) ac(x, -59.9, yT, 1.0, 0.8, 0.9);
+  strip(-145, -76, -57.5, -54.7, yK); strip(-145, -76, -54.0, -51.2, yK); tray([[-145.6, -58.1], [-75.4, -58.1]], yK);
+  for (const x of [-128, -112, -84]) ac(x, -59.9, yK, 1.0, 0.8, 0.9);
   // middle bar: two rows, with five white ventilators and the tray between them
-  strip(-171.6, -76, -95.3, -92.5, yT); strip(-171.6, -76, -89.2, -86.4, yT); tray([[-171.6, -90.1], [-75.2, -90.1]], yT);
-  for (const x of [-134, -122, -110, -98, -86]) vent(x, -91.5, yT);
-  G.misc.box(-147.9, yT, -95.9, -147.45, yT + 0.3, -85.3, white, white, true); G.misc.box(-145.9, yT, -95.9, -145.45, yT + 0.3, -85.3, white, white, true);
+  strip(-171.6, -76, -95.3, -92.5, yK); strip(-171.6, -76, -89.2, -86.4, yK); tray([[-171.6, -90.1], [-75.2, -90.1]], yK);
+  for (const x of [-134, -122, -110, -98, -86]) vent(x, -91.5, yK);
+  G.misc.box(-147.9, yK, -95.9, -147.45, yK + 0.3, -85.3, white, white, true); G.misc.box(-145.9, yK, -95.9, -145.45, yK + 0.3, -85.3, white, white, true);
   // the wing joining them: short rows between two trays
-  stack(-70.6, -64.8, -84, -62, yT, { depth: 1.8, pitch: 3.2 }); tray([[-71.6, -85.4], [-71.6, -61.2]], yT, 0.24); tray([[-63.8, -85.4], [-63.8, -61.2]], yT, 0.24);
+  stack(-70.6, -64.8, -84, -62, yK, { depth: 1.8, pitch: 3.2 }); tray([[-71.6, -85.4], [-71.6, -61.2]], yK, 0.24); tray([[-63.8, -85.4], [-63.8, -61.2]], yK, 0.24);
   // north bar
-  strip(-145, -77, -174.4, -171.6, yT); strip(-145, -77, -170.6, -167.8, yT); tray([[-145.2, -171.1], [-76.2, -171.1]], yT);
-  ac(-72, -172, yT, 2.2, 2, 1.1);
+  strip(-145, -77, -174.4, -171.6, yK); strip(-145, -77, -170.6, -167.8, yK); tray([[-145.2, -171.1], [-76.2, -171.1]], yK);
+  ac(-72, -172, yK, 2.2, 2, 1.1);
   // observatory bar: no panels; a line of small roof lights and one pipe run
-  for (let x = -132.5; x < -100; x += 2.3) G.misc.box(x, yT, -124.5, x + 1.15, yT + 0.4, -123.3, C([186, 190, 188]), C([212, 218, 218]), true);
-  tray([[-140, -127.7], [-100.5, -127.7]], yT, 0.24);
+  for (let x = -132.5; x < -100; x += 2.3) G.misc.box(x, yK, -124.5, x + 1.15, yK + 0.4, -123.3, C([186, 190, 188]), C([212, 218, 218]), true);
+  tray([[-140, -127.7], [-100.5, -127.7]], yK, 0.24);
   // west building by the lawn: one pipe run with short branches
   tray([[-87, 11.6], [-42, 11.6]], H3 - 1.1, 0.24);
   for (const x of [-78, -62, -48]) tray([[x, 9.8], [x, 13.4]], H3 - 1.1, 0.22);

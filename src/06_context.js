@@ -122,7 +122,10 @@ function buildContext(G, scene, rng, quality) {
 /* ---- trees ---- */
 function buildTrees(scene, rng, quality) {
   const T = [];                                   // [x, z, size, kind]
-  const lawns = [[-193.5, -114.5, -146.8, -97], [-161.5, -78, -152.5, -68.5], [168, -121.5, 211, -116], [-68, -27, -64, -16],     // garden, capsule pad, shop arcade, relief walls
+  const lawns = [[-172.6, -123, -156.2, -96.2], [-186.4, -122.6, -173.6, -102], [-164.4, -142.4, -156.6, -124], [-172.4, -141, -163.4, -124], [-195, -105.6, -187, -97.6],   // rapeseed, vegetable plot, pergolas
+    [-156.4, -182, -149.6, -46], [-153, -124, -146.8, -96.2], [-172.6, -96.2, -146.8, -85],                                              // west campus road, the 课间物语 terraces, under the 回廊
+    [150, -132, 176.6, -115.5], [100, -125.6, 229, -120.1], [210.6, -121.2, 216.4, -112.8],                                               // dormitory forecourt and gate, the road through it, the kiosk
+    [-68, -27, -64, -16],                                                                                                                 // relief walls
     [-15.5, -40, 17, 39.5], [-12, 61.5, 18, 91], [296, -196, 366, -85], [232, -212, 271, -50], [394, -188, 431, -104], [-47, -48, 36, -40], [-27, 92, 29, 112]];
   const trackOval = (x, z) => { const T2 = TRACK, dz = Math.max(0, Math.abs(z - T2.cz) - T2.half); return Math.hypot(x - T2.cx, dz) < T2.R + 1.5; };
   const blocked = (x, z) => {
@@ -145,6 +148,11 @@ function buildTrees(scene, rng, quality) {
     const onCampus = inPoly(x, z, CAMPUS_EDGE);
     T.push([x, z, (onCampus ? 0.92 : 0.85) + rng() * 0.4, rng() < 0.1 ? 1 : 0]);
   }
+  // west garden (2026 MV): young blossom trees on the lawn south-west of the 回廊, small trees beside the road, the bamboo grove
+  const rg = mulberry32(77);
+  for (let k = 0; k < 16; k++) { const x = -185 + rg() * 27, z = -99 + rg() * 27; if (!blocked(x, z)) T.push([x, z, 0.3 + rg() * 0.12, 0]); }
+  for (const z of [-119, -112.5, -106]) T.push([-157.4, z, 0.42, 0]);
+  for (let k = 0; k < 30; k++) { const x = -200 + rg() * 24, z = -151 + rg() * 25; if (!blocked(x, z)) T.push([x, z, 1.0 + rg() * 0.4, 1]); }
   // pond islands
   for (const [x, z] of [[32, -143], [51, -143], [69, -143]]) for (const [ox, oz] of [[-2, -2], [2, -2], [-2, 2], [2, 2]]) T.push([x + ox, z + oz, 0.62 + rng() * 0.1, 0]);
   // beyond the surveyed image: street trees, parks, gardens
