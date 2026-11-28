@@ -7,8 +7,8 @@ const POIS = [
   { id: 'lawn', name: '中央草坪', pos: [0.7, 2, 0], view: { t: [0, 0, 0], d: 170, az: 0.0, el: 0.62 }, photo: 'lawn', pdate: '2023.12', desc: '南北约八十米的长草坪，两侧各有成排的行道树，是校门、钟楼与图书馆之间的中轴。草坪北头靠近图书馆的地方立着一座石日晷。' },
   { id: 'admin', name: '行政楼', pos: [-60, 16, 12], view: { t: [-60, 6, 12], d: 130, az: 0.3, el: 0.45 }, desc: '钟楼与校门之间、草坪西侧的红砖楼，东端紧挨着钟楼脚下。' },
   { id: 'lib', name: '图书馆', pos: [-6, 33, -70], view: { t: [-6, 12, -66], d: 150, az: 0.3, el: 0.42 }, photo: 'lib', pdate: '2023.12', desc: '中轴北端的主体建筑。底层是两层通高的玻璃柱廊，上面四层是整齐的竖窗，顶层写着“图书馆”。后部的阅览大厅高出屋面，白色屋顶向东倾斜；西侧整面是绿色调的玻璃幕墙，从下面的草坪平台一直升到顶。' },
-  { id: 'lanqing', name: '蓝青楼', pos: [74, 25, -53], view: { t: [74, 8, -53], d: 150, az: 2.75, el: 0.5 }, photo: 'lanqing', pdate: '2026.09', desc: '四排教学楼里最靠近图书馆的一排，五层。底层朝北是一排砖拱，屋顶东端有一段带米色边框的采光天窗；西端有过街楼与图书馆相连。' },
-  { id: 'teach', name: '教学楼 1–3', pos: [78, 24, 18], view: { t: [78, 8, 14], d: 190, az: 0.5, el: 0.6 }, photo: 'teach', pdate: '2024.08', desc: '三排东西向的教学楼，从校门往里依次是 1、2、3 号，西山墙上有楼号；再往北、靠近图书馆的一排是蓝青楼。四排楼由东侧主廊串成“梳子”形，之间围出三个庭院。屋顶是深灰色平屋面，2024 年起每排楼顶架了两行朝南的光伏板，主廊顶上是一段段短排，旁边走着白色线槽。' },
+  { id: 'lanqing', name: '蓝青楼', pos: [74, 25.5, -53], view: { t: [74, 8, -53], d: 150, az: 2.75, el: 0.5 }, photo: 'lanqing', pdate: '2026.09', desc: '四排教学楼里最靠近图书馆的一排，五层，比另外三排高一层。底层朝北是一排砖拱，直接临着莲池；屋顶东端有一段带米色边框的采光天窗。西端有过街楼与图书馆相连，东端一座宽桥跨过小河通到食堂门口。' },
+  { id: 'teach', name: '教学楼 1–3', pos: [78, 21, 18], view: { t: [78, 8, 14], d: 190, az: 0.5, el: 0.6 }, photo: 'teach', pdate: '2024.08', desc: '三排东西向的四层教学楼，从校门往里依次是 1、2、3 号，西山墙上有楼号；再往北、靠近图书馆的一排是五层的蓝青楼。四排楼由东侧主廊串成“梳子”形，之间围出三个庭院；主廊在蓝青楼与 3 号楼之间架空，校内道路从楼下穿过，过桥通向食堂和体育馆。屋顶是深灰色平屋面，2024 年起每排楼顶架了两行朝南的光伏板，主廊顶上是一段段短排，旁边走着白色线槽。' },
   { id: 'keyi', name: '科艺楼', pos: [-104, 26, -73], view: { t: [-104, 8, -73], d: 180, az: -0.45, el: 0.62 }, photo: 'keyi', pdate: '2023.12', desc: '科教中心南半边的回字形楼，围着一个院子；东南角的楼梯间上竖写着“科教中心”。西端伸出去的一段底层架空成回廊，旁边是面包店「课间物语」和一片花园。' },
   { id: 'lab', name: '实验楼 · 天文台', pos: [-104, 26, -148], view: { t: [-100, 10, -140], d: 200, az: -0.5, el: 0.56 }, photo: 'lab', pdate: '2023.12', desc: '科教中心北半边的回字形楼。屋顶上的金色网壳球是天文台，院子里有一座玻璃楼梯间；东北角伸出半圆形的演播厅，面向湖面。' },
   { id: 'studio', name: '演播厅', pos: [-52, 15, -152], view: { t: [-56, 5, -152], d: 95, az: 2.15, el: 0.36 }, photo: 'studio', pdate: '2026 春', desc: '实验楼东北角的半圆形厅，一整面镂空砖墙朝着湖，墙顶写着“演播厅”。墙下是一弯深色石阶，再外面是红褐色的木栈道，水边立着系绳的短柱和两盏灯。' },
@@ -17,7 +17,7 @@ const POIS = [
   { id: 'pond', name: '湖 · 水系', pos: [20, 2, -150], view: { t: [24, 0, -140], d: 190, az: 0.25, el: 0.5 }, photo: 'pond', pdate: '2023.12', desc: '校园中部的湖，湖里有三座方形石砌小岛，各种着四棵树。南岸是图书馆北面的条纹广场，西岸是演播厅的木栈道；湖水向东连着莲池花园，再顺着教学楼与体育馆之间的河道向南流出，河上架着砖拱桥。' },
   { id: 'dorm', name: '学生宿舍', pos: [162, 24, -168], view: { t: [170, 8, -178], d: 230, az: 0.45, el: 0.55 }, photo: 'dorm', pdate: '2023.12', desc: '带阳台的六层宿舍楼成排布置，所有寝室都在这一片。屋顶没有光伏板：一对蓝色热水管顺着楼顶通长敷设，楼梯间旁卧着三只蓝色储水罐。' },
   { id: 'shop', name: '小卖部', pos: [187, 7, -119], view: { t: [189, 2, -122], d: 75, az: 2.6, el: 1.1 }, desc: '宿舍门口的小卖部。模型里把它放在食堂北侧的柱廊底下，玻璃门面朝着宿舍前的小广场；具体是哪一间门面还没有核实。' },
-  { id: 'canteen', name: '食堂', pos: [192, 17, -80], view: { t: [192, 6, -78], d: 140, az: 0.5, el: 0.55 }, desc: '宿舍与体育馆之间的三层建筑。南半边屋顶架着九排光伏板，南沿是一长排白色空调外机；北半边是敞开的屋顶平台，四周围着一圈砖砌框架。' },
+  { id: 'canteen', name: '食堂', pos: [192, 17, -80], view: { t: [192, 6, -78], d: 140, az: 0.5, el: 0.55 }, desc: '宿舍与体育馆之间的三层建筑。西面入口上方有一片灰色雨棚，再上面是带砖花格栏杆的敞廊，门前有宽桥通向蓝青楼。南半边屋顶架着九排光伏板，南沿是一长排白色空调外机；北半边是敞开的屋顶平台，四周围着一圈砖砌框架。' },
   { id: 'gym', name: '体育馆', pos: [232, 22, -12], view: { t: [236, 8, -10], d: 200, az: 0.3, el: 0.45 }, photo: 'gym', pdate: '2026 春', desc: '两座并排的大跨度场馆，西馆外墙高处写着“体育中心”。立面上部是一圈竖向砖肋，肋下一排浅色方块。屋顶是一道道南北向的灰蓝色锯齿形金属屋脊：西馆的锯齿面上贴着光伏板，西沿是一排空调外机；东馆是光面的金属屋面。南侧与西侧有平台环绕，西面直接临河。' },
   { id: 'field', name: '田径场', pos: [332, 3, -140], view: { t: [332, 0, -140], d: 250, az: 0.9, el: 0.6 }, photo: 'field', pdate: '2023', desc: '标准 400 米蓝色跑道，两端弯道内是绿色塑胶。西看台分三段，中间一段更高，白色膜顶由一排拱组成，背面是砖砌拱廊；东看台是一长条低矮的膜顶。西侧场边立着三根旗杆，北端有一块大屏。' },
   { id: 'parking', name: '停车场', pos: [135, 4, 132], view: { t: [135, 0, 132], d: 210, az: 0.3, el: 0.72 }, desc: '校门东南侧的地面停车场。' },
@@ -279,11 +279,13 @@ function startApp(saved) {
   const eat = e => { if (e.cancelable) e.preventDefault(); };
   for (const el of [canvas, labelBox]) { el.addEventListener('touchstart', eat, { passive: false }); el.addEventListener('touchmove', eat, { passive: false }); }
   for (const ev of ['gesturestart', 'gesturechange', 'gestureend']) app.addEventListener(ev, eat, { passive: false });
-  canvas.addEventListener('wheel', e => {
+  const onWheel = e => {
     e.preventDefault(); userTouched(); halt();
     const f = Math.exp(clamp(e.deltaY, -240, 240) * (e.ctrlKey ? 0.008 : 0.0014));
     anchored(e.clientX, e.clientY, e.clientX, e.clientY, () => { goal.d *= f; });   // zoom toward the spot under the cursor
-  }, { passive: false });
+  };
+  // also when the cursor happens to rest on a place label
+  canvas.addEventListener('wheel', onWheel, { passive: false }); labelBox.addEventListener('wheel', onWheel, { passive: false });
   canvas.addEventListener('keydown', e => {
     const k = e.key; let used = true;
     if (k === 'ArrowLeft') goal.az += 0.12; else if (k === 'ArrowRight') goal.az -= 0.12; else if (k === 'ArrowUp') goal.el += 0.08; else if (k === 'ArrowDown') goal.el -= 0.08;

@@ -2,16 +2,22 @@
    origin = centre of the main lawn; +x east, +z south. */
 function defineCampus() {
   /* 蓝青楼 (the bar nearest the library, T4) and 教学楼 3, 2, 1 (T3..T1, numbered from the gate inward):
-     a comb of four five-storey bars joined by an east spine and a west gallery */
-  box(43, -58, 104, -48.5, H5, { id: 'T4' });
-  box(104, -58, 115, 62, H5, {});
-  box(43, -48.5, 47, 50, H5, {});
-  box(47, -23.5, 104, -12.5, H5, { id: 'T3' });
-  box(47, 13, 104, 24, H5, { id: 'T2' });
-  box(47, 50, 104, 62, H5, { id: 'T1' });
-  box(41, 50, 47, 62, 22.6, { wall: 'brick' });                       // stair tower the gate bridge lands on
-  box(47, -12.5, 54, 3, H5 + 1.5, { wall: 'brick', parapet: 0.7 });   // stair blocks stand a little above the bars
-  box(47, 24, 54, 40, H5 + 1.5, { wall: 'brick', parapet: 0.7 });
+     a comb of four bars joined by an east spine and a west gallery. Heights checked against the 2026 aerial still:
+     蓝青楼 20.6 m (five floors), the rest 16.7 m (four floors). */
+  box(43, -58, 104, -48.5, H5, { id: 'T4' });                          // 蓝青楼: five floors
+  box(104, -58, 115, -48.5, H5, {});                                   // its east end
+  box(104, -48.5, 115, -47, H4, { wall: 'brick' });                    // east spine, four floors: a pier,
+  box(104, -47, 115, -31, H4, { base: 4.4 });                          //   the bridge over the campus road (cover photo 2 of the journal),
+  box(104, -31, 115, 62, H4, {});                                      //   and the rest
+  box(43, -48.5, 47, -47, H4, { wall: 'brick' });                      // west gallery, the same road passing under it
+  box(43, -47, 47, -31, H4, { base: 4.4 });
+  box(43, -31, 47, 50, H4, {});
+  box(47, -23.5, 104, -12.5, H4, { id: 'T3' });                        // 教学楼 3, 2, 1: four floors
+  box(47, 13, 104, 24, H4, { id: 'T2' });
+  box(47, 50, 104, 62, H4, { id: 'T1' });
+  box(41, 50, 47, 62, 18.8, { wall: 'brick' });                        // stair tower the gate bridge lands on
+  box(47, -12.5, 54, 3, H4 + 1.5, { wall: 'brick', parapet: 0.7 });    // stair blocks stand a little above the bars
+  box(47, 24, 54, 40, H4 + 1.5, { wall: 'brick', parapet: 0.7 });
   box(72, -11.5, 79, -3, 4.2, { wall: 'glass', roof: 'glass', parapet: 0.3 });
   box(85, 33, 97, 39, 4.2, { wall: 'glass', roof: 'light', parapet: 0.3 });
   /* link between the library and the teaching comb, open at ground level */
@@ -300,6 +306,17 @@ function buildSpecials(G, scene, dyn) {
     for (let x = px0 - 0.3; x <= px1 + 0.3; x += 0.9) G.misc.box(x, 3.6, pz0 - 0.6, x + 0.18, 3.78, pz1 + 0.6, wood, wood, false);
   })();
 
+  /* --- canteen west front (cover photos 3 and 4 of the journal): grey entrance canopy, an open loggia with a brick-lattice
+         balustrade above it --- */
+  (function () {
+    const grey = C([150, 152, 156]), dark = C([58, 46, 42]), lattice = C([196, 132, 112]);
+    G.misc.box(164.2, 3.5, -66, 168, 3.78, -54, grey, C([176, 178, 180]), false);
+    for (const z of [-65.6, -60, -54.4]) G.misc.box(164.3, 0, z - 0.09, 164.48, 3.5, z + 0.09, grey, grey, true);
+    G.misc.wall(167.93, -66, 167.93, -54, 4.5, 8.4, 0, 1, 0, 1, dark);
+    G.misc.wall(167.9, -66, 167.9, -54, 4.5, 5.7, 0, 1, 0, 1, lattice);
+    for (let z = -66; z <= -54.01; z += 4) G.bplain.walls(167.6, z - 0.3, 168.02, z + 0.3, 4.5, 8.4, 4, 4);
+  })();
+
   /* --- 小卖部 (2019 film on the station's Bilibili channel): a glazed shopfront under the colonnade on the north side
          of the canteen, facing the dormitory forecourt --- */
   (function () {
@@ -417,7 +434,7 @@ function buildSpecials(G, scene, dyn) {
     }
   };
   archBridge(127, 153, -47, -40.5, 1.3);
-  archBridge(127, 153, -65.5, -57, 0.9);
+  archBridge(126, 154, -60, -49.5, 0.7);              // the wide footbridge from the 蓝青楼 to the canteen door
   archBridge(77.5, 90.5, -124.5, -118, 0.7);
 
   /* --- pond islands (as filmed): three square stone-edged planters, four trees each --- */
@@ -441,7 +458,7 @@ function buildLettering(scene, dyn) {
   // 教学楼 1–4 on the west end walls of each bar (west faces: left = north)
   [['教学楼3', -22.6, -13.4], ['教学楼2', 13.9, 23.1], ['教学楼1', 50.9, 61.1]].forEach(([s, za, zb], i) => {
     const zc = (za + zb) / 2, x = s === '教学楼1' ? 41 - e : 43 - e;
-    add(s, x, zc - 0.75, x, zc + 0.75, 17.5 - 8 * (Array.from(s).length * 103.68 + 38.4) / 453.1, 17.5, white);
+    add(s, x, zc - 0.75, x, zc + 0.75, 14.9 - 8 * (Array.from(s).length * 103.68 + 38.4) / 453.1, 14.9, white);
   });
   add('图书馆', 2.6, -48 + e, 9.4, -48 + e, 18.1, 19.9, { color: '#f4efe6', weight: 700, serif: true });
   add('科教中心', -67.2, -48 + e, -65.4, -48 + e, 11.5, 19.5, { color: '#f4efe6', vertical: true, weight: 700, serif: true });

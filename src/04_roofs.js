@@ -51,27 +51,27 @@ function buildRoofs(G, rng) {
   const bulk = (x0, z0, x1, z1, y, h, col) => G.misc.box(x0, y, z0, x1, y + h, z1, col || grey, C([120, 122, 126]), true);
 
   /* ===== 教学楼 1–4 ===== */
-  const yT = H5 - 1.1;
+  const yT = H5 - 1.1, yT4 = H4 - 1.1;                // 蓝青楼 is one floor taller than 教学楼 1–3 and the spine
   // each bar: two rows along its length, a tray between them, the south band left clear with a small plant housing
   for (const [zN, depth] of [[-23.5, 11], [13, 11], [50, 12]]) {
-    strip(48.6, 103, zN + 1.1, zN + 3.9, yT); strip(48.6, 103, zN + 5.1, zN + 7.9, yT);
-    tray([[48.2, zN + 4.5], [103.6, zN + 4.5]], yT);
-    bulk(56, zN + depth - 2.5, 61, zN + depth - 0.6, yT, 1.3);
+    strip(48.6, 103, zN + 1.1, zN + 3.9, yT4); strip(48.6, 103, zN + 5.1, zN + 7.9, yT4);
+    tray([[48.2, zN + 4.5], [103.6, zN + 4.5]], yT4);
+    bulk(56, zN + depth - 2.5, 61, zN + depth - 0.6, yT4, 1.3);
   }
   // 教学楼4: rows on its western two thirds; over the east end a raised, cream-edged roof light
   strip(48.6, 84.4, -56.9, -54.1, yT); strip(48.6, 84.4, -53.3, -50.5, yT); tray([[44.6, -57.5], [85, -57.5]], yT);
   (function () {
-    const cream = C([222, 206, 172]), pane = C([92, 104, 114]), x0 = 85.6, x1 = 103.4, z0 = -56.9, z1 = -49.5, h = 1.25, t = 0.55;
+    const cream = C([222, 206, 172]), pane = C([92, 104, 114]), x0 = 85.6, x1 = 107.4, z0 = -56.9, z1 = -49.5, h = 1.25, t = 0.55;
     G.misc.box(x0, yT, z0, x1, yT + h, z1, cream, cream, true);
     G.misc.top(x0 + t, z0 + t, (x0 + x1) / 2 - t / 2, z1 - t, yT + h + 0.02, 1, 1, pane);
     G.misc.top((x0 + x1) / 2 + t / 2, z0 + t, x1 - t, z1 - t, yT + h + 0.02, 1, 1, pane);
   })();
   // the spine: short rows in two columns, the tray stepping between them; a white kerb along its west edge
-  stack(106.2, 113.7, -56.6, 58.2, yT, { split: 109.95, depth: 1.8, pitch: 3.2 });
-  tray([[105.45, -57.2], [105.45, -36.2], [109.95, -36.2], [109.95, -9.2], [105.45, -9.2], [105.45, 7.3], [109.95, 7.3], [109.95, 31.5], [114.35, 31.5], [114.35, 45.2], [109.95, 45.2], [109.95, 59.4]], yT);
-  G.misc.box(104.45, yT, -57.2, 104.9, yT + 0.3, 58, white, white, true);
-  tray([[44.3, -47], [44.3, 49]], yT, 0.24);                          // pipe along the west gallery
-  bulk(49, -9.5, 52, -4, H5 + 1.5 - 0.7, 1.1); bulk(49, 28, 52, 34, H5 + 1.5 - 0.7, 1.1);
+  stack(106.2, 113.7, -45.6, 58.2, yT4, { split: 109.95, depth: 1.8, pitch: 3.2 });
+  tray([[105.45, -46.4], [105.45, -36.2], [109.95, -36.2], [109.95, -9.2], [105.45, -9.2], [105.45, 7.3], [109.95, 7.3], [109.95, 31.5], [114.35, 31.5], [114.35, 45.2], [109.95, 45.2], [109.95, 59.4]], yT4);
+  G.misc.box(104.45, yT4, -46.6, 104.9, yT4 + 0.3, 58, white, white, true);
+  tray([[44.3, -47], [44.3, 49]], yT4, 0.24);                          // pipe along the west gallery
+  bulk(49, -9.5, 52, -4, H4 + 1.5 - 0.7, 1.1); bulk(49, 28, 52, 34, H4 + 1.5 - 0.7, 1.1);
 
   /* ===== 图书馆: no panels; white condensers at the foot of the reading-hall wedge and a white pipe loop ===== */
   (function () {

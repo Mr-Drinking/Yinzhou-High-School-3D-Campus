@@ -1008,16 +1008,22 @@ function inAnyBox(x, z, m) {
    origin = centre of the main lawn; +x east, +z south. */
 function defineCampus() {
   /* 蓝青楼 (the bar nearest the library, T4) and 教学楼 3, 2, 1 (T3..T1, numbered from the gate inward):
-     a comb of four five-storey bars joined by an east spine and a west gallery */
-  box(43, -58, 104, -48.5, H5, { id: 'T4' });
-  box(104, -58, 115, 62, H5, {});
-  box(43, -48.5, 47, 50, H5, {});
-  box(47, -23.5, 104, -12.5, H5, { id: 'T3' });
-  box(47, 13, 104, 24, H5, { id: 'T2' });
-  box(47, 50, 104, 62, H5, { id: 'T1' });
-  box(41, 50, 47, 62, 22.6, { wall: 'brick' });                       // stair tower the gate bridge lands on
-  box(47, -12.5, 54, 3, H5 + 1.5, { wall: 'brick', parapet: 0.7 });   // stair blocks stand a little above the bars
-  box(47, 24, 54, 40, H5 + 1.5, { wall: 'brick', parapet: 0.7 });
+     a comb of four bars joined by an east spine and a west gallery. Heights checked against the 2026 aerial still:
+     蓝青楼 20.6 m (five floors), the rest 16.7 m (four floors). */
+  box(43, -58, 104, -48.5, H5, { id: 'T4' });                          // 蓝青楼: five floors
+  box(104, -58, 115, -48.5, H5, {});                                   // its east end
+  box(104, -48.5, 115, -47, H4, { wall: 'brick' });                    // east spine, four floors: a pier,
+  box(104, -47, 115, -31, H4, { base: 4.4 });                          //   the bridge over the campus road (cover photo 2 of the journal),
+  box(104, -31, 115, 62, H4, {});                                      //   and the rest
+  box(43, -48.5, 47, -47, H4, { wall: 'brick' });                      // west gallery, the same road passing under it
+  box(43, -47, 47, -31, H4, { base: 4.4 });
+  box(43, -31, 47, 50, H4, {});
+  box(47, -23.5, 104, -12.5, H4, { id: 'T3' });                        // 教学楼 3, 2, 1: four floors
+  box(47, 13, 104, 24, H4, { id: 'T2' });
+  box(47, 50, 104, 62, H4, { id: 'T1' });
+  box(41, 50, 47, 62, 18.8, { wall: 'brick' });                        // stair tower the gate bridge lands on
+  box(47, -12.5, 54, 3, H4 + 1.5, { wall: 'brick', parapet: 0.7 });    // stair blocks stand a little above the bars
+  box(47, 24, 54, 40, H4 + 1.5, { wall: 'brick', parapet: 0.7 });
   box(72, -11.5, 79, -3, 4.2, { wall: 'glass', roof: 'glass', parapet: 0.3 });
   box(85, 33, 97, 39, 4.2, { wall: 'glass', roof: 'light', parapet: 0.3 });
   /* link between the library and the teaching comb, open at ground level */
@@ -1306,6 +1312,17 @@ function buildSpecials(G, scene, dyn) {
     for (let x = px0 - 0.3; x <= px1 + 0.3; x += 0.9) G.misc.box(x, 3.6, pz0 - 0.6, x + 0.18, 3.78, pz1 + 0.6, wood, wood, false);
   })();
 
+  /* --- canteen west front (cover photos 3 and 4 of the journal): grey entrance canopy, an open loggia with a brick-lattice
+         balustrade above it --- */
+  (function () {
+    const grey = C([150, 152, 156]), dark = C([58, 46, 42]), lattice = C([196, 132, 112]);
+    G.misc.box(164.2, 3.5, -66, 168, 3.78, -54, grey, C([176, 178, 180]), false);
+    for (const z of [-65.6, -60, -54.4]) G.misc.box(164.3, 0, z - 0.09, 164.48, 3.5, z + 0.09, grey, grey, true);
+    G.misc.wall(167.93, -66, 167.93, -54, 4.5, 8.4, 0, 1, 0, 1, dark);
+    G.misc.wall(167.9, -66, 167.9, -54, 4.5, 5.7, 0, 1, 0, 1, lattice);
+    for (let z = -66; z <= -54.01; z += 4) G.bplain.walls(167.6, z - 0.3, 168.02, z + 0.3, 4.5, 8.4, 4, 4);
+  })();
+
   /* --- 小卖部 (2019 film on the station's Bilibili channel): a glazed shopfront under the colonnade on the north side
          of the canteen, facing the dormitory forecourt --- */
   (function () {
@@ -1423,7 +1440,7 @@ function buildSpecials(G, scene, dyn) {
     }
   };
   archBridge(127, 153, -47, -40.5, 1.3);
-  archBridge(127, 153, -65.5, -57, 0.9);
+  archBridge(126, 154, -60, -49.5, 0.7);              // the wide footbridge from the 蓝青楼 to the canteen door
   archBridge(77.5, 90.5, -124.5, -118, 0.7);
 
   /* --- pond islands (as filmed): three square stone-edged planters, four trees each --- */
@@ -1447,7 +1464,7 @@ function buildLettering(scene, dyn) {
   // 教学楼 1–4 on the west end walls of each bar (west faces: left = north)
   [['教学楼3', -22.6, -13.4], ['教学楼2', 13.9, 23.1], ['教学楼1', 50.9, 61.1]].forEach(([s, za, zb], i) => {
     const zc = (za + zb) / 2, x = s === '教学楼1' ? 41 - e : 43 - e;
-    add(s, x, zc - 0.75, x, zc + 0.75, 17.5 - 8 * (Array.from(s).length * 103.68 + 38.4) / 453.1, 17.5, white);
+    add(s, x, zc - 0.75, x, zc + 0.75, 14.9 - 8 * (Array.from(s).length * 103.68 + 38.4) / 453.1, 14.9, white);
   });
   add('图书馆', 2.6, -48 + e, 9.4, -48 + e, 18.1, 19.9, { color: '#f4efe6', weight: 700, serif: true });
   add('科教中心', -67.2, -48 + e, -65.4, -48 + e, 11.5, 19.5, { color: '#f4efe6', vertical: true, weight: 700, serif: true });
@@ -1518,27 +1535,27 @@ function buildRoofs(G, rng) {
   const bulk = (x0, z0, x1, z1, y, h, col) => G.misc.box(x0, y, z0, x1, y + h, z1, col || grey, C([120, 122, 126]), true);
 
   /* ===== 教学楼 1–4 ===== */
-  const yT = H5 - 1.1;
+  const yT = H5 - 1.1, yT4 = H4 - 1.1;                // 蓝青楼 is one floor taller than 教学楼 1–3 and the spine
   // each bar: two rows along its length, a tray between them, the south band left clear with a small plant housing
   for (const [zN, depth] of [[-23.5, 11], [13, 11], [50, 12]]) {
-    strip(48.6, 103, zN + 1.1, zN + 3.9, yT); strip(48.6, 103, zN + 5.1, zN + 7.9, yT);
-    tray([[48.2, zN + 4.5], [103.6, zN + 4.5]], yT);
-    bulk(56, zN + depth - 2.5, 61, zN + depth - 0.6, yT, 1.3);
+    strip(48.6, 103, zN + 1.1, zN + 3.9, yT4); strip(48.6, 103, zN + 5.1, zN + 7.9, yT4);
+    tray([[48.2, zN + 4.5], [103.6, zN + 4.5]], yT4);
+    bulk(56, zN + depth - 2.5, 61, zN + depth - 0.6, yT4, 1.3);
   }
   // 教学楼4: rows on its western two thirds; over the east end a raised, cream-edged roof light
   strip(48.6, 84.4, -56.9, -54.1, yT); strip(48.6, 84.4, -53.3, -50.5, yT); tray([[44.6, -57.5], [85, -57.5]], yT);
   (function () {
-    const cream = C([222, 206, 172]), pane = C([92, 104, 114]), x0 = 85.6, x1 = 103.4, z0 = -56.9, z1 = -49.5, h = 1.25, t = 0.55;
+    const cream = C([222, 206, 172]), pane = C([92, 104, 114]), x0 = 85.6, x1 = 107.4, z0 = -56.9, z1 = -49.5, h = 1.25, t = 0.55;
     G.misc.box(x0, yT, z0, x1, yT + h, z1, cream, cream, true);
     G.misc.top(x0 + t, z0 + t, (x0 + x1) / 2 - t / 2, z1 - t, yT + h + 0.02, 1, 1, pane);
     G.misc.top((x0 + x1) / 2 + t / 2, z0 + t, x1 - t, z1 - t, yT + h + 0.02, 1, 1, pane);
   })();
   // the spine: short rows in two columns, the tray stepping between them; a white kerb along its west edge
-  stack(106.2, 113.7, -56.6, 58.2, yT, { split: 109.95, depth: 1.8, pitch: 3.2 });
-  tray([[105.45, -57.2], [105.45, -36.2], [109.95, -36.2], [109.95, -9.2], [105.45, -9.2], [105.45, 7.3], [109.95, 7.3], [109.95, 31.5], [114.35, 31.5], [114.35, 45.2], [109.95, 45.2], [109.95, 59.4]], yT);
-  G.misc.box(104.45, yT, -57.2, 104.9, yT + 0.3, 58, white, white, true);
-  tray([[44.3, -47], [44.3, 49]], yT, 0.24);                          // pipe along the west gallery
-  bulk(49, -9.5, 52, -4, H5 + 1.5 - 0.7, 1.1); bulk(49, 28, 52, 34, H5 + 1.5 - 0.7, 1.1);
+  stack(106.2, 113.7, -45.6, 58.2, yT4, { split: 109.95, depth: 1.8, pitch: 3.2 });
+  tray([[105.45, -46.4], [105.45, -36.2], [109.95, -36.2], [109.95, -9.2], [105.45, -9.2], [105.45, 7.3], [109.95, 7.3], [109.95, 31.5], [114.35, 31.5], [114.35, 45.2], [109.95, 45.2], [109.95, 59.4]], yT4);
+  G.misc.box(104.45, yT4, -46.6, 104.9, yT4 + 0.3, 58, white, white, true);
+  tray([[44.3, -47], [44.3, 49]], yT4, 0.24);                          // pipe along the west gallery
+  bulk(49, -9.5, 52, -4, H4 + 1.5 - 0.7, 1.1); bulk(49, 28, 52, 34, H4 + 1.5 - 0.7, 1.1);
 
   /* ===== 图书馆: no panels; white condensers at the foot of the reading-hall wedge and a white pipe loop ===== */
   (function () {
@@ -1638,7 +1655,7 @@ const BOULEVARDS = [
   { name: 'bank-w', c: [[-841, 448], [-627, 236], [-484, 68], [-347, -132]], sep: 0, hw: 3.6 }
 ];
 /* water bodies (x,z). The pond, garden pond and river through the campus form one polygon. */
-const WATER_CAMPUS = [[-49, -127.5], [81, -127.5], [81, -112], [58, -112], [58, -72], [131, -72], [131, 24], [190, 26], [266, 88], [277, 75], [229, 34], [221, 17], [149, 16],
+const WATER_CAMPUS = [[-49, -127.5], [81, -127.5], [81, -112], [58, -112], [58, -59.5], [131, -59.5], [131, 24], [190, 26], [266, 88], [277, 75], [229, 34], [221, 17], [149, 16],
 [149, -72], [152, -72], [152, -112], [131, -112], [131, -101], [141, -101], [141, -90.5], [90, -90.5], [90, -101], [95, -101], [95, -112], [87, -112], [87, -156], [80, -158], [70, -162], [63, -167], [57, -172],
 [50, -174.5], [41, -174], [29, -172.5], [16, -171], [4, -172.5], [-9, -176], [-24, -184], [-43.7, -197], [-75.9, -228.5], [-99.8, -250], [-107, -233], [-44.3, -178.5], [-40.5, -172], [-38.4, -164.8], [-38.3, -158.4], [-39.8, -151.1], [-43.3, -143.5], [-47.4, -138.7], [-49.6, -134]];
 const WATER_ARM = [[-141, -285], [-160, -293.8], [-171.5, -306.5], [-181, -318], [-192, -309], [-169.2, -292.9], [-150, -275.5]];
@@ -1736,6 +1753,8 @@ function paintWorld(ctx, level, rng, view) {
     // gate driveway
     strokeLine(ctx, [[22, 118], [26, 100], [31, 82], [40, 70], [60, 66], [121, 65]], 7, 'rgb(120,122,126)');
     strokeLine(ctx, [[121, 66], [121, -44], [140, -44], [312, -44]], 6.5, 'rgb(128,130,134)');
+    strokeLine(ctx, [[36.5, -39], [104, -39], [117, -41.5], [127, -43.7]], 6.5, 'rgb(120,122,126)');       // campus road through the comb, under the gallery and the spine
+    R(ctx, 115, -60.5, 126, -48.6, pave); R(ctx, 154, -62, 168, -48.6, pave);                              // approaches of the footbridge to the canteen
     strokeLine(ctx, [[228, -46], [228, -228]], 6, 'rgb(128,130,134)');
     strokeLine(ctx, [[96.5, -120], [96.5, -234]], 5, 'rgb(128,130,134)');
   }
@@ -2162,8 +2181,8 @@ const POIS = [
   { id: 'lawn', name: '中央草坪', pos: [0.7, 2, 0], view: { t: [0, 0, 0], d: 170, az: 0.0, el: 0.62 }, photo: 'lawn', pdate: '2023.12', desc: '南北约八十米的长草坪，两侧各有成排的行道树，是校门、钟楼与图书馆之间的中轴。草坪北头靠近图书馆的地方立着一座石日晷。' },
   { id: 'admin', name: '行政楼', pos: [-60, 16, 12], view: { t: [-60, 6, 12], d: 130, az: 0.3, el: 0.45 }, desc: '钟楼与校门之间、草坪西侧的红砖楼，东端紧挨着钟楼脚下。' },
   { id: 'lib', name: '图书馆', pos: [-6, 33, -70], view: { t: [-6, 12, -66], d: 150, az: 0.3, el: 0.42 }, photo: 'lib', pdate: '2023.12', desc: '中轴北端的主体建筑。底层是两层通高的玻璃柱廊，上面四层是整齐的竖窗，顶层写着“图书馆”。后部的阅览大厅高出屋面，白色屋顶向东倾斜；西侧整面是绿色调的玻璃幕墙，从下面的草坪平台一直升到顶。' },
-  { id: 'lanqing', name: '蓝青楼', pos: [74, 25, -53], view: { t: [74, 8, -53], d: 150, az: 2.75, el: 0.5 }, photo: 'lanqing', pdate: '2026.09', desc: '四排教学楼里最靠近图书馆的一排，五层。底层朝北是一排砖拱，屋顶东端有一段带米色边框的采光天窗；西端有过街楼与图书馆相连。' },
-  { id: 'teach', name: '教学楼 1–3', pos: [78, 24, 18], view: { t: [78, 8, 14], d: 190, az: 0.5, el: 0.6 }, photo: 'teach', pdate: '2024.08', desc: '三排东西向的教学楼，从校门往里依次是 1、2、3 号，西山墙上有楼号；再往北、靠近图书馆的一排是蓝青楼。四排楼由东侧主廊串成“梳子”形，之间围出三个庭院。屋顶是深灰色平屋面，2024 年起每排楼顶架了两行朝南的光伏板，主廊顶上是一段段短排，旁边走着白色线槽。' },
+  { id: 'lanqing', name: '蓝青楼', pos: [74, 25.5, -53], view: { t: [74, 8, -53], d: 150, az: 2.75, el: 0.5 }, photo: 'lanqing', pdate: '2026.09', desc: '四排教学楼里最靠近图书馆的一排，五层，比另外三排高一层。底层朝北是一排砖拱，直接临着莲池；屋顶东端有一段带米色边框的采光天窗。西端有过街楼与图书馆相连，东端一座宽桥跨过小河通到食堂门口。' },
+  { id: 'teach', name: '教学楼 1–3', pos: [78, 21, 18], view: { t: [78, 8, 14], d: 190, az: 0.5, el: 0.6 }, photo: 'teach', pdate: '2024.08', desc: '三排东西向的四层教学楼，从校门往里依次是 1、2、3 号，西山墙上有楼号；再往北、靠近图书馆的一排是五层的蓝青楼。四排楼由东侧主廊串成“梳子”形，之间围出三个庭院；主廊在蓝青楼与 3 号楼之间架空，校内道路从楼下穿过，过桥通向食堂和体育馆。屋顶是深灰色平屋面，2024 年起每排楼顶架了两行朝南的光伏板，主廊顶上是一段段短排，旁边走着白色线槽。' },
   { id: 'keyi', name: '科艺楼', pos: [-104, 26, -73], view: { t: [-104, 8, -73], d: 180, az: -0.45, el: 0.62 }, photo: 'keyi', pdate: '2023.12', desc: '科教中心南半边的回字形楼，围着一个院子；东南角的楼梯间上竖写着“科教中心”。西端伸出去的一段底层架空成回廊，旁边是面包店「课间物语」和一片花园。' },
   { id: 'lab', name: '实验楼 · 天文台', pos: [-104, 26, -148], view: { t: [-100, 10, -140], d: 200, az: -0.5, el: 0.56 }, photo: 'lab', pdate: '2023.12', desc: '科教中心北半边的回字形楼。屋顶上的金色网壳球是天文台，院子里有一座玻璃楼梯间；东北角伸出半圆形的演播厅，面向湖面。' },
   { id: 'studio', name: '演播厅', pos: [-52, 15, -152], view: { t: [-56, 5, -152], d: 95, az: 2.15, el: 0.36 }, photo: 'studio', pdate: '2026 春', desc: '实验楼东北角的半圆形厅，一整面镂空砖墙朝着湖，墙顶写着“演播厅”。墙下是一弯深色石阶，再外面是红褐色的木栈道，水边立着系绳的短柱和两盏灯。' },
@@ -2172,7 +2191,7 @@ const POIS = [
   { id: 'pond', name: '湖 · 水系', pos: [20, 2, -150], view: { t: [24, 0, -140], d: 190, az: 0.25, el: 0.5 }, photo: 'pond', pdate: '2023.12', desc: '校园中部的湖，湖里有三座方形石砌小岛，各种着四棵树。南岸是图书馆北面的条纹广场，西岸是演播厅的木栈道；湖水向东连着莲池花园，再顺着教学楼与体育馆之间的河道向南流出，河上架着砖拱桥。' },
   { id: 'dorm', name: '学生宿舍', pos: [162, 24, -168], view: { t: [170, 8, -178], d: 230, az: 0.45, el: 0.55 }, photo: 'dorm', pdate: '2023.12', desc: '带阳台的六层宿舍楼成排布置，所有寝室都在这一片。屋顶没有光伏板：一对蓝色热水管顺着楼顶通长敷设，楼梯间旁卧着三只蓝色储水罐。' },
   { id: 'shop', name: '小卖部', pos: [187, 7, -119], view: { t: [189, 2, -122], d: 75, az: 2.6, el: 1.1 }, desc: '宿舍门口的小卖部。模型里把它放在食堂北侧的柱廊底下，玻璃门面朝着宿舍前的小广场；具体是哪一间门面还没有核实。' },
-  { id: 'canteen', name: '食堂', pos: [192, 17, -80], view: { t: [192, 6, -78], d: 140, az: 0.5, el: 0.55 }, desc: '宿舍与体育馆之间的三层建筑。南半边屋顶架着九排光伏板，南沿是一长排白色空调外机；北半边是敞开的屋顶平台，四周围着一圈砖砌框架。' },
+  { id: 'canteen', name: '食堂', pos: [192, 17, -80], view: { t: [192, 6, -78], d: 140, az: 0.5, el: 0.55 }, desc: '宿舍与体育馆之间的三层建筑。西面入口上方有一片灰色雨棚，再上面是带砖花格栏杆的敞廊，门前有宽桥通向蓝青楼。南半边屋顶架着九排光伏板，南沿是一长排白色空调外机；北半边是敞开的屋顶平台，四周围着一圈砖砌框架。' },
   { id: 'gym', name: '体育馆', pos: [232, 22, -12], view: { t: [236, 8, -10], d: 200, az: 0.3, el: 0.45 }, photo: 'gym', pdate: '2026 春', desc: '两座并排的大跨度场馆，西馆外墙高处写着“体育中心”。立面上部是一圈竖向砖肋，肋下一排浅色方块。屋顶是一道道南北向的灰蓝色锯齿形金属屋脊：西馆的锯齿面上贴着光伏板，西沿是一排空调外机；东馆是光面的金属屋面。南侧与西侧有平台环绕，西面直接临河。' },
   { id: 'field', name: '田径场', pos: [332, 3, -140], view: { t: [332, 0, -140], d: 250, az: 0.9, el: 0.6 }, photo: 'field', pdate: '2023', desc: '标准 400 米蓝色跑道，两端弯道内是绿色塑胶。西看台分三段，中间一段更高，白色膜顶由一排拱组成，背面是砖砌拱廊；东看台是一长条低矮的膜顶。西侧场边立着三根旗杆，北端有一块大屏。' },
   { id: 'parking', name: '停车场', pos: [135, 4, 132], view: { t: [135, 0, 132], d: 210, az: 0.3, el: 0.72 }, desc: '校门东南侧的地面停车场。' },
@@ -2434,11 +2453,13 @@ function startApp(saved) {
   const eat = e => { if (e.cancelable) e.preventDefault(); };
   for (const el of [canvas, labelBox]) { el.addEventListener('touchstart', eat, { passive: false }); el.addEventListener('touchmove', eat, { passive: false }); }
   for (const ev of ['gesturestart', 'gesturechange', 'gestureend']) app.addEventListener(ev, eat, { passive: false });
-  canvas.addEventListener('wheel', e => {
+  const onWheel = e => {
     e.preventDefault(); userTouched(); halt();
     const f = Math.exp(clamp(e.deltaY, -240, 240) * (e.ctrlKey ? 0.008 : 0.0014));
     anchored(e.clientX, e.clientY, e.clientX, e.clientY, () => { goal.d *= f; });   // zoom toward the spot under the cursor
-  }, { passive: false });
+  };
+  // also when the cursor happens to rest on a place label
+  canvas.addEventListener('wheel', onWheel, { passive: false }); labelBox.addEventListener('wheel', onWheel, { passive: false });
   canvas.addEventListener('keydown', e => {
     const k = e.key; let used = true;
     if (k === 'ArrowLeft') goal.az += 0.12; else if (k === 'ArrowRight') goal.az -= 0.12; else if (k === 'ArrowUp') goal.el += 0.08; else if (k === 'ArrowDown') goal.el -= 0.08;
