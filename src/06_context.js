@@ -123,10 +123,15 @@ function buildContext(G, scene, rng, quality) {
 function buildTrees(scene, rng, quality) {
   const T = [];                                   // [x, z, size, kind]
   const lawns = [[-172.6, -123, -156.2, -96.2], [-186.4, -122.6, -173.6, -102], [-164.4, -142.4, -156.6, -124], [-172.4, -141, -163.4, -124], [-195, -105.6, -187, -97.6],   // rapeseed, vegetable plot, pergolas
-    [-156.4, -182, -149.6, -46], [-153, -124, -146.8, -96.2], [-172.6, -96.2, -146.8, -85],                                              // west campus road, the 课间物语 terraces, under the 回廊
+    [-156.4, -182, -149.6, -46], [-153, -124, -146.8, -96.2], [-172.6, -96.2, -146.8, -85],                                              // west campus road, the 课间物语 terraces, under the tail of the middle bar
     [150, -132, 176.6, -115.5], [100, -125.6, 229, -120.1], [210.6, -121.2, 216.4, -112.8],                                               // dormitory forecourt and gate, the road through it, the kiosk
     [-68, -27, -64, -16],                                                                                                                 // relief walls
-    [-15.5, -40, 17, 39.5], [-12, 61.5, 18, 91], [296, -196, 366, -85], [232, -212, 271, -50], [394, -188, 431, -104], [-47, -48, 36, -40], [-27, 92, 29, 112]];
+    [-15.5, -40, 17, 39.5], [-12, 61.5, 18, 91], [296, -196, 366, -85], [232, -212, 271, -50], [402.5, -183, 441, -96.5], [381, -202, 403, -64], [342, -236, 361, -224],                                  // courts, the 风雨跑道, the big screen
+    [113, -63, 170, -51.5], [126, -47.5, 153.5, -37.5],                                                                                  // the two bridges to the canteen
+    [-136.2, -120.3, -62.6, -96.2], [-66, -120, -46, -104], [-47, -127.6, 77, -99],                                                       // the avenue, the pad at its east end, the pond quay and steps
+    [-59.6, 19.5, -29.5, 33.6], [40, 3, 48, 9], [40, 40, 48, 46], [103, -4.6, 122, 4.6], [103, 31.4, 122, 40.6], [47, 4.5, 100, 7.5], [47, 41.5, 100, 44.5],   // 行政楼 forecourt, teaching walk-throughs
+    [312, -48.5, 346, -39.5], [342, -45, 372, -22], [280, -57.5, 314, -47], [98, 84, 110, 98], [69.5, 115, 77.5, 122]                     // road to the 东门, garden beds, 东南门, hut
+   , [-47, -48, 36, -40], [-27, 92, 29, 112]];
   const trackOval = (x, z) => { const T2 = TRACK, dz = Math.max(0, Math.abs(z - T2.cz) - T2.half); return Math.hypot(x - T2.cx, dz) < T2.R + 1.5; };
   const blocked = (x, z) => {
     if (inAnyBox(x, z, 1.6)) return true;
@@ -148,11 +153,14 @@ function buildTrees(scene, rng, quality) {
     const onCampus = inPoly(x, z, CAMPUS_EDGE);
     T.push([x, z, (onCampus ? 0.92 : 0.85) + rng() * 0.4, rng() < 0.1 ? 1 : 0]);
   }
-  // west garden (2026 MV): young blossom trees on the lawn south-west of the 回廊, small trees beside the road, the bamboo grove
+  // west garden (2026 MV): young blossom trees on the lawn south-west of the tail, small trees beside the road, the bamboo grove
   const rg = mulberry32(77);
   for (let k = 0; k < 16; k++) { const x = -185 + rg() * 27, z = -99 + rg() * 27; if (!blocked(x, z)) T.push([x, z, 0.3 + rg() * 0.12, 0]); }
   for (const z of [-119, -112.5, -106]) T.push([-157.4, z, 0.42, 0]);
   for (let k = 0; k < 30; k++) { const x = -200 + rg() * 24, z = -151 + rg() * 25; if (!blocked(x, z)) T.push([x, z, 1.0 + rg() * 0.4, 1]); }
+  // the avenue between the two rings of the 科教中心 (2024-09 fly-over): a row of young plane trees on each side; one more row along the pond quay
+  for (let x = -131; x <= -67; x += 6.4) { T.push([x, -117.3, 0.5 + rg() * 0.08, 0]); T.push([x + 3.2, -106.6, 0.5 + rg() * 0.08, 0]); }
+  for (let x = -42; x <= 70; x += 7.5) T.push([x, -121.9, 0.6 + rg() * 0.1, 0]);
   // pond islands
   for (const [x, z] of [[32, -143], [51, -143], [69, -143]]) for (const [ox, oz] of [[-2, -2], [2, -2], [-2, 2], [2, 2]]) T.push([x + ox, z + oz, 0.62 + rng() * 0.1, 0]);
   // beyond the surveyed image: street trees, parks, gardens

@@ -1,25 +1,35 @@
 /* ---------- application: renderer, sky & light, camera, labels, UI ---------- */
 const $ = s => document.querySelector(s);
-/* photo: key of a still from the school TV station's drone footage (PHOTOS is injected by build.py) */
+/* photo: key of a still from the school TV station's drone footage (PHOTOS is injected by build.py).
+   sub: a minor spot: small label shown only from close by, no chip in the bottom bar. */
 const POIS = [
-  { id: 'gate', name: '校门 · 连廊', pos: [-2, 16, 54], view: { t: [0, 8, 44], d: 150, az: -0.18, el: 0.3 }, photo: 'gate', pdate: '2023.12', desc: '一道悬在四层高处的红砖连廊横跨主入口，东端接入教学楼，两根砖墩上嵌着校名。穿过连廊，正对中央草坪与图书馆。' },
+  { id: 'gate', name: '南门 · 连廊', pos: [-2, 16, 54], view: { t: [0, 8, 44], d: 150, az: -0.18, el: 0.3 }, photo: 'gate', pdate: '2023.12', desc: '学校的正门，在校园南侧。一道悬在四层高处的红砖连廊横跨入口，东端接入教学楼，两根砖墩上嵌着校名。穿过连廊，正对中央草坪与图书馆。校园另有东门（体育馆东侧）和停车场边的东南门。' },
   { id: 'tower', name: '钟楼', pos: [-33.5, 51, 0], view: { t: [-33, 30, 0], d: 120, az: 0.62, el: 0.2 }, photo: 'tower', pdate: '2023.12', desc: '校园的制高点，方形红砖塔身上布满小方窗。东西两面是钟面（这里显示你设备上的当前时间），南北两面是浅粉色石材浮雕徽记，圆环里是篆刻风格的图案，下方刻着“1952”。塔顶是开敞的平台，四角砖墩略高；塔脚朝草坪开一扇拱门，北面有一道两层砖廊连到图书馆。' },
-  { id: 'lawn', name: '中央草坪', pos: [0.7, 2, 0], view: { t: [0, 0, 0], d: 170, az: 0.0, el: 0.62 }, photo: 'lawn', pdate: '2023.12', desc: '南北约八十米的长草坪，两侧各有成排的行道树，是校门、钟楼与图书馆之间的中轴。草坪北头靠近图书馆的地方立着一座石日晷。' },
-  { id: 'admin', name: '行政楼', pos: [-60, 16, 12], view: { t: [-60, 6, 12], d: 130, az: 0.3, el: 0.45 }, desc: '钟楼与校门之间、草坪西侧的红砖楼，东端紧挨着钟楼脚下。' },
+  { id: 'lawn', name: '中央草坪', pos: [0.7, 2, 0], view: { t: [0, 0, 0], d: 170, az: 0.0, el: 0.62 }, photo: 'lawn', pdate: '2023.12', desc: '南北约八十米的长草坪，两侧各有成排的行道树，是南门、钟楼与图书馆之间的中轴。草坪北头靠近图书馆的地方立着一座石日晷。' },
+  { id: 'admin', name: '行政楼', pos: [-60, 16, 12], view: { t: [-52, 5, 18], d: 120, az: 0.25, el: 0.42 }, desc: '钟楼与南门之间、草坪西侧的三层红砖楼，东山墙高处竖写着“行政楼”。正门在南面东半段：底层是砖墩之间的玻璃门厅，门前是一片高出地面几级台阶的浅色石材铺地。北面有一道两层砖廊，贴着钟楼西侧通到图书馆。' },
   { id: 'lib', name: '图书馆', pos: [-6, 33, -70], view: { t: [-6, 12, -66], d: 150, az: 0.3, el: 0.42 }, photo: 'lib', pdate: '2023.12', desc: '中轴北端的主体建筑。底层是两层通高的玻璃柱廊，上面四层是整齐的竖窗，顶层写着“图书馆”。后部的阅览大厅高出屋面，白色屋顶向东倾斜；西侧整面是绿色调的玻璃幕墙，从下面的草坪平台一直升到顶。' },
-  { id: 'teach', name: '教学楼 1–4', pos: [78, 24, 6], view: { t: [78, 8, 4], d: 190, az: 0.5, el: 0.6 }, photo: 'teach', pdate: '2024.08', desc: '四排东西向的教学楼，从校门往里依次是 1、2、3、4 号，西山墙上有楼号。1–3 号楼四层；最靠近图书馆的 4 号楼五层，底层朝北是一排砖拱，直接临着莲池，屋顶东端有一段带米色边框的采光天窗。四排楼由东侧主廊串成“梳子”形，之间围出三个庭院；主廊在 3、4 号楼之间架空，校内道路从楼下穿过，过桥通向食堂和体育馆；4 号楼东端另有一座宽桥跨过小河，通到食堂门口。屋顶是深灰色平屋面，2024 年起每排楼顶架了两行朝南的光伏板，主廊顶上是一段段短排，旁边走着白色线槽。' },
-  { id: 'lab', name: '实验楼', pos: [-104, 22, -73], view: { t: [-104, 8, -73], d: 180, az: -0.45, el: 0.62 }, photo: 'lab', pdate: '2023.12', desc: '科教中心南半边的回字形楼，四层，围着一个院子；东南角高出一截的楼梯间上竖写着“科教中心”。院子西侧由一段两层的矮楼收口，北边那排楼继续向西伸出去，跨在校内道路上，就是回廊。' },
+  { id: 'teach', name: '教学楼 1–4', pos: [78, 24, 6], view: { t: [78, 8, 4], d: 190, az: 0.5, el: 0.6 }, photo: 'teach', pdate: '2024.08', desc: '四排东西向的教学楼，从南门往里依次是 1、2、3、4 号，西山墙上有楼号。1–3 号楼四层；最靠近图书馆的 4 号楼五层，底层朝北是一排砖拱，直接临着莲池，屋顶东端有一段带米色边框的采光天窗。四排楼由东侧主廊串成“梳子”形，之间围出三个庭院。南边两个庭院东西贯通：西连廊底层各开一个带灰色小雨棚的门洞，东侧主廊底层各留一条通道；主廊在 3、4 号楼之间整段架空，校内道路从楼下穿过，过车行桥通向体育馆和东门。4 号楼东端另有一座双层桥通到食堂。屋顶是深灰色平屋面，2024 年起每排楼顶架了两行朝南的光伏板，主廊顶上是一段段短排，旁边走着白色线槽。' },
+  { id: 'lab', name: '实验楼', pos: [-104, 22, -73], view: { t: [-104, 8, -73], d: 180, az: -0.45, el: 0.62 }, photo: 'lab', pdate: '2023.12', desc: '科教中心南半边的回字形楼，四层，围着一个院子；东南角高出一截的楼梯间上竖写着“科教中心”。院子西侧由一段两层的矮楼收口，北边那排楼继续向西伸出去一段，底下两层架空，校内道路从砖柱间穿过。' },
   { id: 'keyi', name: '科艺楼 · 天文台', pos: [-104, 22, -148], view: { t: [-100, 10, -140], d: 200, az: -0.5, el: 0.56 }, photo: 'keyi', pdate: '2023.12', desc: '科教中心北半边的回字形楼，四层。屋顶上的金色网壳球是天文台，院子里有一座玻璃楼梯间；东北角伸出半圆形的演播厅，面向湖面。' },
   { id: 'studio', name: '演播厅', pos: [-52, 15, -152], view: { t: [-56, 5, -152], d: 95, az: 2.15, el: 0.36 }, photo: 'studio', pdate: '2026 春', desc: '科艺楼东北角的半圆形厅，一整面镂空砖墙朝着湖，墙顶写着“演播厅”。墙下是一弯深色石阶，再外面是红褐色的木栈道，水边立着系绳的短柱和两盏灯。' },
-  { id: 'bakery', name: '课间物语 · 回廊', pos: [-152, 11, -104], view: { t: [-157, 3, -108], d: 86, az: -2.3, el: 0.52 }, photo: 'garden', pdate: '2026 春', desc: '实验楼北边那排楼向西伸出的一段，底下两层架空，几对高高的砖柱托着上面的楼层，校内道路从柱间穿过，这就是回廊；西头实墙脚下卧着一只白色圆筒舱体。回廊北侧紧挨着一段两层的矮楼，底层带玻璃门斗的就是面包店「课间物语」，门前转角处是它的弧形露台，摆着桌椅和阳伞，南头一面深色的墙上写着“HELLO”，露台边立着“I ♥ YZZX”的白色立体字。隔着路往西是油菜花田、围着篱笆的菜地和两座木花架。' },
+  { id: 'bakery', name: '课间物语', pos: [-150.5, 9.5, -103], view: { t: [-157, 3, -108], d: 86, az: -2.3, el: 0.52 }, photo: 'bakery', pdate: '2024.09', desc: '面包店，在科教中心西侧、两个回字形之间那段两层矮楼的底层，白框玻璃门斗朝西。门斗南侧、与旁边架空楼相夹的转角是它的弧形露台，摆着桌椅和阳伞，南头一面深色的墙上写着“HELLO”，露台边立着“I ♥ YZZX”的白色立体字。紧挨着它北边，矮楼底层开着一个过街门洞，就是回廊。门前的南北向路往南从架空楼的砖柱间穿过，路西是菜地。' },
+  { id: 'huilang', name: '回廊', sub: true, pos: [-141.5, 10.4, -112.2], view: { t: [-143, 3, -112], d: 62, az: -1.75, el: 0.42 }, desc: '课间物语北侧、矮楼底层的过街通道，洞口上方有一道锈红色雨棚。一条林荫路从这里穿过，在科教中心中间两排楼之间向东，出楼群后沿湖南岸的石岸和图书馆北面的大台阶，一直通到小河上的桥。' },
+  { id: 'farm', name: '菜地', pos: [-172, 5, -112], view: { t: [-170, 1, -113], d: 95, az: -2.0, el: 0.6 }, photo: 'garden', pdate: '2026 春', desc: '课间物语对面、路西的一片地。靠路是油菜花田，春天开成一片黄；往西是围着矮篱笆的菜地，四周是砖铺小路。花田北头和菜地西南各有一座木花架，再往西北是一片竹林。旁边架空楼西头的墙脚下卧着一只白色圆筒舱体。' },
   { id: 'history', name: '校史馆', pos: [-113, 10, -22], view: { t: [-113, 3, -24], d: 95, az: 0.2, el: 0.5 }, photo: 'oldhouse', pdate: '2023.12', desc: '钟楼西边花园里的一座 T 字形平房：灰砖墙、灰瓦屋顶、红色窗框，南面门廊的山花上有一颗红星。东侧草坪上立着一对石墙浮雕。' },
   { id: 'pond', name: '湖 · 水系', pos: [20, 2, -150], view: { t: [24, 0, -140], d: 190, az: 0.25, el: 0.5 }, photo: 'pond', pdate: '2023.12', desc: '校园中部的湖，湖里有三座方形石砌小岛，各种着四棵树。南岸是图书馆北面的条纹广场，西岸是演播厅的木栈道；湖水向东连着莲池花园，再顺着教学楼与体育馆之间的河道向南流出，河上架着砖拱桥。' },
-  { id: 'dorm', name: '学生宿舍', pos: [162, 24, -168], view: { t: [170, 8, -178], d: 230, az: 0.45, el: 0.55 }, photo: 'dorm', pdate: '2023.12', desc: '带阳台的六层宿舍楼成排布置，所有寝室都在这一片，西山墙上竖写着“公寓楼”和楼号。屋顶没有光伏板：一对蓝色热水管顺着楼顶通长敷设，楼梯间旁卧着三只蓝色储水罐。南端与食堂之间是一座砖砌的过街门洞，小卖部就在门洞旁边。' },
-  { id: 'shop', name: '小卖部', pos: [160, 9, -133], view: { t: [163, 2, -126], d: 74, az: -0.95, el: 0.5 }, desc: '宿舍门口的小卖部。最南一排宿舍楼之间的连接体只有一层高，南墙与宿舍齐平，门前是一小块铺地；小卖部就在这段平房里，头顶一道锈红色的雨棚，上面立着一排白色三角钢架。紧挨着它东边是一座低矮的砖砌过街门洞，一道宽拱跨在校内道路上，往东通向球场和田径场，两侧各有一个供人走的小门洞；雨棚顺着门洞一直连到食堂西墙。' },
-  { id: 'canteen', name: '食堂', pos: [192, 17, -80], view: { t: [192, 6, -78], d: 140, az: 0.5, el: 0.55 }, desc: '宿舍与体育馆之间的三层建筑，西墙高处写着“餐厅”。西面入口上方有一片灰色雨棚，再上面是带砖花格栏杆的敞廊，门前有宽桥通向教学楼 4；入口以北，一道锈红色雨棚贴着西墙一直连到宿舍门洞。南半边屋顶架着九排光伏板，南沿是一长排白色空调外机；北半边是敞开的屋顶平台，四周围着一圈砖砌框架。' },
+  { id: 'dorm', name: '学生宿舍', pos: [162, 24, -168], view: { t: [170, 8, -178], d: 230, az: 0.45, el: 0.55 }, photo: 'dorm', pdate: '2023.12', desc: '带阳台的六层宿舍楼成排布置，所有寝室都在这一片，西山墙上竖写着“公寓楼”和楼号。屋顶没有光伏板：一对蓝色热水管顺着楼顶通长敷设，楼梯间旁卧着三只蓝色储水罐。南端与食堂之间是一座砖砌的过街门洞，小卖部就在门洞旁边；女寝入口在小卖部那段平房的西端，男寝入口在东端。' },
+  { id: 'shop', name: '小卖部', pos: [160.4, 11, -134.6], view: { t: [163, 2, -126], d: 74, az: -0.95, el: 0.5 }, desc: '宿舍门口的小卖部。最南一排宿舍楼之间的连接体只有一层高，南墙与宿舍齐平，门前是一小块铺地；小卖部就在这段平房里，头顶一道锈红色的雨棚，上面立着一排白色三角钢架。紧挨着它东边是一座低矮的砖砌过街门洞，一道宽拱跨在校内道路上，往东通向球场和田径场，两侧各有一个供人走的小门洞；雨棚顺着门洞一直连到食堂西墙。' },
+  { id: 'dormf', name: '女寝入口', sub: true, pos: [153.6, 4.2, -130.6], view: { t: [155, 2, -129], d: 48, az: 0.3, el: 0.42 }, desc: '女生宿舍的入口，在小卖部那段平房的西端。' },
+  { id: 'dormm', name: '男寝入口', sub: true, pos: [172.8, 6.8, -130.4], view: { t: [170, 2, -128], d: 48, az: -0.4, el: 0.42 }, desc: '男生宿舍的入口，在小卖部那段平房的东端、过街门洞的北头。' },
+  { id: 'canteen', name: '食堂', pos: [192, 17, -80], view: { t: [192, 6, -78], d: 140, az: 0.5, el: 0.55 }, desc: '宿舍与体育馆之间的三层建筑，西墙高处写着“餐厅”。西南角的入口在二层，与双层桥的上层桥面齐平；入口上方吊着一片灰色雨棚，再上面是带砖花格栏杆的敞廊；桥的下层通到一层。入口以北，一道锈红色雨棚贴着西墙一直连到宿舍门洞。南半边屋顶架着九排光伏板，南沿是一长排白色空调外机；北半边是敞开的屋顶平台，四周围着一圈砖砌框架。' },
+  { id: 'bridge2', name: '双层桥', sub: true, pos: [141, 8.4, -57.3], view: { t: [141, 3, -56], d: 96, az: 0.55, el: 0.5 }, desc: '教学楼 4 与食堂之间的人行桥，分上下两层：上层桥面铺灰色方砖，两侧是玻璃栏板，与食堂二层入口齐平，桥面上有两处楼梯口；下层在岸边高度，通食堂一层，两侧砖墙上开着带白边的拱洞。它南边约十米是通车的桥。' },
   { id: 'gym', name: '体育馆', pos: [232, 22, -12], view: { t: [236, 8, -10], d: 200, az: 0.3, el: 0.45 }, photo: 'gym', pdate: '2026 春', desc: '两座并排的大跨度场馆，西馆外墙高处写着“体育中心”。立面上部是一圈竖向砖肋，肋下一排浅色方块。屋顶是一道道南北向的灰蓝色锯齿形金属屋脊：西馆的锯齿面上贴着光伏板，西沿是一排空调外机；东馆是光面的金属屋面。南侧与西侧有平台环绕，西面直接临河。' },
-  { id: 'field', name: '田径场', pos: [332, 3, -140], view: { t: [332, 0, -140], d: 250, az: 0.9, el: 0.6 }, photo: 'field', pdate: '2023', desc: '标准 400 米蓝色跑道，两端弯道内是绿色塑胶。西看台分三段，中间一段更高，白色膜顶由一排拱组成，背面是砖砌拱廊；东看台是一长条低矮的膜顶。西侧场边立着三根旗杆，北端有一块大屏。' },
-  { id: 'parking', name: '停车场', pos: [135, 4, 132], view: { t: [135, 0, 132], d: 210, az: 0.3, el: 0.72 }, desc: '校门东南侧的地面停车场。' },
+  { id: 'field', name: '田径场', pos: [332, 3, -140], view: { t: [332, 0, -140], d: 250, az: 0.9, el: 0.6 }, photo: 'field', pdate: '2023', desc: '标准 400 米蓝色跑道，两端弯道内是绿色塑胶。西看台分三段，中间一段更高，白色膜顶由一排拱组成，背面是砖砌拱廊。东侧是风雨跑道：一长条白色膜顶棚罩着一段直道；棚前是主席台，台后立着三根旗杆，两边是跳远的助跑道和沙坑。北弯道外立着一块大屏。' },
+  { id: 'fengyu', name: '风雨跑道', sub: true, pos: [395.5, 8.8, -133], view: { t: [393, 2, -133], d: 150, az: -1.2, el: 0.45 }, desc: '田径场东侧、靠网球场的一长条白色膜顶棚，由二十跨拱组成，下面是一段直跑道，下雨、暴晒时也能跑步。它不是看台。' },
+  { id: 'egate', name: '东门', pos: [355, 8.5, -35], view: { t: [352, 2, -36], d: 96, az: 0.9, el: 0.45 }, desc: '体育馆东侧、金达南路上的校门。体育馆北面那条东西向的路，从教学区过车行桥一路向东，在这里折向东南出校；门口是砖墩托着的平顶门廊和一间门卫室。' },
+  { id: 'parking', name: '停车场', pos: [135, 4, 132], view: { t: [150, 0, 135], d: 230, az: 0.3, el: 0.72 }, desc: '南门东南侧的地面停车场。靠校园的一边开着东南门，车辆出入口在金达南路一侧；东北面隔着一片长草的空地就是小河，校园与空地之间有一道围墙。' },
+  { id: 'segate', name: '东南门', sub: true, pos: [103.5, 5.4, 91], view: { t: [104, 1, 91], d: 72, az: 0.9, el: 0.55 }, desc: '停车场通校园的小门，在停车场西北边，有一间门房。' },
+  { id: 'pgate', name: '停车场出入口', sub: true, pos: [245.5, 5, 124.5], view: { t: [242, 1, 126], d: 84, az: 0.9, el: 0.6 }, desc: '停车场通金达南路的车辆出入口，有一间岗亭。' },
   { id: 'lqschool', name: '蓝青学校', pos: [28, 24, -220], view: { t: [40, 8, -250], d: 260, az: 0.2, el: 0.6 }, desc: '湖北岸相邻的蓝青学校，与鄞州中学同期建成，同样是红砖建筑。', minor: true }
 ];
 const HOME = { t: [44, 0, -69.4], d: 294.7, az: 0.0243, el: 0.4071, fov: 46.3 };       // camera pose solved from the reference aerial photo
@@ -297,7 +307,7 @@ function startApp(saved) {
   /* ---- labels ---- */
   const labelEls = [];
   POIS.forEach(p => {
-    const b = document.createElement('button'); b.className = 'tag' + (p.minor ? ' minor' : ''); b.type = 'button'; b.id = 'tag-' + p.id;
+    const b = document.createElement('button'); b.className = 'tag' + (p.minor ? ' minor' : '') + (p.sub ? ' sub' : ''); b.type = 'button'; b.id = 'tag-' + p.id;
     b.innerHTML = '<span class="pin"></span><span class="txt"></span>'; b.lastChild.textContent = p.name;
     b.addEventListener('pointerdown', e => { e.preventDefault(); down(e, p.id); });       // a drag may start on a label; a tap opens it
     b.addEventListener('click', e => { if (e.detail === 0) selectPoi(p.id); });          // keyboard activation
@@ -310,7 +320,7 @@ function startApp(saved) {
     for (const L of labelEls) {
       tmp.copy(L.v).project(camera);
       const dist = camera.position.distanceTo(L.v);
-      const vis = state.labels && state.built && tmp.z < 1 && tmp.z > -1 && Math.abs(tmp.x) < 1.05 && Math.abs(tmp.y) < 1.05 && dist < (L.p.minor ? 900 : 1900) && dist > 30;
+      const vis = state.labels && state.built && tmp.z < 1 && tmp.z > -1 && Math.abs(tmp.x) < 1.05 && Math.abs(tmp.y) < 1.05 && dist < (L.p.sub ? 250 : L.p.minor ? 900 : 1900) && dist > 30;
       if (vis) { L.el.style.transform = 'translate(' + ((tmp.x * 0.5 + 0.5) * w).toFixed(1) + 'px,' + ((-tmp.y * 0.5 + 0.5) * h).toFixed(1) + 'px)'; }
       if (vis !== L.shown) { L.el.classList.toggle('on', vis); L.shown = vis; }
     }
@@ -356,7 +366,7 @@ function startApp(saved) {
   const mkSpot = (label, fn, poi) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = label; if (poi) b.dataset.poi = poi; b.setAttribute('aria-pressed', 'false'); b.addEventListener('click', fn); spots.appendChild(b); return b; };
   mkSpot('航拍视角', () => { selectPoi(null); flyTo(HOME); });
   mkSpot('全景', () => { selectPoi(null); flyTo(WIDE); });
-  POIS.forEach(p => mkSpot(p.name.replace(' · ', '·'), () => selectPoi(p.id), p.id));
+  POIS.filter(p => !p.sub).forEach(p => mkSpot(p.name.replace(' · ', '·'), () => selectPoi(p.id), p.id));
   document.querySelectorAll('[data-time-btn]').forEach(b => b.addEventListener('click', () => { if (state.built) applyTime(b.dataset.timeBtn); }));
   for (const id of ['#modeMap', '#quickMap']) $(id).addEventListener('click', () => setTouchMode('map', true));
   for (const id of ['#modeOrbit', '#quickOrbit']) $(id).addEventListener('click', () => setTouchMode('orbit', true));
