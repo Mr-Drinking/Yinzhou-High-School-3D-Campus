@@ -58,12 +58,12 @@ def main():
             pg.evaluate('t => window.__campus.applyTime(t)', tm)
         if os.environ.get('NOUI'):
             pg.add_style_tag(content='.chrome,#loading{display:none!important}')
-        for n in names:
+        for ni, n in enumerate(names):
             v = None if n == 'none' else (VIEWS.get(n) or json.loads(n))
             if v:
                 pg.evaluate('v => window.__campus.jump(v)', v)
             pg.wait_for_timeout(int(os.environ.get('WAIT', '900')))
-            tag = n if (n in VIEWS or n == 'none') else 'custom'
+            tag = n if (n in VIEWS or n == 'none') else 'c%d' % ni
             f = '%s_%s.png' % (out, tag)
             pg.screenshot(path=f)
             info = pg.evaluate("(()=>{const i=window.__campus.info();return {calls:i.render.calls,tris:i.render.triangles,geos:i.memory.geometries,tex:i.memory.textures}})()")

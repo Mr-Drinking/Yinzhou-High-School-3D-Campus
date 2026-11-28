@@ -122,10 +122,12 @@ function buildContext(G, scene, rng, quality) {
 /* ---- trees ---- */
 function buildTrees(scene, rng, quality) {
   const T = [];                                   // [x, z, size, kind]
-  const lawns = [[-15.5, -40, 17, 39.5], [-12, 61.5, 18, 91], [296, -196, 366, -85], [232, -212, 271, -50], [394, -188, 431, -104], [-47, -48, 36, -40], [-27, 92, 29, 112]];
+  const lawns = [[-193.5, -114.5, -146.8, -97], [-161.5, -78, -152.5, -68.5], [168, -121.5, 211, -116], [-68, -27, -64, -16],     // garden, capsule pad, shop arcade, relief walls
+    [-15.5, -40, 17, 39.5], [-12, 61.5, 18, 91], [296, -196, 366, -85], [232, -212, 271, -50], [394, -188, 431, -104], [-47, -48, 36, -40], [-27, 92, 29, 112]];
   const trackOval = (x, z) => { const T2 = TRACK, dz = Math.max(0, Math.abs(z - T2.cz) - T2.half); return Math.hypot(x - T2.cx, dz) < T2.R + 1.5; };
   const blocked = (x, z) => {
     if (inAnyBox(x, z, 1.6)) return true;
+    if (x > -62.5 && Math.hypot(x + 62.5, z + 152.3) < 25.5) return true;                       // steps and deck of the 演播厅
     for (const l of lawns) if (x > l[0] && x < l[2] && z > l[1] && z < l[3]) return true;
     if (trackOval(x, z)) return true;
     if (inPoly(x, z, WATER_CAMPUS) || inPoly(x, z, WATER_BIG) || inPoly(x, z, PARKING) || inPoly(x, z, WILDLOT) || inPoly(x, z, WATER_ARM)) return true;

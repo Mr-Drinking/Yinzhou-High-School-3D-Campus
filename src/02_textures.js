@@ -247,6 +247,17 @@ function texBrickPlain(seed, base) {
   for (let k = 0; k < 8; k++) { S.a.fillStyle = 'rgba(40,20,14,' + (0.03 + rng() * 0.05) + ')'; S.a.fillRect(rng() * 256, 0, 6 + rng() * 26, 256); }
   return S.done(1.2);
 }
+/* perforated brick screen of the 演播厅 drum: small upright openings in staggered rows. tile = 4 m x 4 m */
+function texPerf(seed) {
+  const rng = mulberry32(seed), S = facadeSet(256, 256);
+  paintBrick(S.a, 0, 0, 256, 256, PAL.brick, rng, 16, 4, 0.15);
+  for (let r = 0; r < 6; r++) for (let c = 0; c < 6; c++) {
+    const x = Math.round(c * 42.67 + ((r & 1) ? 21 : 0) + 6), y = Math.round(r * 42.67 + 8);
+    S.a.fillStyle = rgb([44, 32, 30]); S.a.fillRect(x, y, 13, 26); S.depth(x, y, 13, 26, 20);
+    S.a.fillStyle = 'rgba(0,0,0,0.3)'; S.a.fillRect(x - 1, y - 2, 15, 3);
+  }
+  return S.done(1.8);
+}
 /* clock-tower shaft: a row of four small openings per 2.6 m course. tile = 8 m x 2.6 m */
 function texTower(seed) {
   const rng = mulberry32(seed), S = facadeSet(512, 168);
@@ -290,6 +301,8 @@ function texGym(seed) {
   }
   let g = S.a.createLinearGradient(0, y0, 0, y0 + 50); g.addColorStop(0, 'rgba(0,0,0,0.5)'); g.addColorStop(1, 'rgba(0,0,0,0)');
   S.a.fillStyle = g; S.a.fillRect(0, y0, 512, 50);
+  // a row of pale square blocks under the fins, as on the 体育中心
+  for (let x = 6; x < 512; x += 32) { S.a.fillStyle = rgb([226, 208, 182]); S.a.fillRect(x, 280, 19, 19); S.a.fillStyle = 'rgba(0,0,0,0.28)'; S.a.fillRect(x, 299, 19, 3); }
   // horizontal brick banding low down
   S.a.fillStyle = 'rgba(0,0,0,0.12)'; for (let y = 300; y < 512; y += 54) S.a.fillRect(0, y, 512, 4);
   return S.done(2.4);

@@ -4,17 +4,24 @@ const $ = s => document.querySelector(s);
 const POIS = [
   { id: 'gate', name: '校门 · 连廊', pos: [-2, 16, 54], view: { t: [0, 8, 44], d: 150, az: -0.18, el: 0.3 }, photo: 'gate', pdate: '2023.12', desc: '一道悬在四层高处的红砖连廊横跨主入口，东端接入教学楼，两根砖墩上嵌着校名。穿过连廊，正对中央草坪与图书馆。' },
   { id: 'tower', name: '钟楼', pos: [-33.5, 51, 0], view: { t: [-33, 30, 0], d: 120, az: 0.62, el: 0.2 }, photo: 'tower', pdate: '2023.12', desc: '校园的制高点，方形红砖塔身上布满小方窗。东西两面是钟面（这里显示你设备上的当前时间），南北两面是浅粉色石材浮雕徽记，圆环里是篆刻风格的图案，下方刻着“1952”。塔顶是开敞的平台，四角砖墩略高；塔脚朝草坪开一扇拱门，北面有一道两层砖廊连到图书馆。' },
-  { id: 'lawn', name: '中央草坪', pos: [0.7, 2, 0], view: { t: [0, 0, 0], d: 170, az: 0.0, el: 0.62 }, photo: 'lawn', pdate: '2023.12', desc: '南北约八十米的长草坪，两侧各有成排的行道树，是校门、钟楼与图书馆之间的中轴。' },
+  { id: 'lawn', name: '中央草坪', pos: [0.7, 2, 0], view: { t: [0, 0, 0], d: 170, az: 0.0, el: 0.62 }, photo: 'lawn', pdate: '2023.12', desc: '南北约八十米的长草坪，两侧各有成排的行道树，是校门、钟楼与图书馆之间的中轴。草坪北头靠近图书馆的地方立着一座石日晷。' },
+  { id: 'admin', name: '行政楼', pos: [-60, 16, 12], view: { t: [-60, 6, 12], d: 130, az: 0.3, el: 0.45 }, desc: '钟楼与校门之间、草坪西侧的红砖楼，东端紧挨着钟楼脚下。' },
   { id: 'lib', name: '图书馆', pos: [-6, 33, -70], view: { t: [-6, 12, -66], d: 150, az: 0.3, el: 0.42 }, photo: 'lib', pdate: '2023.12', desc: '中轴北端的主体建筑。底层是两层通高的玻璃柱廊，上面四层是整齐的竖窗，顶层写着“图书馆”。后部的阅览大厅高出屋面，白色屋顶向东倾斜；西侧整面是绿色调的玻璃幕墙，从下面的草坪平台一直升到顶。' },
-  { id: 'teach', name: '教学楼 1–4', pos: [78, 24, 6], view: { t: [78, 8, 4], d: 190, az: 0.5, el: 0.6 }, photo: 'teach', pdate: '2024.08', desc: '四排东西向的教学楼由东侧主廊串成“梳子”形，之间围出三个庭院。西山墙上有“教学楼 1–4”的编号。屋顶是深灰色平屋面，2024 年起每排楼顶架了两行朝南的光伏板，主廊顶上是一段段短排，旁边走着白色线槽。' },
-  { id: 'lab', name: '科教中心 · 天文台', pos: [-104, 26, -125], view: { t: [-100, 10, -112], d: 210, az: -0.5, el: 0.52 }, photo: 'lab', pdate: '2023.12', desc: '西侧由数排红砖楼围合成的院落群，楼上写着“科教中心”。屋顶上的金色网壳球是天文台，院子里有一座玻璃楼梯间；东北角伸出半圆形的报告厅，面向湖面。' },
-  { id: 'history', name: '校史馆', pos: [-113, 10, -22], view: { t: [-113, 3, -24], d: 95, az: 0.2, el: 0.5 }, photo: 'oldhouse', pdate: '2023.12', desc: '钟楼西边花园里的一座 T 字形平房：灰砖墙、灰瓦屋顶、红色窗框，南面门廊的山花上有一颗红星，东侧是一片雕塑草坪。' },
-  { id: 'pond', name: '湖 · 水系', pos: [20, 2, -150], view: { t: [24, 0, -140], d: 190, az: 0.25, el: 0.5 }, photo: 'pond', pdate: '2023.12', desc: '校园中部的湖，湖里有三座方形石砌小岛，各种着四棵树。南岸是图书馆北面的条纹广场；湖水向东连着莲池花园，再顺着教学楼与体艺馆之间的河道向南流出，河上架着砖拱桥。' },
-  { id: 'dorm', name: '学生宿舍', pos: [162, 24, -168], view: { t: [170, 8, -178], d: 230, az: 0.45, el: 0.55 }, photo: 'dorm', pdate: '2023.12', desc: '带阳台的六层宿舍楼成排布置。屋顶没有光伏板：一对蓝色热水管顺着楼顶通长敷设，楼梯间旁卧着三只蓝色储水罐；北侧临河还有一组宿舍。' },
-  { id: 'canteen', name: '食堂', pos: [192, 17, -80], view: { t: [192, 6, -78], d: 140, az: 0.5, el: 0.55 }, desc: '宿舍与体艺馆之间的三层建筑。南半边屋顶架着九排光伏板，南沿是一长排白色空调外机；北半边是敞开的屋顶平台，四周围着一圈砖砌框架。' },
-  { id: 'gym', name: '体艺馆', pos: [232, 22, -12], view: { t: [236, 8, -10], d: 200, az: 0.3, el: 0.45 }, photo: 'gym', pdate: '2023.12', desc: '两座并排的大跨度场馆，立面上部是一圈竖向砖肋。屋顶是一道道南北向的灰蓝色锯齿形金属屋脊：西馆的锯齿面上贴着光伏板，西沿是一排空调外机；东馆是光面的金属屋面。南侧与西侧有平台环绕，西面直接临河。' },
+  { id: 'lanqing', name: '蓝青楼', pos: [74, 25, -53], view: { t: [74, 8, -53], d: 150, az: 2.75, el: 0.5 }, photo: 'lanqing', pdate: '2026.09', desc: '四排教学楼里最靠近图书馆的一排，五层。底层朝北是一排砖拱，屋顶东端有一段带米色边框的采光天窗；西端有过街楼与图书馆相连。' },
+  { id: 'teach', name: '教学楼 1–3', pos: [78, 24, 18], view: { t: [78, 8, 14], d: 190, az: 0.5, el: 0.6 }, photo: 'teach', pdate: '2024.08', desc: '三排东西向的教学楼，从校门往里依次是 1、2、3 号，西山墙上有楼号；再往北、靠近图书馆的一排是蓝青楼。四排楼由东侧主廊串成“梳子”形，之间围出三个庭院。屋顶是深灰色平屋面，2024 年起每排楼顶架了两行朝南的光伏板，主廊顶上是一段段短排，旁边走着白色线槽。' },
+  { id: 'keyi', name: '科艺楼', pos: [-104, 26, -73], view: { t: [-104, 8, -73], d: 180, az: -0.45, el: 0.62 }, photo: 'keyi', pdate: '2023.12', desc: '科教中心南半边的回字形楼，围着一个院子；东南角的楼梯间上竖写着“科教中心”。西端伸出去的一段底层架空成回廊，旁边是面包店「课间物语」和一片花园。' },
+  { id: 'lab', name: '实验楼 · 天文台', pos: [-104, 26, -148], view: { t: [-100, 10, -140], d: 200, az: -0.5, el: 0.56 }, photo: 'lab', pdate: '2023.12', desc: '科教中心北半边的回字形楼。屋顶上的金色网壳球是天文台，院子里有一座玻璃楼梯间；东北角伸出半圆形的演播厅，面向湖面。' },
+  { id: 'studio', name: '演播厅', pos: [-52, 15, -152], view: { t: [-56, 5, -152], d: 95, az: 2.15, el: 0.36 }, photo: 'studio', pdate: '2026 春', desc: '实验楼东北角的半圆形厅，一整面镂空砖墙朝着湖，墙顶写着“演播厅”。墙下是一弯深色石阶，再外面是红褐色的木栈道，水边立着系绳的短柱和两盏灯。' },
+  { id: 'bakery', name: '课间物语 · 回廊', pos: [-158, 10, -99], view: { t: [-156, 3, -101], d: 92, az: -1.95, el: 0.5 }, photo: 'garden', pdate: '2026 春', desc: '科艺楼西端的尽头：楼的一段底层架空，几根高高的砖柱托着上面的楼层，成了一段回廊，廊南边摆着一只白色圆筒舱体。回廊北侧是面包店「课间物语」，再往西是油菜花田、菜畦和一座木花架。' },
+  { id: 'history', name: '校史馆', pos: [-113, 10, -22], view: { t: [-113, 3, -24], d: 95, az: 0.2, el: 0.5 }, photo: 'oldhouse', pdate: '2023.12', desc: '钟楼西边花园里的一座 T 字形平房：灰砖墙、灰瓦屋顶、红色窗框，南面门廊的山花上有一颗红星。东侧草坪上立着一对石墙浮雕。' },
+  { id: 'pond', name: '湖 · 水系', pos: [20, 2, -150], view: { t: [24, 0, -140], d: 190, az: 0.25, el: 0.5 }, photo: 'pond', pdate: '2023.12', desc: '校园中部的湖，湖里有三座方形石砌小岛，各种着四棵树。南岸是图书馆北面的条纹广场，西岸是演播厅的木栈道；湖水向东连着莲池花园，再顺着教学楼与体育馆之间的河道向南流出，河上架着砖拱桥。' },
+  { id: 'dorm', name: '学生宿舍', pos: [162, 24, -168], view: { t: [170, 8, -178], d: 230, az: 0.45, el: 0.55 }, photo: 'dorm', pdate: '2023.12', desc: '带阳台的六层宿舍楼成排布置，所有寝室都在这一片。屋顶没有光伏板：一对蓝色热水管顺着楼顶通长敷设，楼梯间旁卧着三只蓝色储水罐。' },
+  { id: 'shop', name: '小卖部', pos: [187, 7, -119], view: { t: [189, 2, -122], d: 75, az: 2.6, el: 1.1 }, desc: '宿舍门口的小卖部。模型里把它放在食堂北侧的柱廊底下，玻璃门面朝着宿舍前的小广场；具体是哪一间门面还没有核实。' },
+  { id: 'canteen', name: '食堂', pos: [192, 17, -80], view: { t: [192, 6, -78], d: 140, az: 0.5, el: 0.55 }, desc: '宿舍与体育馆之间的三层建筑。南半边屋顶架着九排光伏板，南沿是一长排白色空调外机；北半边是敞开的屋顶平台，四周围着一圈砖砌框架。' },
+  { id: 'gym', name: '体育馆', pos: [232, 22, -12], view: { t: [236, 8, -10], d: 200, az: 0.3, el: 0.45 }, photo: 'gym', pdate: '2026 春', desc: '两座并排的大跨度场馆，西馆外墙高处写着“体育中心”。立面上部是一圈竖向砖肋，肋下一排浅色方块。屋顶是一道道南北向的灰蓝色锯齿形金属屋脊：西馆的锯齿面上贴着光伏板，西沿是一排空调外机；东馆是光面的金属屋面。南侧与西侧有平台环绕，西面直接临河。' },
   { id: 'field', name: '田径场', pos: [332, 3, -140], view: { t: [332, 0, -140], d: 250, az: 0.9, el: 0.6 }, photo: 'field', pdate: '2023', desc: '标准 400 米蓝色跑道，两端弯道内是绿色塑胶。西看台分三段，中间一段更高，白色膜顶由一排拱组成，背面是砖砌拱廊；东看台是一长条低矮的膜顶。西侧场边立着三根旗杆，北端有一块大屏。' },
-  { id: 'lanqing', name: '蓝青学校', pos: [28, 24, -220], view: { t: [40, 8, -250], d: 260, az: 0.2, el: 0.6 }, desc: '北侧相邻的蓝青学校，与鄞州中学同期建成，同样是红砖建筑。', minor: true }
+  { id: 'parking', name: '停车场', pos: [135, 4, 132], view: { t: [135, 0, 132], d: 210, az: 0.3, el: 0.72 }, desc: '校门东南侧的地面停车场。' },
+  { id: 'lqschool', name: '蓝青学校', pos: [28, 24, -220], view: { t: [40, 8, -250], d: 260, az: 0.2, el: 0.6 }, desc: '湖北岸相邻的蓝青学校，与鄞州中学同期建成，同样是红砖建筑。', minor: true }
 ];
 const HOME = { t: [44, 0, -69.4], d: 294.7, az: 0.0243, el: 0.4071, fov: 46.3 };       // camera pose solved from the reference aerial photo
 const WIDE = { t: [120, 0, -130], d: 900, az: 0.5, el: 0.7 };
@@ -316,7 +323,7 @@ function startApp(saved) {
     if (!p) { card.hidden = true; return; }
     $('#cardTitle').textContent = p.name; $('#cardText').textContent = p.desc;
     const fig = $('#cardFig'), src = p.photo && typeof PHOTOS !== 'undefined' && PHOTOS[p.photo];
-    if (src) { $('#cardImg').src = src; $('#cardImg').alt = p.name + '航拍实景'; $('#cardCap').textContent = '实拍 · 鄞中电视台航拍 ' + p.pdate; fig.hidden = false; }
+    if (src) { $('#cardImg').src = src; $('#cardImg').alt = p.name + '航拍实景'; $('#cardCap').textContent = '实拍 · 鄞中电视台 ' + p.pdate; fig.hidden = false; }
     else fig.hidden = true;
     card.hidden = false; card.scrollTop = 0;
     if (state.orbit) setOrbit(false);
@@ -382,7 +389,7 @@ function startApp(saved) {
       mats.bridge = std(texBrickPlain(32, [206, 146, 126])); mats.tower = std(texTower(5)); mats.col = std(texColonnade(6), { roughness: 0.4 }); mats.gym = std(texGym(7));
       mats.glass = std(texGlass(8), { roughness: 0.3 }); mats.apt = std(texApartment(9, [202, 178, 158], [232, 226, 216])); mats.apt2 = std(texApartment(10, [150, 152, 158], [206, 208, 212]));
       mats.block = std(texBlock(11, [206, 200, 190])); mats.block2 = std(texBlock(12, [168, 166, 164]));
-      mats.cw = std(texCurtain(13), { roughness: 0.18, metalness: 0.25 }); mats.arcade = std(texArcade(14)); mats.old = std(texOldHouse(15)); mats.euro = std(texEuro(16));
+      mats.cw = std(texCurtain(13), { roughness: 0.18, metalness: 0.25 }); mats.arcade = std(texArcade(14)); mats.old = std(texOldHouse(15)); mats.euro = std(texEuro(16)); mats.perf = std(texPerf(17));
       mats.misc = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.82 });
       mats.canopy = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.7, side: THREE.DoubleSide });
       mats.roofDark = new THREE.MeshStandardMaterial({ map: texRoof(21, PAL.roof), roughness: 0.92 });

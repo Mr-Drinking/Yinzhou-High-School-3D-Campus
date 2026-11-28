@@ -6,6 +6,8 @@
 
 整个场景由程序生成，建筑表面不贴照片。建筑的位置和尺寸在卫星影像上按米逐栋量取，屋顶和细部对照鄞中电视台 2023–2026 年的航拍素材还原。这是非官方的示意模型，楼名、层数和细节难免有出入。
 
+模型制作：2419 沈泽厚。
+
 ## 怎么看
 
 - 到 [Releases](https://github.com/Mr-Drinking/Yinzhou-High-School-3D-Campus/releases/latest) 下载 `Yinzhou-High-School-3D-Campus.html`，双击打开。它是单个文件，不依赖网络。

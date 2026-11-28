@@ -12,6 +12,7 @@ const STYLES = {
   euro: { bay: 4.2, fh: 3.6, tb: 2, tf: 2 },
   brick: { bay: 8, fh: 7.8, tb: 1, tf: 1, centred: true },
   bplain: { bay: 4, fh: 4, tb: 1, tf: 1, fixed: true },
+  perf: { bay: 4, fh: 4, tb: 1, tf: 1, fixed: true },
   bridge: { bay: 4, fh: 4, tb: 1, tf: 1, fixed: true },
   tower: { bay: 8, fh: 2.6, tb: 1, tf: 1 },
   col: { bay: 8, fh: 8, tb: 1, tf: 1 },

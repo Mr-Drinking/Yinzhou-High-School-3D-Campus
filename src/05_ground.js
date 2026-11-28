@@ -120,10 +120,15 @@ function paintWorld(ctx, level, rng, view) {
     // mowing stripes on the main lawn
     for (let z = -40; z < 39.5; z += 8) { ctx.fillStyle = 'rgba(140,200,80,0.16)'; ctx.fillRect(-15.5, z, 32.5, 4); }
     // school farm plots west of the labs
-    R(ctx, -178.5, -147, -163, -125.6, 'rgb(128,104,78)');
-    for (let z = -146; z < -126; z += 2.2) R(ctx, -177.5, z, -164, z + 1.2, 'rgb(96,132,70)');
+    // the school farm west of the 科艺楼 (satellite + 2026 footage): soil plots, the rapeseed patch, paths and the capsule's pad
+    R(ctx, -199, -154, -166, -116, 'rgb(132,108,82)');
+    for (let z = -153; z < -117; z += 2.2) R(ctx, -198, z, -167, z + 1.2, 'rgb(98,134,72)');
+    R(ctx, -183, -114, -148.5, -97.5, 'rgb(150,170,62)');
+    for (let k = 0; k < 560; k++) { ctx.fillStyle = 'rgba(' + (224 + rng() * 24 | 0) + ',' + (200 + rng() * 26 | 0) + ',40,0.85)'; ctx.fillRect(-183 + rng() * 34.5, -114 + rng() * 16.5, 0.5, 0.5); }
+    R(ctx, -161.5, -78, -152.5, -68.5, pave); R(ctx, -158.6, -150, -157, -114, pave); R(ctx, -165, -116, -148.5, -114, pave);
     // curved terrace path around the lecture hall
-    ctx.beginPath(); ctx.arc(-62.5, -152.3, 19, -Math.PI / 2, Math.PI / 2); ctx.lineWidth = 7.5; ctx.strokeStyle = 'rgb(150,104,84)'; ctx.stroke();
+    ctx.beginPath(); ctx.arc(-62.5, -152.3, 20.2, -1.3, 1.5); ctx.lineWidth = 7.7; ctx.strokeStyle = 'rgb(128,76,68)'; ctx.stroke();          // timber deck of the 演播厅
+    ctx.lineWidth = 0.18; ctx.strokeStyle = 'rgba(70,36,32,0.5)'; for (let rr = 17; rr < 24; rr += 1) { ctx.beginPath(); ctx.arc(-62.5, -152.3, rr, -1.3, 1.5); ctx.stroke(); }
   }
   /* sports: main track & field */
   (function () {
