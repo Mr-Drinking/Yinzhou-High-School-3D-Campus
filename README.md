@@ -8,7 +8,7 @@
 
 ## 怎么看
 
-- 双击 `dist/鄞州中学3D校园.html`（先构建，见下）。它是单个文件，不依赖网络。
+- 到 [Releases](https://github.com/Mr-Drinking/Yinzhou-High-School-3D-Campus/releases/latest) 下载 `鄞州中学3D校园.html`，双击打开。它是单个文件，不依赖网络。
 - 电脑：左键拖动旋转，右键拖动平移，滚轮缩放，双击放大。
 - 手机和平板：单指拖动地图，双指捏合缩放、拧转旋转，双指并排上下滑调俯仰。左下角的「单指：拖动 / 旋转」可以把单指改成旋转视角。
 
@@ -37,4 +37,4 @@ python build.py
 
 ## 权利
 
-代码以 MIT 许可发布；实拍图等第三方内容另见 [NOTICE.md](NOTICE.md)。
+代码以 MIT 许可发布；`photos/` 里的电视台实拍图以 CC BY 4.0 发布。详见 [NOTICE.md](NOTICE.md)。
