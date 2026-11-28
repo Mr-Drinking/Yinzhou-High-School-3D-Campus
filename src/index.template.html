@@ -1,0 +1,212 @@
+<title>鄞州中学 3D 校园</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* layout: one full-bleed 3D canvas; quiet paper-and-brick chrome floats at the four corners */
+:root {
+  --sky: #c4dcee;
+  --panel: rgba(252, 249, 244, 0.88);
+  --panel-solid: #fcf9f4;
+  --ink: #2a211d;
+  --ink-soft: #6a5b52;
+  --line: rgba(70, 44, 32, 0.18);
+  --accent: #9b4632;
+  --accent-ink: #fff6ec;
+  --shadow: 0 6px 24px rgba(40, 24, 16, 0.18);
+  --font-display: "Noto Serif SC", "Songti SC", "STSong", "SimSun", "Source Han Serif SC", serif;
+  --font-ui: -apple-system, BlinkMacSystemFont, "PingFang SC", "HarmonyOS Sans SC", "MiSans", "Microsoft YaHei", "Noto Sans CJK SC", "Segoe UI", sans-serif;
+  --gutter-l: max(16px, env(safe-area-inset-left, 0px));
+  --gutter-r: max(16px, env(safe-area-inset-right, 0px));
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --panel: rgba(30, 25, 23, 0.84); --panel-solid: #1e1917; --ink: #f2e9df; --ink-soft: #b9aa9d; --line: rgba(255, 232, 214, 0.18);
+    --accent: #d98468; --accent-ink: #231512; --shadow: 0 6px 24px rgba(0, 0, 0, 0.45); color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --panel: rgba(30, 25, 23, 0.84); --panel-solid: #1e1917; --ink: #f2e9df; --ink-soft: #b9aa9d; --line: rgba(255, 232, 214, 0.18);
+  --accent: #d98468; --accent-ink: #231512; --shadow: 0 6px 24px rgba(0, 0, 0, 0.45); color-scheme: dark;
+}
+html, body { height: 100%; }
+body { background: var(--sky); color: var(--ink); font-family: var(--font-ui); font-size: 14px; line-height: 1.5; overflow: hidden; }
+html, body { overscroll-behavior: none; }
+#app { position: relative; height: 100%; overflow: hidden; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
+#scene { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; outline: none; cursor: grab; }
+#scene:active { cursor: grabbing; }
+#scene:focus-visible { box-shadow: inset 0 0 0 2px var(--accent); }
+button { font: inherit; color: inherit; cursor: pointer; }
+button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* brand */
+.brand { position: absolute; top: 14px; left: var(--gutter-l); display: flex; align-items: center; gap: 10px; padding: 8px 14px 8px 8px; background: var(--panel); border: 1px solid var(--line); border-radius: 4px; box-shadow: var(--shadow); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); pointer-events: none; }
+.seal { width: 40px; height: 40px; flex: none; display: grid; place-items: center; background: var(--accent); color: var(--accent-ink); font-family: var(--font-display); font-weight: 900; font-size: 24px; border-radius: 2px; box-shadow: inset 0 0 0 2px var(--accent), inset 0 0 0 3px color-mix(in srgb, var(--accent-ink) 55%, transparent); }
+.brand h1 { margin: 0; font-family: var(--font-display); font-weight: 900; font-size: 20px; letter-spacing: 0.12em; line-height: 1.15; }
+.brand p { margin: 2px 0 0; font-size: 10px; letter-spacing: 0.2em; color: var(--ink-soft); text-transform: uppercase; white-space: nowrap; }
+
+/* tools */
+.tools { position: absolute; top: 14px; right: var(--gutter-r); display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 8px; max-width: min(60%, 560px); }
+.group { display: flex; background: var(--panel); border: 1px solid var(--line); border-radius: 4px; box-shadow: var(--shadow); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); overflow: hidden; }
+.group button { min-height: 36px; padding: 0 12px; background: none; border: 0; border-left: 1px solid var(--line); font-size: 13px; letter-spacing: 0.06em; white-space: nowrap; }
+.group button:first-child { border-left: 0; }
+.group button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); }
+.group button:hover:not([aria-pressed="true"]) { background: color-mix(in srgb, var(--accent) 12%, transparent); }
+.compass { width: 38px; height: 38px; flex: none; display: grid; place-items: center; background: var(--panel); border: 1px solid var(--line); border-radius: 50%; box-shadow: var(--shadow); }
+.compass svg { width: 26px; height: 26px; overflow: visible; }
+#needle { transform-origin: 50% 50%; transform-box: view-box; }
+
+/* place chips */
+.spots { position: absolute; left: 0; right: 0; bottom: 12px; display: flex; gap: 8px; padding: 6px var(--gutter-r) 6px var(--gutter-l); overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+.spots::-webkit-scrollbar { display: none; }
+.spots button { flex: none; min-height: 36px; padding: 0 14px; background: var(--panel); border: 1px solid var(--line); border-radius: 4px; box-shadow: var(--shadow); font-size: 13px; letter-spacing: 0.04em; white-space: nowrap; -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+.spots button:first-child { margin-left: auto; }
+.spots button:last-child { margin-right: auto; }
+.spots button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+
+/* info card + about */
+.card { box-sizing: border-box; position: absolute; left: var(--gutter-l); top: 84px; width: min(354px, calc(100% - var(--gutter-l) - var(--gutter-r))); padding: 14px 16px 16px; background: var(--panel); border: 1px solid var(--line); border-top: 3px solid var(--accent); border-radius: 4px; box-shadow: var(--shadow); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); -webkit-user-select: text; user-select: text; }
+.card h2 { margin: 0 28px 6px 0; font-family: var(--font-display); font-weight: 900; font-size: 18px; letter-spacing: 0.08em; text-wrap: balance; }
+.card p { margin: 0; color: var(--ink-soft); font-size: 13.5px; line-height: 1.75; }
+.card p + p { margin-top: 8px; }
+.card a { color: var(--accent); }
+.x { position: absolute; z-index: 2; top: 8px; right: 8px; width: 30px; height: 30px; display: grid; place-items: center; background: var(--panel); border: 0; border-radius: 4px; font-size: 18px; line-height: 1; color: var(--ink-soft); }
+#card { overflow: auto; max-height: calc(100% - 160px); }
+.shot { position: relative; margin: -14px -16px 12px; }
+.shot img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; background: var(--line); }
+.shot figcaption { position: absolute; left: 8px; bottom: 7px; padding: 1px 7px; border-radius: 2px; background: rgba(20, 14, 12, 0.55); color: #fff; font-size: 11px; letter-spacing: 0.04em; }
+.x:hover { background: color-mix(in srgb, var(--accent) 14%, transparent); }
+.mode { position: absolute; left: var(--gutter-l); bottom: 66px; display: flex; align-items: center; gap: 8px; padding: 3px 3px 3px 10px; background: var(--panel); border: 1px solid var(--line); border-radius: 4px; box-shadow: var(--shadow); font-size: 12.5px; letter-spacing: 0.06em; color: var(--ink-soft); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+.mode .group { box-shadow: none; border-radius: 3px; }
+.mode .group button { min-height: 30px; padding: 0 11px; font-size: 12.5px; }
+.has-mode .hint { bottom: 110px; }
+.seg { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 10px 0 6px; font-size: 13px; color: var(--ink); }
+.seg .group { box-shadow: none; }
+.seg .group button { min-height: 34px; }
+#about { top: auto; bottom: 68px; left: auto; right: var(--gutter-r); width: min(394px, calc(100% - var(--gutter-l) - var(--gutter-r))); max-height: min(64%, 470px); overflow: auto; }
+
+/* in-scene labels */
+#labels { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.tag { position: absolute; left: 0; top: 0; width: 0; height: 0; padding: 0; border: 0; background: none; opacity: 0; pointer-events: none; transition: opacity 0.25s; touch-action: none; }
+.tag.on { opacity: 1; pointer-events: auto; }
+.tag .pin { position: absolute; left: -1px; top: -18px; width: 1px; height: 18px; background: var(--ink); opacity: 0.55; }
+.tag .pin::after { content: ""; position: absolute; left: -2.5px; bottom: -3px; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 1.5px var(--panel-solid); }
+.tag .txt { position: absolute; left: 0; bottom: 18px; transform: translateX(-50%); padding: 3px 9px; background: var(--panel); border: 1px solid var(--line); border-radius: 3px; box-shadow: 0 2px 10px rgba(40, 24, 16, 0.2); font-family: var(--font-display); font-weight: 600; font-size: 12.5px; letter-spacing: 0.08em; white-space: nowrap; color: var(--ink); }
+.tag.minor .txt { font-weight: 400; font-size: 11.5px; opacity: 0.86; }
+.tag.sel .txt, .tag:hover .txt { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+
+.hint { position: absolute; left: 50%; bottom: 68px; transform: translateX(-50%); padding: 6px 14px; background: var(--panel); border: 1px solid var(--line); border-radius: 999px; font-size: 12px; letter-spacing: 0.06em; color: var(--ink-soft); white-space: nowrap; pointer-events: none; opacity: 0; transition: opacity 0.6s; }
+.ready .hint { opacity: 1; }
+.ready .hint.gone { opacity: 0; }
+.card:not([hidden]) ~ .hint { opacity: 0 !important; }      /* never on top of an open panel */
+.chrome { opacity: 0; transition: opacity 0.6s 0.2s; }
+.ready .chrome { opacity: 1; }
+
+/* loading */
+#loading { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 14px; padding: 24px; text-align: center; background: var(--panel-solid); transition: opacity 0.7s; }
+#loading.done { opacity: 0; pointer-events: none; }
+#loading .seal { width: 64px; height: 64px; font-size: 40px; }
+#loading h2 { margin: 6px 0 0; font-family: var(--font-display); font-weight: 900; font-size: 22px; letter-spacing: 0.2em; }
+#loadText { min-height: 1.5em; margin: 0; color: var(--ink-soft); font-size: 13px; letter-spacing: 0.08em; max-width: 30em; }
+.bar { width: 180px; height: 2px; background: var(--line); overflow: hidden; }
+#loadBar { height: 100%; background: var(--accent); transform-origin: 0 50%; transform: scaleX(0.02); transition: transform 0.35s; }
+#loading.fail .bar { display: none; }
+#loading.fail #loadText { color: var(--accent); }
+
+@media (max-width: 700px) {
+  .brand { top: 10px; padding: 6px 10px 6px 6px; gap: 8px; }
+  .seal { width: 32px; height: 32px; font-size: 19px; }
+  .brand h1 { font-size: 16px; }
+  .brand p { display: none; }
+  .tools { top: 10px; gap: 6px; max-width: 58%; }
+  .group button { padding: 0 9px; font-size: 12.5px; }
+  .compass { width: 34px; height: 34px; }
+  .card { top: auto; bottom: 64px; left: var(--gutter-l); width: auto; right: var(--gutter-r); max-height: 46%; overflow: auto; }
+  .shot img { aspect-ratio: 2.3 / 1; }
+  #about { bottom: 64px; max-height: 62%; }
+  .hint { bottom: 62px; font-size: 11.5px; }
+  .mode { bottom: 62px; }
+  .has-mode .hint { bottom: 104px; }
+  .tag .txt { font-size: 11.5px; padding: 2px 7px; }
+}
+@media (max-height: 460px) {
+  .brand p { display: none; }
+  .card { top: 62px; max-height: calc(100% - 130px); overflow: auto; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+
+<div id="app" data-time="day">
+  <canvas id="scene" tabindex="0" aria-label="鄞州中学三维校园场景，可拖动旋转、缩放和平移"></canvas>
+  <div id="labels" class="chrome"></div>
+
+  <header class="brand chrome">
+    <div class="seal" aria-hidden="true">鄞</div>
+    <div>
+      <h1>鄞州中学</h1>
+      <p>3D Campus · Ningbo Yinzhou High School</p>
+    </div>
+  </header>
+
+  <div class="tools chrome">
+    <div class="group" role="group" aria-label="时间">
+      <button type="button" id="timeDay" data-time-btn="day" aria-pressed="true">白天</button>
+      <button type="button" id="timeDusk" data-time-btn="dusk" aria-pressed="false">黄昏</button>
+      <button type="button" id="timeNight" data-time-btn="night" aria-pressed="false">夜晚</button>
+    </div>
+    <div class="group" role="group" aria-label="视图">
+      <button type="button" id="btnLabels" aria-pressed="true">标注</button>
+      <button type="button" id="btnOrbit" aria-pressed="false">环绕</button>
+      <button type="button" id="btnHome">复位</button>
+      <button type="button" id="btnAbout" aria-expanded="false" aria-controls="about">说明</button>
+    </div>
+    <div class="compass" title="指北针" aria-hidden="true">
+      <svg viewBox="-13 -13 26 26"><g id="needle"><path d="M0 -11 L4.2 2 L0 0 L-4.2 2 Z" fill="var(--accent)"/><path d="M0 11 L3.4 2.4 L0 0 L-3.4 2.4 Z" fill="var(--ink-soft)" opacity="0.6"/><text x="0" y="-12.5" text-anchor="middle" font-size="5.5" fill="var(--ink)" font-family="var(--font-display)" font-weight="600" dy="-0.5">北</text></g></svg>
+    </div>
+  </div>
+
+  <div class="mode chrome" id="modeBar" hidden>
+    <span id="quickLabel">单指</span>
+    <div class="group" role="group" aria-labelledby="quickLabel">
+      <button type="button" id="quickMap" aria-pressed="true">拖动</button>
+      <button type="button" id="quickOrbit" aria-pressed="false">旋转</button>
+    </div>
+  </div>
+
+  <section class="card chrome" id="card" hidden aria-live="polite">
+    <button type="button" class="x" id="cardClose" aria-label="关闭">×</button>
+    <figure class="shot" id="cardFig" hidden><img id="cardImg" alt="" decoding="async"><figcaption id="cardCap"></figcaption></figure>
+    <h2 id="cardTitle"></h2>
+    <p id="cardText"></p>
+  </section>
+
+  <section class="card chrome" id="about" hidden>
+    <button type="button" class="x" id="aboutClose" aria-label="关闭">×</button>
+    <h2>关于这个模型</h2>
+    <p>这是一个非官方的三维示意模型，与学校官方无关。场景由程序生成，建筑表面没有使用照片贴图。建筑的位置、尺寸与朝向是在卫星影像上按米制网格逐栋量取的；钟楼、图书馆、科教中心、看台等的形体与细部，对照鄞中电视台历年的无人机航拍素材（2023–2026）和 B 站 @鄞州中学WESEEIT 的视频画面手工还原；树木位置由卫星影像自动识别。地点卡片里的实拍图也取自电视台航拍素材。</p>
+    <div class="seg">
+      <span id="modeLabel">触屏单指</span>
+      <div class="group" role="group" aria-labelledby="modeLabel">
+        <button type="button" id="modeMap" aria-pressed="true">拖动地图</button>
+        <button type="button" id="modeOrbit" aria-pressed="false">旋转视角</button>
+      </div>
+    </div>
+    <p id="modeNote"></p>
+    <p>电脑：左键拖动旋转，右键拖动平移，滚轮朝鼠标所指的位置缩放，双击放大；键盘方向键与 W A S D 也可用。点一下场景里的标注可以飞到那个地点。钟楼上的时间是你设备的当前时间。</p>
+    <p>屋顶按 2026 年 9 月的航拍还原：光伏板只在教学楼、科教中心的部分楼、食堂和体艺馆西馆等屋面上，是一排排架起来的，不是整片铺满；图书馆、钟楼、宿舍（屋顶是蓝色热水罐）等没有。</p>
+    <p>层数、楼名和细节难免有出入，仅供参考。河道、道路等地面要素参考 © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> 贡献者的数据。</p>
+  </section>
+
+  <nav class="spots chrome" aria-label="地点"></nav>
+  <div class="hint chrome" id="hint">拖动旋转 · 滚轮或双指缩放 · 右键或双指平移</div>
+
+  <div id="loading" role="status">
+    <div class="seal" aria-hidden="true">鄞</div>
+    <h2>鄞州中学</h2>
+    <div class="bar"><div id="loadBar"></div></div>
+    <p id="loadText">正在准备…</p>
+  </div>
+</div>
+
+<!--__THREE__-->
+<script>
+/*__JS__*/
+</script>

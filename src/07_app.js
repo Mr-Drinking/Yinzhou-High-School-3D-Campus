@@ -1,0 +1,481 @@
+/* ---------- application: renderer, sky & light, camera, labels, UI ---------- */
+const $ = s => document.querySelector(s);
+/* photo: key of a still from the school TV station's drone footage (PHOTOS is injected by build.py) */
+const POIS = [
+  { id: 'gate', name: '校门 · 连廊', pos: [-2, 16, 54], view: { t: [0, 8, 44], d: 150, az: -0.18, el: 0.3 }, photo: 'gate', pdate: '2023.12', desc: '一道悬在四层高处的红砖连廊横跨主入口，东端接入教学楼，两根砖墩上嵌着校名。穿过连廊，正对中央草坪与图书馆。' },
+  { id: 'tower', name: '钟楼', pos: [-33.5, 51, 0], view: { t: [-33, 30, 0], d: 120, az: 0.62, el: 0.2 }, photo: 'tower', pdate: '2023.12', desc: '校园的制高点，方形红砖塔身上布满小方窗。东西两面是钟面（这里显示你设备上的当前时间），南北两面是浅粉色石材浮雕徽记，圆环里是篆刻风格的图案，下方刻着“1952”。塔顶是开敞的平台，四角砖墩略高；塔脚朝草坪开一扇拱门，北面有一道两层砖廊连到图书馆。' },
+  { id: 'lawn', name: '中央草坪', pos: [0.7, 2, 0], view: { t: [0, 0, 0], d: 170, az: 0.0, el: 0.62 }, photo: 'lawn', pdate: '2023.12', desc: '南北约八十米的长草坪，两侧各有成排的行道树，是校门、钟楼与图书馆之间的中轴。' },
+  { id: 'lib', name: '图书馆', pos: [-6, 33, -70], view: { t: [-6, 12, -66], d: 150, az: 0.3, el: 0.42 }, photo: 'lib', pdate: '2023.12', desc: '中轴北端的主体建筑。底层是两层通高的玻璃柱廊，上面四层是整齐的竖窗，顶层写着“图书馆”。后部的阅览大厅高出屋面，白色屋顶向东倾斜；西侧整面是绿色调的玻璃幕墙，从下面的草坪平台一直升到顶。' },
+  { id: 'teach', name: '教学楼 1–4', pos: [78, 24, 6], view: { t: [78, 8, 4], d: 190, az: 0.5, el: 0.6 }, photo: 'teach', pdate: '2024.08', desc: '四排东西向的教学楼由东侧主廊串成“梳子”形，之间围出三个庭院。西山墙上有“教学楼 1–4”的编号。屋顶是深灰色平屋面，2024 年起每排楼顶架了两行朝南的光伏板，主廊顶上是一段段短排，旁边走着白色线槽。' },
+  { id: 'lab', name: '科教中心 · 天文台', pos: [-104, 26, -125], view: { t: [-100, 10, -112], d: 210, az: -0.5, el: 0.52 }, photo: 'lab', pdate: '2023.12', desc: '西侧由数排红砖楼围合成的院落群，楼上写着“科教中心”。屋顶上的金色网壳球是天文台，院子里有一座玻璃楼梯间；东北角伸出半圆形的报告厅，面向湖面。' },
+  { id: 'history', name: '校史馆', pos: [-113, 10, -22], view: { t: [-113, 3, -24], d: 95, az: 0.2, el: 0.5 }, photo: 'oldhouse', pdate: '2023.12', desc: '钟楼西边花园里的一座 T 字形平房：灰砖墙、灰瓦屋顶、红色窗框，南面门廊的山花上有一颗红星，东侧是一片雕塑草坪。' },
+  { id: 'pond', name: '湖 · 水系', pos: [20, 2, -150], view: { t: [24, 0, -140], d: 190, az: 0.25, el: 0.5 }, photo: 'pond', pdate: '2023.12', desc: '校园中部的湖，湖里有三座方形石砌小岛，各种着四棵树。南岸是图书馆北面的条纹广场；湖水向东连着莲池花园，再顺着教学楼与体艺馆之间的河道向南流出，河上架着砖拱桥。' },
+  { id: 'dorm', name: '学生宿舍', pos: [162, 24, -168], view: { t: [170, 8, -178], d: 230, az: 0.45, el: 0.55 }, photo: 'dorm', pdate: '2023.12', desc: '带阳台的六层宿舍楼成排布置。屋顶没有光伏板：一对蓝色热水管顺着楼顶通长敷设，楼梯间旁卧着三只蓝色储水罐；北侧临河还有一组宿舍。' },
+  { id: 'canteen', name: '食堂', pos: [192, 17, -80], view: { t: [192, 6, -78], d: 140, az: 0.5, el: 0.55 }, desc: '宿舍与体艺馆之间的三层建筑。南半边屋顶架着九排光伏板，南沿是一长排白色空调外机；北半边是敞开的屋顶平台，四周围着一圈砖砌框架。' },
+  { id: 'gym', name: '体艺馆', pos: [232, 22, -12], view: { t: [236, 8, -10], d: 200, az: 0.3, el: 0.45 }, photo: 'gym', pdate: '2023.12', desc: '两座并排的大跨度场馆，立面上部是一圈竖向砖肋。屋顶是一道道南北向的灰蓝色锯齿形金属屋脊：西馆的锯齿面上贴着光伏板，西沿是一排空调外机；东馆是光面的金属屋面。南侧与西侧有平台环绕，西面直接临河。' },
+  { id: 'field', name: '田径场', pos: [332, 3, -140], view: { t: [332, 0, -140], d: 250, az: 0.9, el: 0.6 }, photo: 'field', pdate: '2023', desc: '标准 400 米蓝色跑道，两端弯道内是绿色塑胶。西看台分三段，中间一段更高，白色膜顶由一排拱组成，背面是砖砌拱廊；东看台是一长条低矮的膜顶。西侧场边立着三根旗杆，北端有一块大屏。' },
+  { id: 'lanqing', name: '蓝青学校', pos: [28, 24, -220], view: { t: [40, 8, -250], d: 260, az: 0.2, el: 0.6 }, desc: '北侧相邻的蓝青学校，与鄞州中学同期建成，同样是红砖建筑。', minor: true }
+];
+const HOME = { t: [44, 0, -69.4], d: 294.7, az: 0.0243, el: 0.4071, fov: 46.3 };       // camera pose solved from the reference aerial photo
+const WIDE = { t: [120, 0, -130], d: 900, az: 0.5, el: 0.7 };
+
+function startApp(saved) {
+  const app = $('#app'), canvas = $('#scene');
+  const mobile = /Android|iPhone|iPad|iPod|Mobile|HarmonyOS/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && Math.min(screen.width, screen.height) < 900);
+  let renderer;
+  try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' }); }
+  catch (e) { $('#loading').classList.add('fail'); $('#loadText').textContent = '这台设备的浏览器没有开启 WebGL，无法显示三维场景。'; return; }
+  const maxTex = renderer.capabilities.maxTextureSize;
+  const quality = {
+    groundPx: Math.min(maxTex, mobile ? 3072 : 4096), midPx: Math.min(maxTex, mobile ? 1024 : 2048), shadow: Math.min(maxTex, mobile ? 2048 : 4096),
+    treeDetail: 1, farShadows: !mobile, dpr: Math.min(window.devicePixelRatio || 1, mobile ? 2 : 2)
+  };
+  MAX_ANISO = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+  renderer.setPixelRatio(quality.dpr);
+  renderer.outputEncoding = THREE.sRGBEncoding;
+  renderer.toneMapping = THREE.NoToneMapping;                 // keeps the brick and foliage colours as painted
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.shadowMap.autoUpdate = false;
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(40, 1, 2, 16000);
+  const dyn = { letters: [] };
+  const state = { time: saved.time || 'day', labels: saved.labels !== false, orbit: false, poi: null, night: 0, built: false };
+
+  /* ---- sky dome ---- */
+  const skyU = { top: { value: new THREE.Color() }, hor: { value: new THREE.Color() }, sunDir: { value: new THREE.Vector3(0, 1, 0) }, sunCol: { value: new THREE.Color() }, night: { value: 0 }, cloud: { value: 0.5 }, t: { value: 0 } };
+  const sky = new THREE.Mesh(new THREE.SphereGeometry(9000, 32, 16), new THREE.ShaderMaterial({
+    uniforms: skyU, side: THREE.BackSide, depthWrite: false, fog: false,
+    vertexShader: 'varying vec3 vDir; void main(){ vDir = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
+    fragmentShader: [
+      'varying vec3 vDir; uniform vec3 top; uniform vec3 hor; uniform vec3 sunDir; uniform vec3 sunCol; uniform float night; uniform float cloud; uniform float t;',
+      'float h21(vec2 p){ p = fract(p*vec2(123.34,456.21)); p += dot(p,p+45.32); return fract(p.x*p.y); }',
+      'float vn(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.0-2.0*f); return mix(mix(h21(i),h21(i+vec2(1,0)),f.x), mix(h21(i+vec2(0,1)),h21(i+vec2(1,1)),f.x), f.y); }',
+      'float fbm(vec2 p){ float a=0.5, s=0.0; for(int i=0;i<5;i++){ s+=a*vn(p); p=p*2.03+vec2(7.1,3.7); a*=0.5; } return s; }',
+      'void main(){ vec3 d = normalize(vDir); float y = max(d.y, 0.0);',
+      '  vec3 c = mix(hor, top, pow(y, 0.42));',
+      '  float sd = max(dot(d, normalize(sunDir)), 0.0);',
+      '  c += sunCol * (pow(sd, 6.0)*0.20 + pow(sd, 90.0)*0.5 + smoothstep(0.9993, 0.9997, sd)*3.0) * (1.0 - night*0.6);',
+      '  vec2 q = d.xz / (y + 0.16) * 1.25 + vec2(t*0.004, 0.0);',
+      '  float cl = smoothstep(1.0 - cloud*0.62, 1.12, fbm(q) + 0.42*fbm(q*2.7+3.1)) * smoothstep(0.02, 0.22, y);',
+      '  vec3 cc = mix(vec3(1.0), hor*1.05 + sunCol*0.25, 0.35) * (1.0 - night*0.86);',
+      '  c = mix(c, cc, cl*0.85);',
+      '  float st = step(0.9982, h21(floor(d.xz/(y+0.3)*240.0))) * night * smoothstep(0.05,0.3,y) * (1.0-cl);',
+      '  c += vec3(st);',
+      '  if (d.y < 0.0) c = mix(hor, hor*0.8, clamp(-d.y*4.0, 0.0, 1.0));',
+      '  gl_FragColor = vec4(c, 1.0);',
+      '  #include <encodings_fragment>',
+      '}'
+    ].join('\n')
+  }));
+  sky.frustumCulled = false; scene.add(sky);
+  scene.fog = new THREE.Fog(0xc8d8e4, 900, 5200);
+  const sun = new THREE.DirectionalLight(0xffffff, 1), hemi = new THREE.HemisphereLight(0xffffff, 0x666666, 0.5);
+  sun.castShadow = true; sun.shadow.mapSize.set(quality.shadow, quality.shadow);
+  const sc = sun.shadow.camera; sc.left = -470; sc.right = 470; sc.top = 470; sc.bottom = -470; sc.near = 50; sc.far = 2600; sc.updateProjectionMatrix();
+  sun.shadow.bias = -0.0005; sun.shadow.normalBias = 0.5;
+  scene.add(sun); scene.add(sun.target); scene.add(hemi);
+  sun.target.position.set(130, 0, -150);
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  let envRT = null;
+  const TIMES = {
+    day: { az: -0.92, el: 0.86, sun: [255, 244, 224], si: 1.18, top: [52, 112, 200], hor: [188, 214, 236], fog: [188, 212, 232], hs: [176, 206, 255], hg: [120, 112, 96], hi: 0.3, exp: 1, night: 0, cloud: 0.42, env: 0.3 },
+    dusk: { az: -1.72, el: 0.17, sun: [255, 168, 100], si: 1.25, top: [58, 84, 148], hor: [246, 186, 134], fog: [222, 176, 146], hs: [170, 164, 206], hg: [96, 80, 76], hi: 0.3, exp: 1, night: 0.42, cloud: 0.6, env: 0.32 },
+    night: { az: 0.9, el: 0.75, sun: [150, 176, 236], si: 0.2, top: [5, 9, 24], hor: [24, 34, 62], fog: [16, 23, 42], hs: [60, 78, 130], hg: [16, 16, 24], hi: 0.2, exp: 1, night: 1, cloud: 0.3, env: 0.22 }
+  };
+
+  const mats = {};
+  let lamps = null, shadowFrames = 0, shadowUntil = 0;
+  function applyTime(key, instant) {
+    const T = TIMES[key]; state.time = key; state.night = T.night;
+    const dir = new THREE.Vector3(Math.sin(T.az) * Math.cos(T.el), Math.sin(T.el), Math.cos(T.az) * Math.cos(T.el));
+    sun.position.copy(sun.target.position).addScaledVector(dir, 1300); sun.color.copy(C(T.sun)); sun.intensity = T.si;
+    hemi.color.copy(C(T.hs)); hemi.groundColor.copy(C(T.hg)); hemi.intensity = T.hi;
+    skyU.top.value.copy(C(T.top)); skyU.hor.value.copy(C(T.hor)); skyU.sunDir.value.copy(dir); skyU.sunCol.value.copy(C(T.sun)); skyU.night.value = T.night; skyU.cloud.value = T.cloud;
+    scene.fog.color.copy(C(T.fog)); renderer.toneMappingExposure = T.exp;
+    for (const k in mats) { const m = mats[k]; if (m.emissiveMap) m.emissiveIntensity = T.night >= 1 ? 1.0 : T.night * 0.9; if (m.envMapIntensity !== undefined && !m.userData.keepEnv) m.envMapIntensity = T.env; }
+    if (dyn.clockMat) dyn.clockMat.emissiveIntensity = T.night * 0.85;
+    if (lamps) { lamps.material.opacity = T.night; lamps.visible = T.night > 0.02; }
+    // image-based ambient from the sky itself
+    sky.visible = true; const es = new THREE.Scene(); const skyClone = sky.clone(); es.add(skyClone);
+    const rt = pmrem.fromScene(es, 0.02, 10, 12000); if (envRT) envRT.dispose(); envRT = rt; scene.environment = rt.texture;
+    shadowFrames = 4; shadowUntil = performance.now() + 1500;
+    app.dataset.time = key;
+    document.querySelectorAll('[data-time-btn]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.timeBtn === key)));
+    needRender = 3;
+  }
+
+  /* ---- camera rig ---- */
+  const FOV = 40, cam = { t: new THREE.Vector3(), d: 500, az: 0, el: 0.6, fov: FOV }, goal = { t: new THREE.Vector3(), d: 500, az: 0, el: 0.6, fov: FOV };
+  let tween = null, needRender = 3, lastInput = 0;
+  const setView = (v, into) => { into.t.set(v.t[0], v.t[1], v.t[2]); into.d = v.d; into.az = v.az; into.el = v.el; into.fov = v.fov || FOV; };
+  /* portrait screens: step back a little and look down more steeply, so the towers south of the road stay out of the way */
+  function fitView(v) { const a = camera.aspect; if (a >= 1) return { d: v.d, el: v.el }; const k = clamp(1 - a, 0, 0.6); return { d: v.d * (1 + k * 0.5), el: Math.min(1.25, v.el + k * 0.34) }; }
+  function flyTo(v, dur) {
+    const fv = fitView(v), to = { t: new THREE.Vector3(v.t[0], v.t[1], v.t[2]), d: fv.d, az: v.az, el: fv.el, fov: v.fov || FOV };
+    let daz = (to.az - cam.az) % TAU; if (daz > Math.PI) daz -= TAU; if (daz < -Math.PI) daz += TAU; to.az = cam.az + daz;
+    tween = { from: { t: cam.t.clone(), d: cam.d, az: cam.az, el: cam.el, fov: cam.fov }, to, t0: performance.now(), dur: (dur || 1.7) * 1000 };
+    needRender = 3;
+  }
+  function clampGoal() {
+    goal.el = clamp(goal.el, 0.05, 1.5); goal.d = clamp(goal.d, 16, 3000);
+    goal.t.x = clamp(goal.t.x, -1300, 1500); goal.t.z = clamp(goal.t.z, -1500, 1200); goal.t.y = clamp(goal.t.y, 0, 60);
+  }
+  function placeCamera() {
+    const ce = Math.cos(cam.el);
+    camera.position.set(cam.t.x + cam.d * Math.sin(cam.az) * ce, cam.t.y + cam.d * Math.sin(cam.el), cam.t.z + cam.d * Math.cos(cam.az) * ce);
+    if (camera.position.y < 1.6) camera.position.y = 1.6;
+    camera.lookAt(cam.t);
+    const f = camera.aspect < 1 ? Math.min(75, cam.fov * 1.18) : cam.fov;
+    if (Math.abs(f - camera.fov) > 0.01) { camera.fov = f; camera.updateProjectionMatrix(); }
+  }
+  /* ---- input ----
+     Direct manipulation throughout: what is under a finger stays under it, and nothing moves against the hand.
+       touch, "map" mode (default)  one finger drags the ground · two fingers pinch to zoom about the point between them,
+                                    twist to turn the scene with the fingers, and drag · two fingers sliding up or down
+                                    together change the viewing angle (up = lower, more side-on, as in map apps)
+       touch, "orbit" mode          one finger turns and tilts the view · two fingers pinch, twist and drag
+       mouse                        left-drag turns and tilts · right / middle / shift-drag drags the ground · wheel zooms
+                                    toward the cursor
+     A tap on a label opens that place; a double tap or double click zooms in on the spot. Gestures may start on a
+     label: labels never swallow a drag. */
+  const labelBox = $('#labels');
+  const ptr = new Map(); let pinch = null, lastTap = null;
+  const vel = { x: 0, z: 0, az: 0 }, TAP_PX = 10, TAP_MS = 450;
+  let touchMode = saved.touchMode === 'orbit' ? 'orbit' : 'map';
+  if (!saved.touchMode) { try { const m = localStorage.getItem('yz3d-touch'); if (m === 'orbit' || m === 'map') touchMode = m; } catch (e) { } }
+  const userTouched = () => { lastInput = performance.now(); tween = null; if (state.orbit) setOrbit(false); needRender = 3; hideHint(); };
+  function pan(dx, dy) {
+    const k = goal.d * Math.tan(camera.fov * Math.PI / 360) * 2 / canvas.clientHeight;
+    const sx = Math.cos(goal.az), sz = -Math.sin(goal.az);                      // screen-right on the ground
+    const fx = -Math.sin(goal.az), fz = -Math.cos(goal.az);                     // forward on the ground
+    const kv = k / Math.max(0.35, Math.sin(goal.el));
+    goal.t.x += -dx * k * sx + dy * kv * fx; goal.t.z += -dx * k * sz + dy * kv * fz;
+  }
+  const rc = new THREE.Raycaster(), ndc = new THREE.Vector2(), groundPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), GA = new THREE.Vector3(), GB = new THREE.Vector3();
+  /* the point where the ray through a screen position meets the ground, for the camera as drawn */
+  function groundAt(cx, cy, out) {
+    const r = canvas.getBoundingClientRect();
+    ndc.set((cx - r.left) / r.width * 2 - 1, -((cy - r.top) / r.height) * 2 + 1);
+    camera.updateMatrixWorld(); rc.setFromCamera(ndc, camera);
+    const hit = rc.ray.intersectPlane(groundPlane, out);
+    return hit && hit.distanceTo(camera.position) < Math.max(2500, cam.d * 6) ? hit : null;
+  }
+  /* stop any easing where it is, so a new gesture starts from what is on screen */
+  function halt() { goal.t.copy(cam.t); goal.d = cam.d; goal.az = cam.az; goal.el = cam.el; goal.fov = cam.fov; }
+  /* direct manipulation: goal and the drawn camera change together, so the scene tracks the fingers without lag */
+  function syncCam() { clampGoal(); cam.t.copy(goal.t); cam.d = goal.d; cam.az = goal.az; cam.el = goal.el; cam.fov = goal.fov; placeCamera(); needRender = 3; }
+  function moveTarget(dx, dz) {
+    const lim = Math.max(30, cam.d * 0.6), l = Math.hypot(dx, dz);
+    if (l > lim) { dx *= lim / l; dz *= lim / l; }
+    goal.t.x += dx; goal.t.z += dz; syncCam();
+  }
+  /* apply `change`, then shift the view so the ground point that was under (ax, ay) ends up under (bx, by) */
+  function anchored(ax, ay, bx, by, change) {
+    syncCam();
+    const a = groundAt(ax, ay, GA);
+    if (change) { change(); syncCam(); }
+    if (!a) return false;
+    const b = groundAt(bx, by, GB);
+    if (!b) return false;
+    moveTarget(a.x - b.x, a.z - b.z);
+    return true;
+  }
+  /* short animated zoom that keeps the ground point under (cx, cy) in place */
+  function zoomAt(cx, cy, f) {
+    halt();
+    const from = { t: cam.t.clone(), d: cam.d, az: cam.az, el: cam.el, fov: cam.fov };
+    anchored(cx, cy, cx, cy, () => { goal.d *= f; });
+    const to = { t: goal.t.clone(), d: goal.d, az: goal.az, el: goal.el, fov: goal.fov };
+    cam.t.copy(from.t); cam.d = from.d; placeCamera();
+    tween = { from, to, t0: performance.now(), dur: 320 }; needRender = 3;
+  }
+  function down(e, tagId) {
+    if (e.pointerType === 'mouse' && e.button > 2) return;
+    try { canvas.setPointerCapture(e.pointerId); } catch (err) { }
+    ptr.set(e.pointerId, { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, t0: performance.now(), tm: 0, moved: false, b: e.button, shift: e.shiftKey, touch: e.pointerType !== 'mouse', tag: tagId || null });
+    if (ptr.size > 1) for (const q of ptr.values()) q.moved = true;              // a second finger makes it a gesture, never a tap
+    if (e.pointerType === 'touch' && showModeBar) showModeBar();
+    pinch = null; vel.x = vel.z = vel.az = 0; halt(); userTouched();
+  }
+  function move(e) {
+    const p = ptr.get(e.pointerId); if (!p) return;
+    let px = p.x, py = p.y;
+    if (e.clientX === px && e.clientY === py) return;
+    p.x = e.clientX; p.y = e.clientY;
+    if (!p.moved) {                                                               // inside the tap slop nothing moves; on leaving it the
+      if (Math.hypot(p.x - p.x0, p.y - p.y0) < TAP_PX) return;                    // gesture starts from where the finger first touched
+      p.moved = true; px = p.x0; py = p.y0;
+    }
+    const now = performance.now(), dtm = clamp(now - (p.tm || now - 16), 4, 80), bx = goal.t.x, bz = goal.t.z, ba = goal.az;
+    p.tm = now;
+    if (ptr.size === 1) {
+      const dragGround = p.touch ? touchMode === 'map' : (p.b === 2 || p.b === 1 || p.shift);
+      if (dragGround) { if (!anchored(px, py, p.x, p.y)) { pan(p.x - px, p.y - py); syncCam(); } }
+      else if (p.touch) {
+        // turn about the vertical axis and tilt: a swipe across the screen is half a turn, the near side follows the finger
+        goal.az -= (p.x - px) * Math.PI / Math.max(320, Math.min(canvas.clientWidth, 900));
+        goal.el += (p.y - py) * (Math.PI / 2) / Math.max(320, Math.min(canvas.clientHeight, 900)); syncCam();
+      } else { goal.az -= (p.x - px) * 0.0052; goal.el += (p.y - py) * 0.0042; clampGoal(); }
+    } else if (ptr.size === 2) {
+      const [a, b] = [...ptr.values()], dist = Math.max(24, Math.hypot(a.x - b.x, a.y - b.y)), ang = Math.atan2(b.y - a.y, b.x - a.x), mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
+      if (!pinch) pinch = { mode: null, s: [a.x, a.y, b.x, b.y], dist, ang, mx, my };
+      else {
+        if (!pinch.mode) {
+          // decide once per gesture from each finger's travel since it started (finger moves arrive one at a time):
+          // in map mode, both fingers side by side sliding the same way up or down = tilt; anything else = pinch / twist / drag.
+          // Until then the reference stays at the start of the gesture, so nothing of the movement is lost.
+          const f0x = a.x - pinch.s[0], f0y = a.y - pinch.s[1], f1x = b.x - pinch.s[2], f1y = b.y - pinch.s[3];
+          const t0 = Math.hypot(f0x, f0y), t1 = Math.hypot(f1x, f1y);
+          if (Math.min(t0, t1) >= 5 || t0 + t1 > 30) {                               // both fingers have clearly moved, or one a long way
+            const vert = (fx, fy) => Math.abs(fy) >= 4 && Math.abs(fy) > 1.6 * Math.abs(fx);
+            const together = vert(f0x, f0y) && vert(f1x, f1y) && Math.sign(f0y) === Math.sign(f1y) && Math.abs(dist / pinch.dist - 1) < 0.2;
+            pinch.mode = touchMode === 'map' && Math.abs(Math.cos(ang)) > 0.55 && together ? 'tilt' : 'map';
+          }
+        }
+        if (pinch.mode) {
+          let da = ang - pinch.ang; if (da > Math.PI) da -= TAU; if (da < -Math.PI) da += TAU;
+          const sc = pinch.dist / dist;
+          if (pinch.mode === 'tilt') { goal.el += (my - pinch.my) * 0.004; syncCam(); }         // slide up = lower, more side-on view
+          else anchored(pinch.mx, pinch.my, mx, my, () => { goal.d *= sc; goal.az += da; });
+          pinch.dist = dist; pinch.ang = ang; pinch.mx = mx; pinch.my = my;
+        }
+      }
+    }
+    // remember how fast the view is travelling, for a short glide after release
+    vel.x = lerp(vel.x, (goal.t.x - bx) / dtm, 0.5); vel.z = lerp(vel.z, (goal.t.z - bz) / dtm, 0.5); vel.az = lerp(vel.az, (goal.az - ba) / dtm, 0.5);
+    needRender = 3; lastInput = now;
+  }
+  function up(e) {
+    const p = ptr.get(e.pointerId); if (!p) return;
+    ptr.delete(e.pointerId); pinch = null;
+    try { canvas.releasePointerCapture(e.pointerId); } catch (err) { }
+    const now = performance.now();
+    if (e.type === 'pointerup' && !p.moved && now - p.t0 < TAP_MS && (p.touch || p.b === 0)) {
+      if (p.tag) { lastTap = null; selectPoi(p.tag); return; }
+      if (lastTap && now - lastTap.t < 330 && Math.hypot(p.x - lastTap.x, p.y - lastTap.y) < 30) { lastTap = null; zoomAt(p.x, p.y, 0.5); }
+      else lastTap = { t: now, x: p.x, y: p.y };
+      return;
+    }
+    if (ptr.size > 0) vel.x = vel.z = vel.az = 0;
+    else if (p.touch && p.moved && e.type === 'pointerup' && now - p.tm < 90) {
+      // glide: the easing in the frame loop brings the drawn camera to rest a little further on
+      const lim = cam.d * 0.5; let gx = vel.x * 150, gz = vel.z * 150; const l = Math.hypot(gx, gz);
+      if (l > lim) { gx *= lim / l; gz *= lim / l; }
+      goal.t.x += gx; goal.t.z += gz; goal.az += clamp(vel.az * 130, -0.5, 0.5); clampGoal(); needRender = 3;
+    }
+    for (const q of ptr.values()) q.moved = true;                                // the finger left on the glass carries on dragging
+  }
+  canvas.addEventListener('pointerdown', e => down(e));
+  window.addEventListener('pointermove', move);
+  window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
+  canvas.addEventListener('contextmenu', e => e.preventDefault());
+  // keep the browser's own gestures (page zoom, scrolling, pull-to-refresh, iOS pinch) away from the scene
+  const eat = e => { if (e.cancelable) e.preventDefault(); };
+  for (const el of [canvas, labelBox]) { el.addEventListener('touchstart', eat, { passive: false }); el.addEventListener('touchmove', eat, { passive: false }); }
+  for (const ev of ['gesturestart', 'gesturechange', 'gestureend']) app.addEventListener(ev, eat, { passive: false });
+  canvas.addEventListener('wheel', e => {
+    e.preventDefault(); userTouched(); halt();
+    const f = Math.exp(clamp(e.deltaY, -240, 240) * (e.ctrlKey ? 0.008 : 0.0014));
+    anchored(e.clientX, e.clientY, e.clientX, e.clientY, () => { goal.d *= f; });   // zoom toward the spot under the cursor
+  }, { passive: false });
+  canvas.addEventListener('keydown', e => {
+    const k = e.key; let used = true;
+    if (k === 'ArrowLeft') goal.az += 0.12; else if (k === 'ArrowRight') goal.az -= 0.12; else if (k === 'ArrowUp') goal.el += 0.08; else if (k === 'ArrowDown') goal.el -= 0.08;
+    else if (k === '+' || k === '=') goal.d *= 0.85; else if (k === '-' || k === '_') goal.d *= 1.18;
+    else if (k === 'w' || k === 'W') pan(0, 60); else if (k === 's' || k === 'S') pan(0, -60); else if (k === 'a' || k === 'A') pan(60, 0); else if (k === 'd' || k === 'D') pan(-60, 0);
+    else used = false;
+    if (used) { e.preventDefault(); userTouched(); clampGoal(); }
+  });
+
+  /* ---- labels ---- */
+  const labelEls = [];
+  POIS.forEach(p => {
+    const b = document.createElement('button'); b.className = 'tag' + (p.minor ? ' minor' : ''); b.type = 'button'; b.id = 'tag-' + p.id;
+    b.innerHTML = '<span class="pin"></span><span class="txt"></span>'; b.lastChild.textContent = p.name;
+    b.addEventListener('pointerdown', e => { e.preventDefault(); down(e, p.id); });       // a drag may start on a label; a tap opens it
+    b.addEventListener('click', e => { if (e.detail === 0) selectPoi(p.id); });          // keyboard activation
+    labelBox.appendChild(b);
+    labelEls.push({ p, el: b, v: new THREE.Vector3(p.pos[0], p.pos[1], p.pos[2]), shown: false });
+  });
+  const tmp = new THREE.Vector3();
+  function updateLabels() {
+    const w = canvas.clientWidth, h = canvas.clientHeight;
+    for (const L of labelEls) {
+      tmp.copy(L.v).project(camera);
+      const dist = camera.position.distanceTo(L.v);
+      const vis = state.labels && state.built && tmp.z < 1 && tmp.z > -1 && Math.abs(tmp.x) < 1.05 && Math.abs(tmp.y) < 1.05 && dist < (L.p.minor ? 900 : 1900) && dist > 30;
+      if (vis) { L.el.style.transform = 'translate(' + ((tmp.x * 0.5 + 0.5) * w).toFixed(1) + 'px,' + ((-tmp.y * 0.5 + 0.5) * h).toFixed(1) + 'px)'; }
+      if (vis !== L.shown) { L.el.classList.toggle('on', vis); L.shown = vis; }
+    }
+    const n = $('#needle'); if (n) n.style.transform = 'rotate(' + (cam.az * 180 / Math.PI).toFixed(1) + 'deg)';
+  }
+  function selectPoi(id) {
+    const p = POIS.find(q => q.id === id); state.poi = id; hideHint();
+    document.querySelectorAll('.spots button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.poi === id)));
+    labelEls.forEach(L => L.el.classList.toggle('sel', L.p.id === id));
+    const card = $('#card');
+    if (!p) { card.hidden = true; return; }
+    $('#cardTitle').textContent = p.name; $('#cardText').textContent = p.desc;
+    const fig = $('#cardFig'), src = p.photo && typeof PHOTOS !== 'undefined' && PHOTOS[p.photo];
+    if (src) { $('#cardImg').src = src; $('#cardImg').alt = p.name + '航拍实景'; $('#cardCap').textContent = '实拍 · 鄞中电视台航拍 ' + p.pdate; fig.hidden = false; }
+    else fig.hidden = true;
+    card.hidden = false; card.scrollTop = 0;
+    if (state.orbit) setOrbit(false);
+    flyTo(p.view);
+  }
+  function setOrbit(on) { state.orbit = on; $('#btnOrbit').setAttribute('aria-pressed', String(on)); if (on) { tween = null; goal.az = cam.az; } needRender = 3; }
+  function setLabels(on) { state.labels = on; $('#btnLabels').setAttribute('aria-pressed', String(on)); needRender = 3; }
+  let hintGone = false; function hideHint() { if (!hintGone) { hintGone = true; $('#hint').classList.add('gone'); } }
+  const coarse = !!(window.matchMedia && matchMedia('(pointer: coarse)').matches);
+  function setTouchMode(m, fromUser) {
+    touchMode = m === 'orbit' ? 'orbit' : 'map';
+    for (const id of ['#modeMap', '#quickMap']) $(id).setAttribute('aria-pressed', String(touchMode === 'map'));
+    for (const id of ['#modeOrbit', '#quickOrbit']) $(id).setAttribute('aria-pressed', String(touchMode === 'orbit'));
+    $('#modeNote').textContent = touchMode === 'map'
+      ? '单指拖动地图；双指捏合缩放、拧转旋转；双指并排同时上下滑，改变俯视角度。'
+      : '单指左右滑旋转、上下滑改变俯视角度；双指捏合缩放、拧转旋转、拖动平移。';
+    $('#hint').textContent = !coarse ? '左键拖动旋转 · 右键拖动平移 · 滚轮缩放 · 双击放大'
+      : touchMode === 'map' ? '单指拖动 · 双指捏合缩放、拧转旋转 · 双指上下滑调俯仰' : '单指旋转 · 双指捏合缩放、拖动平移';
+    if (fromUser) { try { localStorage.setItem('yz3d-touch', touchMode); } catch (e) { } hintGone = false; $('#hint').classList.remove('gone'); }
+  }
+  setTouchMode(touchMode, false);
+  /* the one-finger switch sits above the place chips on touch screens (and appears on the first touch elsewhere) */
+  let modeBarOn = false;
+  function showModeBar() { if (modeBarOn) return; modeBarOn = true; $('#modeBar').hidden = false; app.classList.add('has-mode'); }
+  if (coarse) showModeBar();
+
+  /* ---- UI wiring ---- */
+  const spots = $('.spots');
+  const mkSpot = (label, fn, poi) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = label; if (poi) b.dataset.poi = poi; b.setAttribute('aria-pressed', 'false'); b.addEventListener('click', fn); spots.appendChild(b); return b; };
+  mkSpot('航拍视角', () => { selectPoi(null); flyTo(HOME); });
+  mkSpot('全景', () => { selectPoi(null); flyTo(WIDE); });
+  POIS.forEach(p => mkSpot(p.name.replace(' · ', '·'), () => selectPoi(p.id), p.id));
+  document.querySelectorAll('[data-time-btn]').forEach(b => b.addEventListener('click', () => { if (state.built) applyTime(b.dataset.timeBtn); }));
+  for (const id of ['#modeMap', '#quickMap']) $(id).addEventListener('click', () => setTouchMode('map', true));
+  for (const id of ['#modeOrbit', '#quickOrbit']) $(id).addEventListener('click', () => setTouchMode('orbit', true));
+  $('#btnLabels').addEventListener('click', () => setLabels(!state.labels));
+  $('#btnOrbit').addEventListener('click', () => setOrbit(!state.orbit));
+  $('#btnHome').addEventListener('click', () => { selectPoi(null); flyTo(HOME); });
+  $('#cardClose').addEventListener('click', () => selectPoi(null));
+  $('#btnAbout').addEventListener('click', () => { const a = $('#about'); a.hidden = !a.hidden; $('#btnAbout').setAttribute('aria-expanded', String(!a.hidden)); });
+  $('#aboutClose').addEventListener('click', () => { $('#about').hidden = true; $('#btnAbout').setAttribute('aria-expanded', 'false'); });
+
+  let prScale = 1, slowFrames = 0;
+  function resize() {
+    const w = app.clientWidth, h = app.clientHeight; if (!w || !h) return;
+    renderer.setPixelRatio(Math.max(0.6, Math.min(quality.dpr, Math.sqrt(4.2e6 / (w * h))) * prScale));
+    renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); needRender = 3;
+  }
+  if (window.ResizeObserver) new ResizeObserver(resize).observe(app); else window.addEventListener('resize', resize);
+  resize();
+
+  /* ---- build the world in steps so the page stays responsive ---- */
+  const step = (txt, frac) => new Promise(r => { $('#loadText').textContent = txt; $('#loadBar').style.transform = 'scaleX(' + frac + ')'; requestAnimationFrame(() => setTimeout(r, 0)); });
+  (async function build() {
+    try {
+      const rng = mulberry32(20141008);
+      await step('烧制红砖与玻璃…', 0.08);
+      const G = { misc: new Geo(true), canopy: new Geo(true), roofDark: new Geo(), roofLight: new Geo(), roofMid: new Geo(), pv: new Geo(), skylight: new Geo() };
+      for (const k in STYLES) G[k] = new Geo();
+      const std = (set, o) => new THREE.MeshStandardMaterial(Object.assign({ map: set.map, normalMap: set.normalMap, emissiveMap: set.emissiveMap, emissive: 0xffffff, emissiveIntensity: 0, roughness: 0.84, metalness: 0 }, o || {}));
+      const plainBrick = texBrickPlain(31);
+      mats.fin = std(texFin(1, 0.78)); mats.dorm = std(texDorm(2, 0.6)); mats.slit = std(texSlit(3, 0.55)); mats.brick = std(texBrick(4)); mats.bplain = std(plainBrick);
+      mats.bridge = std(texBrickPlain(32, [206, 146, 126])); mats.tower = std(texTower(5)); mats.col = std(texColonnade(6), { roughness: 0.4 }); mats.gym = std(texGym(7));
+      mats.glass = std(texGlass(8), { roughness: 0.3 }); mats.apt = std(texApartment(9, [202, 178, 158], [232, 226, 216])); mats.apt2 = std(texApartment(10, [150, 152, 158], [206, 208, 212]));
+      mats.block = std(texBlock(11, [206, 200, 190])); mats.block2 = std(texBlock(12, [168, 166, 164]));
+      mats.cw = std(texCurtain(13), { roughness: 0.18, metalness: 0.25 }); mats.arcade = std(texArcade(14)); mats.old = std(texOldHouse(15)); mats.euro = std(texEuro(16));
+      mats.misc = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.82 });
+      mats.canopy = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.7, side: THREE.DoubleSide });
+      mats.roofDark = new THREE.MeshStandardMaterial({ map: texRoof(21, PAL.roof), roughness: 0.92 });
+      mats.roofLight = new THREE.MeshStandardMaterial({ map: texRoof(22, PAL.roofLight), roughness: 0.92 });
+      mats.roofMid = new THREE.MeshStandardMaterial({ map: texRoof(24, [96, 90, 86]), roughness: 0.92 });
+      mats.pv = new THREE.MeshStandardMaterial({ map: texPV(23), roughness: 0.34, metalness: 0.15 });
+      mats.skylight = new THREE.MeshStandardMaterial({ color: C([120, 176, 186]), roughness: 0.12, metalness: 0.3 });
+      await step('砌教学楼、图书馆和钟楼…', 0.24);
+      defineCampus(); defineNeighbours();
+      await step('铺草坪、跑道和道路…', 0.38);
+      buildGround(scene, quality, dyn);
+      await step('封顶，摆好屋顶上的设备…', 0.56);
+      emitBoxes(G, rng); buildSpecials(G, scene, dyn); buildRoofs(G, rng); buildContext(G, scene, rng, quality);
+      for (const k in G) { if (!G[k].count) continue; const m = G[k].mesh(mats[k], { cast: k !== 'pv' && k !== 'skylight' }); scene.add(m); }
+      buildLettering(scene, dyn);
+      await step('种树…', 0.74);
+      const nTrees = buildTrees(scene, rng, quality);
+      // night-time lamps along paths and roads
+      const lp = [], addLamps = (pts, gap, y) => { for (let i = 0; i < pts.length - 1; i++) { const a = pts[i], b = pts[i + 1], L = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.max(1, Math.round(L / gap)); for (let k = 0; k < n; k++) lp.push(lerp(a[0], b[0], k / n), y, lerp(a[1], b[1], k / n)); } };
+      for (const b of BOULEVARDS) { if (b.sep > 0) { addLamps(offsetLine(b.c, -b.sep / 2 - b.hw - 1), 34, 9); addLamps(offsetLine(b.c, b.sep / 2 + b.hw + 1), 34, 9); } else addLamps(b.c, 38, 8); }
+      addLamps([[-30, -40], [-30, 40]], 13, 4.5); addLamps([[37, -40], [37, 40]], 13, 4.5); addLamps([[-45, -44], [36, -44]], 13, 4.5); addLamps([[-25, 60], [-25, 110]], 12, 4.5); addLamps([[27, 60], [27, 110]], 12, 4.5);
+      addLamps([[121, 66], [121, -44], [312, -44]], 18, 5); addLamps([[228, -46], [228, -228]], 18, 5); addLamps([[-48, -122.5], [96, -122.5], [96, -234]], 16, 4.5); addLamps([[100, -187], [224, -187]], 20, 5); addLamps([[100, -156], [224, -156]], 20, 5);
+      addLamps([[284, -230], [284, -52], [381, -52], [381, -230], [284, -230]], 22, 14);
+      const lg = new THREE.BufferGeometry(); lg.setAttribute('position', new THREE.Float32BufferAttribute(lp, 3));
+      const dot = makeCanvas(64, 64), dx = dot.getContext('2d'), gr = dx.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, 'rgba(255,236,190,1)'); gr.addColorStop(0.25, 'rgba(255,206,130,0.55)'); gr.addColorStop(1, 'rgba(255,190,110,0)'); dx.fillStyle = gr; dx.fillRect(0, 0, 64, 64);
+      lamps = new THREE.Points(lg, new THREE.PointsMaterial({ map: toTex(dot, { repeat: false }), size: 11, sizeAttenuation: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0, fog: false }));
+      lamps.visible = false; lamps.frustumCulled = false; scene.add(lamps);
+      await step('调好阳光…', 0.9);
+      setView(saved.cam || HOME, goal); if (!saved.cam) { const fv = fitView(HOME); goal.d = fv.d; goal.el = fv.el; }
+      cam.t.copy(goal.t); cam.d = goal.d * 1.5; cam.az = goal.az - 0.35; cam.el = Math.min(1.2, goal.el + 0.25);
+      applyTime(state.time, true);
+      placeCamera(); renderer.compile(scene, camera);
+      state.built = true; setLabels(state.labels);
+      await step('', 1);
+      $('#loading').classList.add('done'); app.classList.add('ready');
+      { const gd = goal.d, ge = goal.el; flyTo({ t: [goal.t.x, goal.t.y, goal.t.z], d: gd, az: goal.az, el: ge, fov: goal.fov }, 2.6); tween.to.d = gd; tween.to.el = ge; }
+      // refresh lettering and emblem once the display serif has loaded
+      if (document.fonts && document.fonts.load) {
+        Promise.race([document.fonts.load('900 64px "Noto Serif SC"', '鄞宁波市州中学图书馆'), new Promise(r => setTimeout(r, 6000))]).then(() => {
+          drawEmblem(dyn.emblem.canvas, [203, 150, 124], [150, 84, 62]); dyn.emblem.tex.needsUpdate = true; buildLettering(scene, dyn); needRender = 3;
+        }).catch(() => { });
+      }
+      setInterval(() => { drawClock(dyn.clock.canvas, new Date()); dyn.clock.tex.needsUpdate = true; needRender = 2; }, 20000);
+      window.__campus = { scene, camera, renderer, cam, goal, flyTo, applyTime, state, nTrees, info: () => renderer.info, jump: v => { tween = null; setView(v, goal); setView(v, cam); needRender = 4; } };
+    } catch (err) {
+      console.error(err); $('#loading').classList.add('fail'); $('#loadText').textContent = '搭建场景时出错：' + (err && err.message ? err.message : err);
+    }
+  })();
+
+  /* ---- frame loop: full rate while moving, a slow tick while idle ---- */
+  let last = performance.now(), idleAt = 0;
+  function frame(now) {
+    requestAnimationFrame(frame);
+    const dt = Math.min(0.1, (now - last) / 1000); last = now;
+    if (!state.built) return;
+    let moving = false;
+    if (tween) {
+      const k = clamp((now - tween.t0) / tween.dur, 0, 1), e = k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
+      cam.t.lerpVectors(tween.from.t, tween.to.t, e); cam.d = Math.exp(lerp(Math.log(tween.from.d), Math.log(tween.to.d), e)); cam.az = lerp(tween.from.az, tween.to.az, e); cam.el = lerp(tween.from.el, tween.to.el, e); cam.fov = lerp(tween.from.fov, tween.to.fov, e);
+      goal.t.copy(cam.t); goal.d = cam.d; goal.az = cam.az; goal.el = cam.el; goal.fov = cam.fov; moving = true;
+      if (k >= 1) tween = null;
+    } else {
+      if (state.orbit) { goal.az += dt * 0.07; moving = true; }
+      const a = 1 - Math.exp(-dt * 9);
+      const dd = Math.abs(goal.d - cam.d) / cam.d + Math.abs(goal.az - cam.az) + Math.abs(goal.el - cam.el) + goal.t.distanceTo(cam.t) / cam.d + Math.abs(goal.fov - cam.fov) * 0.01;
+      if (dd > 0.0004) { cam.t.lerp(goal.t, a); cam.d = lerp(cam.d, goal.d, a); cam.az = lerp(cam.az, goal.az, a); cam.el = lerp(cam.el, goal.el, a); cam.fov = lerp(cam.fov, goal.fov, a); moving = true; }
+    }
+    if (moving) {
+      if (dt > 0.045) slowFrames++; else slowFrames = Math.max(0, slowFrames - 2);
+      if (slowFrames > 45 && prScale > 0.55) { prScale *= 0.8; slowFrames = 0; resize(); }
+    }
+    if (!moving && needRender <= 0) { if (now - idleAt < 140) return; idleAt = now; } else idleAt = now;
+    if (needRender > 0) needRender--;
+    skyU.t.value = now / 1000;
+    if (dyn.waterNormal) { dyn.waterNormal.offset.x = now * 0.000012; dyn.waterNormal.offset.y = now * 0.000007; }
+    placeCamera();
+    if (shadowFrames > 0 || now < shadowUntil) { shadowFrames--; renderer.shadowMap.needsUpdate = true; needRender = Math.max(needRender, 1); }
+    sky.position.copy(camera.position);
+    scene.fog.near = 260 + cam.d * 0.7; scene.fog.far = 2700 + cam.d * 1.7;
+    renderer.render(scene, camera);
+    updateLabels();
+  }
+  requestAnimationFrame(frame);
+  return { getState: () => ({ cam: { t: [goal.t.x, goal.t.y, goal.t.z], d: goal.d, az: goal.az, el: goal.el, fov: goal.fov }, time: state.time, labels: state.labels, touchMode }) };
+}
+
+(function boot() {
+  // display serif for the title and wall lettering; falls back to system fonts when unreachable
+  try { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@600;900&display=swap'; document.head.appendChild(l); } catch (e) { }
+  if (!window.THREE) { const L = document.querySelector('#loading'); L.classList.add('fail'); document.querySelector('#loadText').textContent = '三维引擎没有加载成功，请检查网络后刷新页面。'; return; }
+  const hot = window.claude && window.claude.hot;
+  let api = null;
+  const start = data => { api = startApp(data || {}); };
+  try { if (hot && hot.snapshot) hot.snapshot(() => (api ? api.getState() : {})); } catch (e) { }
+  if (hot && hot.ready) hot.ready(start); else start((hot && hot.data) || {});
+})();

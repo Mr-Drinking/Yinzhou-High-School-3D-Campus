@@ -1,0 +1,212 @@
+/* ---------- trees, neighbouring buildings and the distant city ---------- */
+function defineNeighbours() {
+  /* 洋江水岸 towers north-east of the canal */
+  const ne = [[102, -452, 138, -434, 96], [155, -430, 222, -412, 99], [222, -388, 285, -370, 96], [302, -460, 372, -442, 102], [311, -391, 372, -373, 99], [316, -323, 374, -305, 96],
+  [408, -435, 444, -417, 102], [400, -360, 432, -342, 99], [388, -292, 422, -274, 93], [420, -257, 478, -239, 90], [465, -468, 522, -450, 102], [455, -392, 522, -374, 99], [444, -310, 510, -292, 96],
+  [213, -500, 283, -482, 102], [143, -500, 178, -482, 99], [330, -530, 396, -512, 105], [420, -500, 446, -482, 102], [470, -545, 530, -527, 105], [245, -565, 310, -547, 108], [380, -590, 440, -572, 108]];
+  for (const t of ne) {
+    box(t[0], t[1], t[2], t[3], t[4], { wall: 'apt', sides: { e: 'apt', w: 'apt' }, roof: 'dark', parapet: 1.4, ctx: 1 });
+    const cx = (t[0] + t[2]) / 2;
+    box(cx - 5, t[1] + 4, cx + 5, t[3] - 4, t[4] + 5, { base: t[4], wall: 'block', roof: 'dark', parapet: 0.5, noBottom: true, ctx: 1 });
+  }
+  box(455, -100, 540, -84, 30, { wall: 'block2', roof: 'light', ctx: 1 });       // hospital across 金达南路
+  box(455, -84, 471, -26, 30, { wall: 'block2', roof: 'light', ctx: 1 });
+  box(471, -42, 540, -26, 24, { wall: 'block2', roof: 'light', ctx: 1 });
+  box(524, -84, 540, -42, 24, { wall: 'block2', roof: 'light', ctx: 1 });
+}
+
+function buildContext(G, scene, rng, quality) {
+  /* rotated (street-aligned) buildings: wall quads with facade UVs, roof in vertex colours */
+  const rbuild = (cx, cz, w, d, h, ang, style, roofCol, mansard) => {
+    const geo = G[style], st = STYLES[style], ca = Math.cos(ang), sa = Math.sin(ang), hw = w / 2, hd = d / 2;
+    const P = (lx, lz) => [cx + lx * ca - lz * sa, cz + lx * sa + lz * ca];
+    const c = [P(-hw, hd), P(hw, hd), P(hw, -hd), P(-hw, -hd)], len = [w, d, w, d];
+    for (let k = 0; k < 4; k++) {
+      const a = c[k], b = c[(k + 1) % 4], nb = Math.max(1, Math.round(len[k] / st.bay));
+      geo.wall(a[0], a[1], b[0], b[1], 0, h, 0, nb / st.tb, 0, h / st.fh / st.tf);
+    }
+    if (!mansard) { G.misc.quad([c[0][0], h, c[0][1]], [c[1][0], h, c[1][1]], [c[2][0], h, c[2][1]], [c[3][0], h, c[3][1]], null, roofCol); return; }
+    const ins = Math.min(2.6, hw * 0.4, hd * 0.4), ci = [P(-hw + ins, hd - ins), P(hw - ins, hd - ins), P(hw - ins, -hd + ins), P(-hw + ins, -hd + ins)], ht = h + mansard;
+    for (let k = 0; k < 4; k++) {
+      const a = c[k], b = c[(k + 1) % 4], ai = ci[k], bi = ci[(k + 1) % 4];
+      G.misc.quad([a[0], h, a[1]], [b[0], h, b[1]], [bi[0], ht, bi[1]], [ai[0], ht, ai[1]], null, roofCol);
+    }
+    G.misc.quad([ci[0][0], ht, ci[0][1]], [ci[1][0], ht, ci[1][1]], [ci[2][0], ht, ci[2][1]], [ci[3][0], ht, ci[3][1]], null, C(shade([88, 92, 100], 0.1)));
+  };
+  const red = () => C(shade([170, 78, 62], (rng() - 0.5) * 0.2)), grey = () => C(shade([150, 152, 156], (rng() - 0.5) * 0.2)), dark = () => C(shade([74, 76, 84], (rng() - 0.5) * 0.2));
+  /* across 日丽东路 (as filmed): a long row of white neo-classical buildings with slate mansard roofs */
+  const slate = () => C(shade([86, 92, 102], (rng() - 0.5) * 0.12));
+  rbuild(-250, 57, 104, 62, 10.8, ROT, 'euro', slate(), 3.2); rbuild(-178, 128, 88, 58, 10.8, ROT, 'euro', slate(), 3.2); rbuild(-128, 174, 62, 46, 10.8, ROT, 'euro', red(), 3.0);
+  rbuild(-76, 208, 56, 40, 10.8, ROT, 'euro', red(), 3.0); rbuild(-196, 30, 200, 20, 12.6, ROT, 'euro', slate(), 3.6); rbuild(-330, 20, 46, 40, 12, ROT, 'block2', dark());
+  rbuild(-300, 176, 62, 18, 16, -0.09, 'block2', grey()); rbuild(-268, 222, 60, 18, 16, -0.09, 'block2', grey()); rbuild(-360, 242, 70, 20, 16, -0.09, 'block2', grey());
+  /* towers south of the road (宁荟台 / 劝学里) */
+  for (const [x, z, h] of [[-6, 206, 102], [58, 252, 108], [-42, 262, 99], [-108, 250, 96], [24, 316, 105], [-80, 330, 102], [100, 338, 99], [-150, 320, 96], [-30, 400, 108], [60, 420, 102], [-120, 430, 99]]) {
+    rbuild(x, z, 34, 19, h, ROT, 'apt2', dark()); rbuild(x, z, 10, 9, h + 5, ROT, 'block2', dark());
+  }
+  rbuild(-52, 184, 44, 34, 9, ROT, 'block2', C([128, 150, 150]));
+  /* sheds and offices south-east */
+  rbuild(300, 176, 60, 46, 9, ROT, 'block', grey()); rbuild(436, 136, 70, 58, 10, ROT, 'block', red()); rbuild(296, 232, 80, 40, 8, ROT, 'block', dark());
+  rbuild(380, 250, 90, 60, 9, ROT, 'block', red()); rbuild(430, 40, 60, 40, 14, ROT, 'block2', grey()); rbuild(560, -410, 60, 50, 9, ROT, 'block2', C([196, 170, 150]));
+  rbuild(600, 60, 110, 60, 12, ROT, 'block', grey()); rbuild(520, 220, 90, 70, 10, ROT, 'block', red());
+  /* 蓝青's hexagonal hall */
+  rbuild(-26, -276, 32, 30, 14, 0.7, 'brick', C(PAL.roof));
+
+  /* villas west of the big canal (instanced) */
+  (function () {
+    const g = new Geo(true), wall = C([222, 210, 190]), roof = C([92, 82, 80]), roof2 = C([116, 92, 80]);
+    g.box(-5, 0, -4, 5, 6.6, 4, wall, wall, true);
+    g.quad([-5.8, 6.6, 4.8], [5.8, 6.6, 4.8], [2.4, 10, 0], [-2.4, 10, 0], null, roof); g.quad([5.8, 6.6, -4.8], [-5.8, 6.6, -4.8], [-2.4, 10, 0], [2.4, 10, 0], null, roof);
+    g.tri([5.8, 6.6, 4.8], [5.8, 6.6, -4.8], [2.4, 10, 0], null, roof2); g.tri([-5.8, 6.6, -4.8], [-5.8, 6.6, 4.8], [-2.4, 10, 0], null, roof2);
+    const mesh0 = g.mesh(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9 }));
+    const pts = [], district = [[-120, -560], [-292, -330], [-394, -215], [-470, -115], [-640, -200], [-900, -520], [-700, -900], [-330, -900]];
+    const ang = Math.atan2(-246, 180);                                   // rows follow the canal
+    const ca = Math.cos(ang), sa = Math.sin(ang);
+    for (let i = -40; i < 40; i++) for (let j = -30; j < 30; j++) {
+      const lx = i * 19 + (rng() - 0.5) * 4, lz = j * 24 + (rng() - 0.5) * 3 + ((i & 1) ? 6 : 0);
+      const x = -560 + lx * ca - lz * sa, z = -470 + lx * sa + lz * ca;
+      if (!inPoly(x, z, district) || rng() < 0.12) continue;
+      if (inPoly(x, z, WATER_BIG)) continue;
+      pts.push([x, z]);
+    }
+    const im = new THREE.InstancedMesh(mesh0.geometry, mesh0.material, pts.length), M = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0);
+    pts.forEach((p, i) => { q.setFromAxisAngle(up, -ang + (rng() < 0.5 ? Math.PI : 0)); M.compose(new THREE.Vector3(p[0], 0, p[1]), q, new THREE.Vector3(0.9 + rng() * 0.3, 0.9 + rng() * 0.25, 0.9 + rng() * 0.3)); im.setMatrixAt(i, M); });
+    im.castShadow = quality.farShadows; im.receiveShadow = true; im.frustumCulled = false; scene.add(im);
+    // mid-rise slabs behind the villas (文澜水岸 and beyond)
+    for (let k = 0; k < 16; k++) rbuild(-455 - (k % 4) * 46 + (k / 4 | 0) * 14, -300 + (k / 4 | 0) * 62 + (k % 4) * 30, 62, 15, 20 + (rng() * 3 | 0) * 3, ang + Math.PI / 2, 'apt2', dark());
+  })();
+
+  /* the distant city: instanced boxes on the street grid, fading into haze */
+  (function () {
+    const geo = new THREE.BoxGeometry(1, 1, 1); geo.translate(0, 0.5, 0);
+    const col = [];
+    const cnt = geo.attributes.position.count, pos = geo.attributes.position;
+    for (let i = 0; i < cnt; i++) { const k = pos.getY(i) > 0.5 ? 1 : 0.72; col.push(k, k, k); }
+    geo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+    const list = [], clusters = [];
+    for (let k = 0; k < 34; k++) { const a = rng() * TAU, r = 900 + rng() * 2500; clusters.push([140 + Math.cos(a) * r, -150 + Math.sin(a) * r, 140 + rng() * 200]); }
+    clusters.push([760, -700, 240], [-520, 560, 220], [640, 520, 200], [-900, -200, 200], [300, 760, 220], [-200, -900, 220], [1000, -150, 240], [540, -820, 200]);
+    const ca = Math.cos(ROT), sa = Math.sin(ROT), roads = BOULEVARDS.map(b => [b.c, b.sep / 2 + b.hw + 14]);
+    const step = 52;
+    for (let i = -72; i <= 72; i++) for (let j = -72; j <= 72; j++) {
+      const lx = i * step + (rng() - 0.5) * 22, lz = j * step + (rng() - 0.5) * 22;
+      const x = 140 + lx * ca - lz * sa, z = -150 + lx * sa + lz * ca, r = Math.hypot(x - 140, z + 150);
+      if (r > 3700) continue;
+      if (x > -470 && x < 640 && z > -610 && z < 320) continue;                    // surveyed neighbourhood is modelled by hand
+      if (x < -100 && x > -960 && z < -80 && z > -940 && inPoly(x, z, [[-120, -560], [-292, -330], [-394, -215], [-470, -115], [-640, -200], [-900, -520], [-700, -900], [-330, -900]])) continue;
+      if (inPoly(x, z, WATER_BIG) || inPoly(x, z, WATER_SE) || inPoly(x, z, WATER_SW)) continue;
+      let onRoad = false; for (const [c, w] of roads) if (distToPolyline(x, z, c) < w) { onRoad = true; break; }
+      if (onRoad) continue;
+      // green wedges (fields / hills) thin the city towards the south-east
+      const green = (Math.sin(x * 0.0021 + 1.3) + Math.sin(z * 0.0017 - 0.4) + Math.sin((x + z) * 0.0013)) / 3;
+      if (green > 0.34 || rng() < 0.2 + Math.max(0, r - 2200) / 3000) continue;
+      let tall = 0; for (const c of clusters) { const d = Math.hypot(x - c[0], z - c[1]); if (d < c[2]) tall = Math.max(tall, 1 - d / c[2]); }
+      let w, d, h;
+      if (tall > 0.3 && rng() < 0.55) { w = 26 + rng() * 14; d = 16 + rng() * 6; h = 48 + tall * 52 + rng() * 20; }
+      else if (rng() < 0.3) { w = 44 + rng() * 40; d = 30 + rng() * 26; h = 7 + rng() * 6; }
+      else { w = 30 + rng() * 26; d = 12 + rng() * 6; h = 15 + rng() * 14; }
+      const tone = rng(), base = tone < 0.4 ? [214, 204, 190] : tone < 0.7 ? [200, 202, 204] : tone < 0.86 ? [222, 214, 206] : [178, 160, 150];
+      list.push({ x, z, w, d, h, a: ROT + (rng() < 0.5 ? 0 : Math.PI / 2), c: shade(base, (rng() - 0.5) * 0.16) });
+    }
+    const mat = new THREE.MeshLambertMaterial({ vertexColors: true });
+    const im = new THREE.InstancedMesh(geo, mat, list.length), M = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0);
+    list.forEach((b, i) => { q.setFromAxisAngle(up, -b.a); M.compose(new THREE.Vector3(b.x, 0, b.z), q, new THREE.Vector3(b.w, b.h, b.d)); im.setMatrixAt(i, M); im.setColorAt(i, C(b.c)); });
+    im.instanceColor.needsUpdate = true; im.castShadow = false; im.receiveShadow = false; im.frustumCulled = false; scene.add(im);
+    // hills on the horizon (Dongqian Lake side)
+    const hillMat = new THREE.MeshLambertMaterial({ color: C([70, 104, 82]) });
+    for (const [x, z, r, h] of [[3300, 900, 1500, 330], [4200, -300, 1300, 260], [2900, 2300, 1700, 380], [4300, 1800, 1500, 420], [1200, 4100, 1700, 300], [-900, 4500, 1500, 240], [4600, -1900, 1400, 280], [-3900, 3300, 1500, 260]]) {
+      const m = new THREE.Mesh(new THREE.ConeGeometry(r, h, 14, 1), hillMat); m.position.set(x, h / 2 - 8, z); m.scale.z = 0.7 + rng() * 0.5; m.rotation.y = rng() * 3; scene.add(m);
+    }
+  })();
+}
+
+/* ---- trees ---- */
+function buildTrees(scene, rng, quality) {
+  const T = [];                                   // [x, z, size, kind]
+  const lawns = [[-15.5, -40, 17, 39.5], [-12, 61.5, 18, 91], [296, -196, 366, -85], [232, -212, 271, -50], [394, -188, 431, -104], [-47, -48, 36, -40], [-27, 92, 29, 112]];
+  const trackOval = (x, z) => { const T2 = TRACK, dz = Math.max(0, Math.abs(z - T2.cz) - T2.half); return Math.hypot(x - T2.cx, dz) < T2.R + 1.5; };
+  const blocked = (x, z) => {
+    if (inAnyBox(x, z, 1.6)) return true;
+    for (const l of lawns) if (x > l[0] && x < l[2] && z > l[1] && z < l[3]) return true;
+    if (trackOval(x, z)) return true;
+    if (inPoly(x, z, WATER_CAMPUS) || inPoly(x, z, WATER_BIG) || inPoly(x, z, PARKING) || inPoly(x, z, WILDLOT) || inPoly(x, z, WATER_ARM)) return true;
+    if (Math.hypot(x - 132.5, Math.max(0, Math.abs(z + 310) - 25)) < 31) return true;                 // 蓝青 track
+    for (const b of BOULEVARDS) {
+      const d = distToPolyline(x, z, b.c);
+      if (b.sep > 0) { if (Math.abs(d - b.sep / 2) < b.hw + 0.8) return true; } else if (d < b.hw + 0.8) return true;
+    }
+    return false;
+  };
+  for (let i = 0; i < TREE_PTS.length; i += 2) {
+    const x = TREE_PTS[i] / 2, z = TREE_PTS[i + 1] / 2;
+    if (blocked(x, z)) continue;
+    if (inPoly(x, z, WATER_NE) && rng() < 0.7) continue;
+    const onCampus = inPoly(x, z, CAMPUS_EDGE);
+    T.push([x, z, (onCampus ? 0.92 : 0.85) + rng() * 0.4, rng() < 0.1 ? 1 : 0]);
+  }
+  // pond islands
+  for (const [x, z] of [[32, -143], [51, -143], [69, -143]]) for (const [ox, oz] of [[-2, -2], [2, -2], [-2, 2], [2, 2]]) T.push([x + ox, z + oz, 0.62 + rng() * 0.1, 0]);
+  // beyond the surveyed image: street trees, parks, gardens
+  const covered = (x, z) => x > -320 && x < 538 && z > -486 && z < 239;
+  for (const b of BOULEVARDS) {
+    const offs = b.sep > 0 ? [-(b.sep / 2 + b.hw + 3), 0, b.sep / 2 + b.hw + 3] : [-(b.hw + 3), b.hw + 3];
+    for (const o of offs) {
+      if (o === 0 && b.sep - b.hw * 2 < 5) continue;
+      const ln = offsetLine(b.c, o);
+      for (let s = 0; s < ln.length - 1; s++) {
+        const a = ln[s], c = ln[s + 1], L = Math.hypot(c[0] - a[0], c[1] - a[1]), n = Math.floor(L / 10);
+        for (let k = 0; k < n; k++) {
+          const x = lerp(a[0], c[0], (k + 0.5) / n), z = lerp(a[1], c[1], (k + 0.5) / n);
+          if (covered(x, z) || Math.hypot(x - 140, z + 150) > 1500) continue;
+          T.push([x + (rng() - 0.5) * 1.5, z + (rng() - 0.5) * 1.5, 0.85 + rng() * 0.3, 0]);
+        }
+      }
+    }
+  }
+  const scatter = (poly, n, bb) => { for (let k = 0; k < n; k++) { const x = lerp(bb[0], bb[2], rng()), z = lerp(bb[1], bb[3], rng()); if (!covered(x, z) && inPoly(x, z, poly) && !blocked(x, z)) T.push([x, z, 0.8 + rng() * 0.5, rng() < 0.15 ? 1 : 0]); } };
+  scatter([[-640, 330], [-480, 130], [-330, -100], [-215, -270], [-70, -450], [90, -640], [140, -610], [-20, -420], [-170, -240], [-285, -70], [-440, 150], [-600, 350]], 520, [-640, -640, 140, 350]);
+  scatter([[-120, -560], [-292, -330], [-394, -215], [-470, -115], [-640, -200], [-900, -520], [-700, -900], [-330, -900]], 700, [-900, -900, -120, -115]);
+  scatter([[75, -470], [470, -205], [560, -330], [640, -420], [430, -560], [240, -650]], 240, [75, -650, 640, -205]);
+  scatter([[-98, 150], [20, 240], [150, 340], [60, 470], [-226, 260]], 120, [-226, 150, 150, 470]);
+
+  /* geometry: lumpy crown with baked shading, simple trunk */
+  const crown = new THREE.IcosahedronGeometry(1, quality.treeDetail);
+  const p = crown.attributes.position, cols = [], r2 = mulberry32(5);
+  const bump = {};
+  for (let i = 0; i < p.count; i++) {
+    const key = p.getX(i).toFixed(3) + ',' + p.getY(i).toFixed(3) + ',' + p.getZ(i).toFixed(3);
+    if (bump[key] === undefined) bump[key] = 0.82 + r2() * 0.36;
+    const k = bump[key], y = p.getY(i);
+    p.setXYZ(i, p.getX(i) * k, y * k * 0.92, p.getZ(i) * k);
+    const sh = 0.55 + 0.45 * smooth(clamp((y + 1) / 2, 0, 1)); cols.push(sh, sh, sh);
+  }
+  crown.setAttribute('color', new THREE.Float32BufferAttribute(cols, 3));
+  // blobby normals (pointing away from the centre, biased upward) so the foliage shades softly
+  const nrm = []; for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i) + 0.35, z = p.getZ(i), l = Math.hypot(x, y, z) || 1; nrm.push(x / l, y / l, z / l); }
+  crown.setAttribute('normal', new THREE.Float32BufferAttribute(nrm, 3));
+  const cone = new THREE.ConeGeometry(1, 2.6, 7, 2); cone.translate(0, 0.5, 0);
+  const cc = []; for (let i = 0; i < cone.attributes.position.count; i++) { const sh = 0.6 + 0.4 * clamp((cone.attributes.position.getY(i) + 0.8) / 2.6, 0, 1); cc.push(sh, sh, sh); }
+  cone.setAttribute('color', new THREE.Float32BufferAttribute(cc, 3));
+  const trunk = new THREE.CylinderGeometry(0.16, 0.24, 1, 5); trunk.translate(0, 0.5, 0);
+  const leafMat = new THREE.MeshLambertMaterial({ vertexColors: true });
+  const trunkMat = new THREE.MeshLambertMaterial({ color: C([92, 74, 60]) });
+  const broad = T.filter(t => t[3] === 0), conif = T.filter(t => t[3] === 1);
+  const imB = new THREE.InstancedMesh(crown, leafMat, broad.length), imC = new THREE.InstancedMesh(cone, leafMat, conif.length), imT = new THREE.InstancedMesh(trunk, trunkMat, T.length);
+  const M = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), v = new THREE.Vector3(), s = new THREE.Vector3();
+  const greens = [[52, 110, 48], [62, 122, 50], [46, 100, 46], [74, 130, 54], [56, 114, 58], [86, 138, 58]];
+  let ti = 0;
+  broad.forEach((t, i) => {
+    const k = t[2], trunkH = 2.6 + k * 2.2, rx = 4.2 * k * (0.9 + rng() * 0.25), ry = 4.3 * k * (0.9 + rng() * 0.4);
+    q.setFromAxisAngle(up, rng() * TAU); M.compose(v.set(t[0], trunkH + ry * 0.72, t[1]), q, s.set(rx, ry, rx * (0.9 + rng() * 0.2))); imB.setMatrixAt(i, M);
+    imB.setColorAt(i, C(shade(greens[rng() * greens.length | 0], (rng() - 0.5) * 0.22)));
+    M.compose(v.set(t[0], 0, t[1]), q, s.set(k * 1.2, trunkH + ry * 0.4, k * 1.2)); imT.setMatrixAt(ti++, M);
+  });
+  conif.forEach((t, i) => {
+    const k = t[2], hgt = 5.2 * k;
+    q.setFromAxisAngle(up, rng() * TAU); M.compose(v.set(t[0], 1.6, t[1]), q, s.set(2.0 * k, hgt, 2.0 * k)); imC.setMatrixAt(i, M);
+    imC.setColorAt(i, C(shade([50, 104, 62], (rng() - 0.5) * 0.2)));
+    M.compose(v.set(t[0], 0, t[1]), q, s.set(k, 3, k)); imT.setMatrixAt(ti++, M);
+  });
+  for (const im of [imB, imC]) { im.instanceColor.needsUpdate = true; im.castShadow = true; im.receiveShadow = false; im.frustumCulled = false; scene.add(im); }
+  imT.castShadow = false; imT.frustumCulled = false; scene.add(imT);
+  return T.length;
+}

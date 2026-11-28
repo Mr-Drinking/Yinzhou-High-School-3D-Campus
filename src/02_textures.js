@@ -1,0 +1,447 @@
+/* ---------- procedural canvas textures ---------- */
+const PAL = {
+  brick: [164, 104, 86], brickLight: [180, 118, 98], brickDark: [124, 78, 64], mortar: [138, 90, 76],
+  glassA: [30, 41, 54], glassB: [56, 74, 92], frame: [70, 74, 80],
+  roof: [58, 62, 72], roofLight: [168, 164, 156], cap: [96, 88, 86],
+  lit: [255, 216, 150], litCool: [226, 236, 255],
+  salmon: [226, 174, 156], concrete: [190, 188, 182], stone: [204, 200, 190]
+};
+let MAX_ANISO = 4;
+function makeCanvas(w, h) { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; }
+function toTex(canvas, o) {
+  o = o || {};
+  const t = new THREE.CanvasTexture(canvas);
+  if (o.repeat !== false) { t.wrapS = t.wrapT = THREE.RepeatWrapping; }
+  if (o.srgb !== false) t.encoding = THREE.sRGBEncoding;
+  t.anisotropy = o.aniso || MAX_ANISO;
+  return t;
+}
+/* height canvas (greyscale, white = out) -> tangent-space normal map */
+function heightToNormal(hc, strength) {
+  const w = hc.width, h = hc.height, src = hc.getContext('2d').getImageData(0, 0, w, h).data;
+  const out = makeCanvas(w, h), octx = out.getContext('2d'), img = octx.createImageData(w, h), d = img.data;
+  const H = (x, y) => src[(((y + h) % h) * w + ((x + w) % w)) * 4];
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const dx = (H(x + 1, y) - H(x - 1, y)) / 255 * strength, dy = (H(x, y + 1) - H(x, y - 1)) / 255 * strength;
+    const nx = -dx, ny = dy, l = Math.hypot(nx, ny, 1), i = (y * w + x) * 4;
+    d[i] = (nx / l * 0.5 + 0.5) * 255; d[i + 1] = (ny / l * 0.5 + 0.5) * 255; d[i + 2] = (1 / l * 0.5 + 0.5) * 255; d[i + 3] = 255;
+  }
+  octx.putImageData(img, 0, 0);
+  return toTex(out, { srgb: false });
+}
+/* brick courses; bw/bh in px must divide the tile so the pattern wraps */
+function paintBrick(ctx, x, y, w, h, base, rng, bw, bh, vary) {
+  bw = bw || 16; bh = bh || 8; vary = vary === undefined ? 0.16 : vary;
+  ctx.fillStyle = rgb(shade(base, -0.14)); ctx.fillRect(x, y, w, h);
+  let row = Math.round(y / bh);
+  for (let yy = y; yy < y + h - 0.01; yy += bh, row++) {
+    const off = (row & 1) ? bw / 2 : 0;
+    for (let xx = Math.floor((x - off) / bw) * bw + off; xx < x + w; xx += bw) {
+      const a = Math.max(x, xx), b = Math.min(x + w, xx + bw - 1);
+      if (b - a < 1) continue;
+      ctx.fillStyle = rgb(shade(base, (rng() - 0.5) * vary));
+      ctx.fillRect(a, yy, b - a, Math.min(bh - 1, y + h - yy));
+    }
+  }
+}
+function paintGlass(ctx, x, y, w, h, rng, tone) {
+  const g = ctx.createLinearGradient(0, y, 0, y + h), k = (tone || 0) + (rng() - 0.5) * 0.25;
+  g.addColorStop(0, rgb(shade(PAL.glassB, k))); g.addColorStop(1, rgb(shade(PAL.glassA, k)));
+  ctx.fillStyle = g; ctx.fillRect(x, y, w, h);
+}
+/* A facade set: albedo + night-lights + height canvases drawn together */
+function facadeSet(W, H) {
+  const a = makeCanvas(W, H), e = makeCanvas(W, H), hc = makeCanvas(W, H);
+  const s = { W, H, a: a.getContext('2d'), e: e.getContext('2d'), h: hc.getContext('2d'), ca: a, ce: e, ch: hc };
+  s.e.fillStyle = '#000'; s.e.fillRect(0, 0, W, H);
+  s.h.fillStyle = '#fff'; s.h.fillRect(0, 0, W, H);
+  s.depth = (x, y, w, hh, v) => { s.h.fillStyle = 'rgb(' + v + ',' + v + ',' + v + ')'; s.h.fillRect(x, y, w, hh); };
+  s.light = (x, y, w, hh, col, o) => { s.e.fillStyle = rgba(col, o); s.e.fillRect(x, y, w, hh); };
+  s.done = (bump) => ({ map: toTex(a), emissiveMap: toTex(e), normalMap: heightToNormal(hc, bump || 2.2) });
+  return s;
+}
+
+/* teaching / lab buildings: dense brick fins with recessed glazing. tile = 4 bays x 2 floors */
+function texFin(seed, litRatio) {
+  const rng = mulberry32(seed), S = facadeSet(512, 512), bay = 128, fl = 256, sp = 76, fin = 36;
+  for (let f = 0; f < 2; f++) {
+    const y0 = S.H - (f + 1) * fl, yw = y0, hw = fl - sp;              // window zone on top, spandrel at bottom of the floor
+    paintBrick(S.a, 0, y0 + hw, S.W, sp, PAL.brick, rng, 16, 4, 0.14); // spandrel
+    for (let b = 0; b < 4; b++) {
+      const gx = b * bay + fin / 2, gw = bay - fin;
+      paintGlass(S.a, gx, yw, gw, hw, rng, 0);
+      S.depth(gx, yw, gw, hw, 40);
+      // blinds / curtain in some windows
+      const r = rng();
+      if (r < 0.3) { S.a.fillStyle = rgba([196, 190, 176], 0.55); S.a.fillRect(gx, yw, gw, hw * (0.25 + rng() * 0.45)); }
+      // frame + mullions
+      S.a.fillStyle = rgb(PAL.frame); S.a.fillRect(gx, yw + hw * 0.36, gw, 3); S.a.fillRect(gx + gw / 2 - 1, yw, 3, hw);
+      // baked shadow: under the spandrel above and beside the fin
+      let g = S.a.createLinearGradient(0, yw, 0, yw + 46); g.addColorStop(0, 'rgba(0,0,0,0.62)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+      S.a.fillStyle = g; S.a.fillRect(gx, yw, gw, 46);
+      g = S.a.createLinearGradient(gx, 0, gx + 26, 0); g.addColorStop(0, 'rgba(0,0,0,0.5)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+      S.a.fillStyle = g; S.a.fillRect(gx, yw, 26, hw);
+      if (rng() < litRatio) {
+        const warm = rng() < 0.85 ? PAL.lit : PAL.litCool;
+        S.light(gx, yw + 6, gw, hw - 6, warm, 0.75 + rng() * 0.25);
+        S.e.fillStyle = 'rgba(0,0,0,0.35)'; S.e.fillRect(gx, yw + hw * 0.36, gw, 3); S.e.fillRect(gx + gw / 2 - 1, yw, 3, hw);
+      }
+    }
+    for (let b = 0; b <= 4; b++) {                                      // fins centred on bay lines
+      const fx = b * bay - fin / 2;
+      paintBrick(S.a, fx, yw, fin, hw, PAL.brickLight, rng, 12, 4, 0.12);
+      S.a.fillStyle = 'rgba(0,0,0,0.25)'; S.a.fillRect(fx + fin - 3, yw, 3, hw);
+    }
+    S.a.fillStyle = 'rgba(0,0,0,0.28)'; S.a.fillRect(0, y0 + hw, S.W, 3);  // sill line
+    S.a.fillStyle = 'rgba(255,235,220,0.10)'; S.a.fillRect(0, y0 + fl - 4, S.W, 4);
+  }
+  return S.done(2.6);
+}
+
+/* dormitories: balcony grid. tile = 2 rooms x 2 floors */
+function texDorm(seed, litRatio) {
+  const rng = mulberry32(seed), S = facadeSet(512, 512), bay = 256, fl = 256, sp = 84, pier = 30;
+  const cloth = [[224, 92, 80], [240, 240, 236], [70, 110, 190], [246, 200, 80], [60, 60, 70], [140, 190, 150], [236, 150, 170]];
+  for (let f = 0; f < 2; f++) {
+    const y0 = S.H - (f + 1) * fl, hw = fl - sp;
+    paintBrick(S.a, 0, y0, S.W, fl, PAL.brick, rng, 16, 4, 0.14);
+    for (let b = 0; b < 2; b++) {
+      const gx = b * bay + pier / 2, gw = bay - pier;
+      S.a.fillStyle = rgb([44, 40, 40]); S.a.fillRect(gx, y0, gw, hw);            // balcony recess
+      S.depth(gx, y0, gw, hw, 20);
+      // back wall with door + window
+      S.a.fillStyle = rgb([92, 70, 62]); S.a.fillRect(gx + 6, y0 + 30, gw - 12, hw - 30);
+      paintGlass(S.a, gx + gw * 0.12, y0 + 44, gw * 0.34, hw - 44, rng, -0.1);
+      paintGlass(S.a, gx + gw * 0.56, y0 + 44, gw * 0.3, hw * 0.5, rng, -0.1);
+      // clothes rail
+      const n = 2 + (rng() * 5 | 0);
+      for (let k = 0; k < n; k++) {
+        const cw = 10 + rng() * 14, ch = 22 + rng() * 26, cx = gx + 14 + rng() * (gw - 40);
+        S.a.fillStyle = rgb(shade(cloth[rng() * cloth.length | 0], -0.18)); S.a.fillRect(cx, y0 + 16, cw, ch);
+      }
+      // AC unit
+      S.a.fillStyle = rgb([206, 206, 200]); S.a.fillRect(gx + gw - 46, y0 + hw - 34, 34, 28);
+      S.a.fillStyle = 'rgba(0,0,0,0.25)'; S.a.fillRect(gx + gw - 40, y0 + hw - 28, 22, 16);
+      let g = S.a.createLinearGradient(0, y0, 0, y0 + 60); g.addColorStop(0, 'rgba(0,0,0,0.7)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+      S.a.fillStyle = g; S.a.fillRect(gx, y0, gw, 60);
+      if (rng() < litRatio) {
+        const w = rng() < 0.7 ? PAL.lit : PAL.litCool, o = 0.6 + rng() * 0.4;
+        S.light(gx + gw * 0.12, y0 + 44, gw * 0.34, hw - 44, w, o); S.light(gx + gw * 0.56, y0 + 44, gw * 0.3, hw * 0.5, w, o);
+        S.light(gx + 6, y0 + 30, gw - 12, hw - 30, w, 0.12);
+      }
+    }
+    // balcony front (brick parapet) with a slim top rail
+    S.a.fillStyle = rgba([226, 214, 204], 0.55); S.a.fillRect(0, y0 + hw, S.W, 4);
+    S.a.fillStyle = 'rgba(0,0,0,0.25)'; S.a.fillRect(0, y0 + hw + 4, S.W, 3);
+  }
+  return S.done(2.4);
+}
+
+/* library upper floors (as filmed): an even grid of narrow punched windows, four rows above the colonnade.
+   tile = 4 bays x 2 floors */
+function texSlit(seed, litRatio) {
+  const rng = mulberry32(seed), S = facadeSet(512, 512), bay = 128, fl = 256;
+  for (let f = 0; f < 2; f++) {
+    const y0 = S.H - (f + 1) * fl;
+    paintBrick(S.a, 0, y0, S.W, fl, PAL.brick, rng, 16, 4, 0.13);
+    for (let b = 0; b < 4; b++) {
+      const gx = b * bay + 30, gw = 68, gy = y0 + 58, gh = 150;
+      paintGlass(S.a, gx, gy, gw, gh, rng, -0.02); S.depth(gx, gy, gw, gh, 40);
+      S.a.fillStyle = rgb(PAL.frame); S.a.fillRect(gx, gy + gh * 0.32, gw, 3); S.a.fillRect(gx + gw / 2 - 1, gy, 3, gh);
+      let g = S.a.createLinearGradient(0, gy, 0, gy + 40); g.addColorStop(0, 'rgba(0,0,0,0.6)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+      S.a.fillStyle = g; S.a.fillRect(gx, gy, gw, 40);
+      S.a.fillStyle = 'rgba(0,0,0,0.35)'; S.a.fillRect(gx, gy, 7, gh);
+      S.a.fillStyle = 'rgba(255,236,224,0.16)'; S.a.fillRect(gx - 4, gy + gh, gw + 8, 5);          // sill
+      if (rng() < litRatio) S.light(gx, gy + 4, gw, gh - 4, PAL.lit, 0.7 + rng() * 0.3);
+    }
+  }
+  return S.done(2.4);
+}
+
+/* curtain wall of the library's reading hall: teal glass on a diagonal (diamond) steel grid. tile = 6 m x 6 m */
+function texCurtain(seed) {
+  const rng = mulberry32(seed), S = facadeSet(256, 256);
+  const g = S.a.createLinearGradient(0, 0, 256, 256);
+  g.addColorStop(0, rgb([92, 150, 150])); g.addColorStop(0.5, rgb([70, 128, 132])); g.addColorStop(1, rgb([96, 156, 156]));
+  S.a.fillStyle = g; S.a.fillRect(0, 0, 256, 256);
+  for (let k = 0; k < 40; k++) { S.a.fillStyle = 'rgba(220,245,245,' + (0.03 + rng() * 0.06) + ')'; S.a.fillRect(rng() * 256, rng() * 256, 30 + rng() * 60, 8 + rng() * 30); }
+  S.depth(0, 0, 256, 256, 110);
+  S.a.strokeStyle = rgb([196, 206, 206]); S.a.lineWidth = 4; S.e.strokeStyle = '#000'; S.e.lineWidth = 6;
+  for (let k = -2; k <= 2; k++) {
+    for (const ctx of [S.a, S.e]) {
+      ctx.beginPath(); ctx.moveTo(k * 128, 0); ctx.lineTo(k * 128 + 256, 256); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(k * 128 + 256, 0); ctx.lineTo(k * 128, 256); ctx.stroke();
+    }
+  }
+  S.a.lineWidth = 2; S.a.strokeStyle = rgba([180, 192, 192], 0.8);
+  for (let y = 0; y <= 256; y += 64) { S.a.beginPath(); S.a.moveTo(0, y); S.a.lineTo(256, y); S.a.stroke(); }
+  S.light(0, 0, 256, 256, PAL.lit, 0.5);
+  for (let k = -2; k <= 2; k++) { S.e.beginPath(); S.e.moveTo(k * 128, 0); S.e.lineTo(k * 128 + 256, 256); S.e.stroke(); S.e.beginPath(); S.e.moveTo(k * 128 + 256, 0); S.e.lineTo(k * 128, 256); S.e.stroke(); }
+  return S.done(1.2);
+}
+
+/* grandstand backs: brick with one tall round-arched opening per bay. tile = one 5.2 m bay x 9.2 m */
+function texArcade(seed) {
+  const rng = mulberry32(seed), S = facadeSet(256, 448);
+  paintBrick(S.a, 0, 0, 256, 448, PAL.brick, rng, 16, 4, 0.15);
+  const x = 56, w = 144, top = 190, bottom = 448, r = w / 2;
+  S.a.fillStyle = rgb([44, 36, 34]);
+  S.a.beginPath(); S.a.moveTo(x, bottom); S.a.lineTo(x, top + r); S.a.arc(x + r, top + r, r, Math.PI, 0); S.a.lineTo(x + w, bottom); S.a.closePath(); S.a.fill();
+  S.h.fillStyle = 'rgb(30,30,30)'; S.h.beginPath(); S.h.moveTo(x, bottom); S.h.lineTo(x, top + r); S.h.arc(x + r, top + r, r, Math.PI, 0); S.h.lineTo(x + w, bottom); S.h.closePath(); S.h.fill();
+  S.a.strokeStyle = rgba(shade(PAL.brick, 0.25), 0.9); S.a.lineWidth = 6; S.a.beginPath(); S.a.arc(x + r, top + r, r + 3, Math.PI, 0); S.a.stroke();
+  S.e.fillStyle = rgba(PAL.lit, 0.35); S.e.beginPath(); S.e.moveTo(x, bottom); S.e.lineTo(x, top + r); S.e.arc(x + r, top + r, r, Math.PI, 0); S.e.lineTo(x + w, bottom); S.e.closePath(); S.e.fill();
+  S.a.fillStyle = 'rgba(0,0,0,0.14)'; S.a.fillRect(0, 0, 256, 14);
+  return S.done(1.8);
+}
+
+/* the grey-brick, red-windowed single-storey house in the west garden. tile = one 3.2 m bay x 4.2 m */
+function texOldHouse(seed) {
+  const rng = mulberry32(seed), S = facadeSet(256, 336);
+  paintBrick(S.a, 0, 0, 256, 336, [128, 130, 132], rng, 16, 5, 0.2);
+  S.a.fillStyle = rgb([150, 152, 154]); S.a.fillRect(0, 300, 256, 36);                      // plinth
+  S.a.fillStyle = 'rgba(0,0,0,0.25)'; S.a.fillRect(0, 0, 256, 18);                             // eaves shadow
+  const x = 86, y = 96, w = 84, h = 150;
+  S.a.fillStyle = rgb([150, 34, 34]); S.a.fillRect(x - 7, y - 7, w + 14, h + 14);
+  paintGlass(S.a, x, y, w, h, rng, -0.1); S.depth(x, y, w, h, 60);
+  S.a.fillStyle = rgb([150, 34, 34]); S.a.fillRect(x + w / 2 - 3, y, 6, h); S.a.fillRect(x, y + h * 0.4, w, 6);
+  S.a.fillStyle = rgb([200, 200, 196]); S.a.fillRect(x - 10, y + h + 7, w + 20, 8);
+  if (rng() < 2) S.light(x, y, w, h, PAL.lit, 0.55);
+  return S.done(1.4);
+}
+
+/* white neo-classical blocks across 日丽东路: arched windows, string courses. tile = 2 bays x 2 floors */
+function texEuro(seed) {
+  const rng = mulberry32(seed), S = facadeSet(256, 256);
+  S.a.fillStyle = rgb([236, 232, 222]); S.a.fillRect(0, 0, 256, 256);
+  for (let f = 0; f < 2; f++) {
+    const y0 = f * 128;
+    S.a.fillStyle = rgb([214, 208, 196]); S.a.fillRect(0, y0 + 118, 256, 10);                  // string course
+    for (let b = 0; b < 2; b++) {
+      const x = b * 128 + 40, w = 48, top = y0 + 26, h = 78, r = w / 2;
+      S.a.fillStyle = rgb([198, 190, 176]); S.a.beginPath(); S.a.moveTo(x - 6, top + h + 4); S.a.lineTo(x - 6, top + r); S.a.arc(x + r, top + r, r + 6, Math.PI, 0); S.a.lineTo(x + w + 6, top + h + 4); S.a.closePath(); S.a.fill();
+      const gg = S.a.createLinearGradient(0, top, 0, top + h); gg.addColorStop(0, rgb([70, 86, 100])); gg.addColorStop(1, rgb([40, 50, 62]));
+      S.a.fillStyle = gg; S.a.beginPath(); S.a.moveTo(x, top + h); S.a.lineTo(x, top + r); S.a.arc(x + r, top + r, r, Math.PI, 0); S.a.lineTo(x + w, top + h); S.a.closePath(); S.a.fill();
+      S.h.fillStyle = 'rgb(60,60,60)'; S.h.fillRect(x, top + 4, w, h - 4);
+      S.a.fillStyle = rgb([232, 230, 224]); S.a.fillRect(x + w / 2 - 2, top + 6, 4, h - 6); S.a.fillRect(x, top + h * 0.55, w, 4);
+      if (rng() < 0.45) S.light(x, top + 8, w, h - 8, rng() < 0.6 ? PAL.lit : PAL.litCool, 0.55 + rng() * 0.4);
+    }
+  }
+  return S.done(1.0);
+}
+
+/* plain brick with a few punched square openings. tile = 8 m x 7.8 m */
+function texBrick(seed) {
+  const rng = mulberry32(seed), S = facadeSet(512, 512);
+  paintBrick(S.a, 0, 0, 512, 512, PAL.brick, rng, 16, 4, 0.15);
+  const hole = (x, y, s) => { S.a.fillStyle = rgb([38, 30, 28]); S.a.fillRect(x, y, s, s); S.depth(x, y, s, s, 30); S.a.fillStyle = 'rgba(0,0,0,0.3)'; S.a.fillRect(x - 1, y - 1, s + 2, 2); };
+  for (let i = 0; i < 2; i++) for (let j = 0; j < 2; j++) hole(223 + i * 44, 82 + j * 44, 22);
+  for (let i = 0; i < 2; i++) for (let j = 0; j < 2; j++) hole(223 + i * 44, 338 + j * 44, 22);
+  // soft weathering streaks
+  for (let k = 0; k < 14; k++) { S.a.fillStyle = 'rgba(40,20,14,' + (0.03 + rng() * 0.05) + ')'; S.a.fillRect(rng() * 512, 0, 6 + rng() * 30, 512); }
+  return S.done(1.6);
+}
+/* seamless brick without openings (tower shaft, piers, bridge sides) */
+function texBrickPlain(seed, base) {
+  const rng = mulberry32(seed), S = facadeSet(256, 256);
+  paintBrick(S.a, 0, 0, 256, 256, base || PAL.brick, rng, 16, 4, 0.16);
+  for (let k = 0; k < 8; k++) { S.a.fillStyle = 'rgba(40,20,14,' + (0.03 + rng() * 0.05) + ')'; S.a.fillRect(rng() * 256, 0, 6 + rng() * 26, 256); }
+  return S.done(1.2);
+}
+/* clock-tower shaft: a row of four small openings per 2.6 m course. tile = 8 m x 2.6 m */
+function texTower(seed) {
+  const rng = mulberry32(seed), S = facadeSet(512, 168);
+  paintBrick(S.a, 0, 0, 512, 168, PAL.brick, rng, 16, 4, 0.15);
+  for (let i = 0; i < 4; i++) {
+    const x = 102 + i * 96, y = 70, s = 22;
+    S.a.fillStyle = rgb([34, 27, 26]); S.a.fillRect(x, y, s, s); S.depth(x, y, s, s, 20);
+    S.a.fillStyle = 'rgba(0,0,0,0.3)'; S.a.fillRect(x - 1, y - 2, s + 2, 3);
+  }
+  return S.done(1.6);
+}
+
+/* library entrance colonnade: brick piers + two-storey glazing. tile = one 8 m bay x 8 m */
+function texColonnade(seed) {
+  const rng = mulberry32(seed), S = facadeSet(512, 512), pier = 58;
+  paintGlass(S.a, 0, 0, 512, 512, rng, -0.05); S.depth(0, 0, 512, 512, 30);
+  S.a.fillStyle = rgb([52, 58, 66]);
+  for (let i = 1; i < 6; i++) S.a.fillRect(i * 512 / 6 - 2, 0, 4, 512);
+  for (let j = 1; j < 4; j++) S.a.fillRect(0, j * 128 - 2, 512, 4);
+  S.light(0, 60, 512, 452, PAL.lit, 0.95);
+  S.e.fillStyle = 'rgba(0,0,0,0.5)'; for (let i = 1; i < 6; i++) S.e.fillRect(i * 512 / 6 - 2, 0, 4, 512);
+  let g = S.a.createLinearGradient(0, 56, 0, 150); g.addColorStop(0, 'rgba(0,0,0,0.7)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+  S.a.fillStyle = g; S.a.fillRect(0, 56, 512, 94);
+  paintBrick(S.a, 0, 0, 512, 56, PAL.brick, rng, 16, 4, 0.13); S.depth(0, 0, 512, 56, 255); S.e.fillStyle = '#000'; S.e.fillRect(0, 0, 512, 56);
+  for (const x of [0, 512 - pier / 2]) { paintBrick(S.a, x, 0, pier / 2, 512, PAL.brickLight, rng, 16, 4, 0.13); S.depth(x, 0, pier / 2, 512, 255); S.e.fillStyle = '#000'; S.e.fillRect(x, 0, pier / 2, 512); }
+  return S.done(2.4);
+}
+
+/* gymnasium: brick base, band of tall fins above. tile = 4 bays (1.6 m) x full height */
+function texGym(seed) {
+  const rng = mulberry32(seed), S = facadeSet(512, 512), bay = 128;
+  paintBrick(S.a, 0, 0, 512, 512, PAL.brick, rng, 16, 4, 0.14);
+  const y0 = 44, hh = 228;                                  // fin band (upper part)
+  S.a.fillStyle = rgb([40, 44, 52]); S.a.fillRect(0, y0, 512, hh); S.depth(0, y0, 512, hh, 30);
+  S.light(0, y0 + 10, 512, hh - 10, PAL.lit, 0.5);
+  for (let b = 0; b <= 4; b++) {
+    const fx = b * bay - 24;
+    S.a.fillStyle = rgb(shade([196, 132, 112], (rng() - 0.5) * 0.06)); S.a.fillRect(fx, y0, 48, hh);
+    S.depth(fx, y0, 48, hh, 255); S.e.fillStyle = '#000'; S.e.fillRect(fx, y0, 48, hh);
+    S.a.fillStyle = 'rgba(0,0,0,0.3)'; S.a.fillRect(fx + 44, y0, 4, hh);
+  }
+  let g = S.a.createLinearGradient(0, y0, 0, y0 + 50); g.addColorStop(0, 'rgba(0,0,0,0.5)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+  S.a.fillStyle = g; S.a.fillRect(0, y0, 512, 50);
+  // horizontal brick banding low down
+  S.a.fillStyle = 'rgba(0,0,0,0.12)'; for (let y = 300; y < 512; y += 54) S.a.fillRect(0, y, 512, 4);
+  return S.done(2.4);
+}
+
+/* glazed link corridors. tile = 2 bays (2 m) x 2 floors (4 m) */
+function texGlass(seed) {
+  const rng = mulberry32(seed), S = facadeSet(256, 256);
+  for (let f = 0; f < 2; f++) for (let b = 0; b < 2; b++) {
+    const x = b * 128, y = f * 128;
+    paintGlass(S.a, x, y, 128, 128, rng, 0.25); S.depth(x, y, 128, 128, 120);
+    if (rng() < 0.6) S.light(x + 4, y + 4, 120, 96, PAL.lit, 0.55 + rng() * 0.3);
+  }
+  S.a.fillStyle = rgb(PAL.brickDark);
+  for (let f = 0; f < 2; f++) { S.a.fillRect(0, f * 128 + 100, 256, 28); S.depth(0, f * 128 + 100, 256, 28, 255); S.e.fillStyle = '#000'; S.e.fillRect(0, f * 128 + 100, 256, 28); }
+  S.a.fillStyle = rgb([58, 62, 70]); for (let b = 0; b < 2; b++) S.a.fillRect(b * 128 - 2, 0, 4, 256);
+  return S.done(1.4);
+}
+
+/* neighbouring apartment towers. tile = 4 bays x 4 floors */
+function texApartment(seed, wall, accent) {
+  const rng = mulberry32(seed), S = facadeSet(512, 512), bay = 128, fl = 128;
+  S.a.fillStyle = rgb(wall); S.a.fillRect(0, 0, 512, 512);
+  for (let b = 0; b < 4; b++) {
+    const balcony = (b % 2 === 0);
+    if (balcony) { S.a.fillStyle = rgb(accent); S.a.fillRect(b * bay + 8, 0, bay - 16, 512); }
+    for (let f = 0; f < 4; f++) {
+      const x = b * bay + (balcony ? 20 : 34), w = bay - (balcony ? 40 : 68), y = f * fl + 26, h = balcony ? 78 : 62;
+      paintGlass(S.a, x, y, w, h, rng, -0.05); S.depth(x, y, w, h, 60);
+      if (balcony) { S.a.fillStyle = rgba(accent, 0.9); S.a.fillRect(b * bay + 8, y + h - 20, bay - 16, 24); }
+      if (rng() < 0.42) S.light(x, y, w, h - (balcony ? 20 : 0), rng() < 0.6 ? PAL.lit : PAL.litCool, 0.5 + rng() * 0.5);
+    }
+  }
+  S.a.fillStyle = 'rgba(0,0,0,0.10)'; for (let f = 0; f < 4; f++) S.a.fillRect(0, f * fl, 512, 3);
+  return S.done(1.2);
+}
+/* generic mid-rise block (offices, factories' street fronts). tile = 4 bays x 4 floors */
+function texBlock(seed, wall) {
+  const rng = mulberry32(seed), S = facadeSet(256, 256);
+  S.a.fillStyle = rgb(wall); S.a.fillRect(0, 0, 256, 256);
+  for (let b = 0; b < 4; b++) for (let f = 0; f < 4; f++) {
+    const x = b * 64 + 10, y = f * 64 + 16;
+    paintGlass(S.a, x, y, 44, 30, rng, 0); S.depth(x, y, 44, 30, 90);
+    if (rng() < 0.3) S.light(x, y, 44, 30, rng() < 0.5 ? PAL.lit : PAL.litCool, 0.5 + rng() * 0.5);
+  }
+  return S.done(1.0);
+}
+
+/* roofing membrane, 16 m tile */
+function texRoof(seed, base) {
+  const rng = mulberry32(seed), c = makeCanvas(256, 256), x = c.getContext('2d');
+  x.fillStyle = rgb(base); x.fillRect(0, 0, 256, 256);
+  for (let i = 0; i < 2600; i++) { x.fillStyle = rgba(shade(base, (rng() - 0.5) * 0.5), 0.25); x.fillRect(rng() * 256, rng() * 256, 1 + rng() * 5, 1 + rng() * 3); }
+  x.strokeStyle = rgba(shade(base, -0.3), 0.35); x.lineWidth = 1;
+  for (let i = 0; i <= 256; i += 32) { x.beginPath(); x.moveTo(i + 0.5, 0); x.lineTo(i + 0.5, 256); x.stroke(); }
+  for (let k = 0; k < 6; k++) { x.fillStyle = rgba(shade(base, 0.35), 0.10); x.beginPath(); x.ellipse(rng() * 256, rng() * 256, 20 + rng() * 40, 10 + rng() * 20, rng() * 3, 0, TAU); x.fill(); }
+  return toTex(c);
+}
+/* one photovoltaic table seen from above: four modules across (4.54 m) by two up the slope.
+   The tables themselves are separate pieces of geometry (see buildRoofs), so this is only the module surface:
+   dark slate-blue glass with a faint cell grid and thin aluminium frames, as in the school's own aerial stills. */
+function texPV(seed) {
+  const rng = mulberry32(seed), c = makeCanvas(256, 256), x = c.getContext('2d');
+  x.fillStyle = rgb([176, 182, 190]); x.fillRect(0, 0, 256, 256);
+  for (let r = 0; r < 2; r++) for (let p = 0; p < 4; p++) {
+    const px = p * 64 + 1.5, py = r * 128 + 2, pw = 61, ph = 124, k = (rng() - 0.5) * 0.1;
+    const g = x.createLinearGradient(0, py, 0, py + ph);
+    g.addColorStop(0, rgb(shade([70, 86, 116], k))); g.addColorStop(1, rgb(shade([56, 70, 98], k)));
+    x.fillStyle = g; x.fillRect(px, py, pw, ph);
+    x.strokeStyle = 'rgba(160,178,210,0.26)'; x.lineWidth = 1;
+    for (let i = 1; i < 6; i++) { const X = Math.round(px + i * pw / 6) + 0.5; x.beginPath(); x.moveTo(X, py); x.lineTo(X, py + ph); x.stroke(); }
+    for (let j = 1; j < 12; j++) { const Y = Math.round(py + j * ph / 12) + 0.5; x.beginPath(); x.moveTo(px, Y); x.lineTo(px + pw, Y); x.stroke(); }
+  }
+  return toTex(c);
+}
+/* rippled water normal map */
+function texWaterNormal() {
+  const N = 256, hc = makeCanvas(N, N), x = hc.getContext('2d'), img = x.createImageData(N, N), d = img.data;
+  for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
+    const u = i / N * TAU, v = j / N * TAU;
+    let h = Math.sin(u * 3 + Math.sin(v * 2) * 1.3) * 0.5 + Math.sin(v * 5 + u * 2) * 0.3 + Math.sin(u * 9 - v * 7) * 0.15 + Math.sin(u * 17 + v * 13) * 0.08;
+    const k = (h * 0.5 + 0.5) * 255, o = (j * N + i) * 4; d[o] = d[o + 1] = d[o + 2] = k; d[o + 3] = 255;
+  }
+  x.putImageData(img, 0, 0);
+  return heightToNormal(hc, 3.0);
+}
+
+const FONT_SERIF = '"Noto Serif SC","Songti SC","STSong","SimSun","Source Han Serif SC",serif';
+const FONT_SANS = '"PingFang SC","HarmonyOS Sans SC","MiSans","Microsoft YaHei","Noto Sans CJK SC","Noto Sans SC",sans-serif';
+
+/* the tower's emblem panels, as filmed: one pale pink stone square carrying, in low relief, a ring around a
+   geometric seal-style glyph with the year 1952 beneath it. Everything is the stone's own colour. */
+const TOWER_STONE = [216, 178, 166];
+function drawEmblem(c) {
+  const x = c.getContext('2d'), W = c.width, base = TOWER_STONE, u = W / 100;
+  x.fillStyle = rgb(base); x.fillRect(0, 0, W, W);
+  x.strokeStyle = rgba(shade(base, -0.2), 0.9); x.lineWidth = W * 0.016; x.strokeRect(W * 0.02, W * 0.02, W * 0.96, W * 0.96);
+  const glyph = col => {
+    x.strokeStyle = col; x.fillStyle = col; x.lineJoin = 'miter'; x.lineCap = 'butt';
+    x.lineWidth = 3.4 * u; x.beginPath(); x.arc(50 * u, 50 * u, 41 * u, 0, TAU); x.stroke();
+    x.lineWidth = 4.2 * u;
+    const pl = pts => { x.beginPath(); pts.forEach((p, i) => i ? x.lineTo(p[0] * u, p[1] * u) : x.moveTo(p[0] * u, p[1] * u)); x.stroke(); };
+    pl([[25, 21], [37, 33], [63, 33], [75, 21]]);                                  // bowl on top
+    pl([[31, 21], [69, 21]]);
+    x.strokeRect(32 * u, 38 * u, 36 * u, 13 * u); pl([[50, 38], [50, 51]]);           // two squares
+    pl([[24, 56], [76, 56]]);
+    pl([[30, 77], [30, 61], [70, 61], [70, 77]]);                                  // nested arches below
+    pl([[39, 77], [39, 67], [61, 67], [61, 77]]);
+    pl([[50, 67], [50, 74]]);
+    x.font = '700 ' + (8.5 * u) + 'px ' + FONT_SERIF; x.textAlign = 'center'; x.textBaseline = 'middle';
+    x.fillText('1952', 50 * u, 85 * u);
+  };
+  x.save(); x.translate(1.1 * u, 1.3 * u); glyph(rgba(shade(base, -0.38), 0.75)); x.restore();       // cast shadow
+  x.save(); x.translate(-0.6 * u, -0.7 * u); glyph(rgba(shade(base, 0.2), 0.9)); x.restore();      // lit edge
+  glyph(rgb(shade(base, 0.03)));
+}
+/* clock face showing the given time: same pink stone, paler dial, dark bar markers, light hands */
+function drawClock(c, date) {
+  const x = c.getContext('2d'), W = c.width, cx = W / 2, cy = W / 2, R = W * 0.44, base = TOWER_STONE;
+  x.fillStyle = rgb(base); x.fillRect(0, 0, W, W);
+  x.strokeStyle = rgba(shade(base, -0.2), 0.9); x.lineWidth = W * 0.016; x.strokeRect(W * 0.02, W * 0.02, W * 0.96, W * 0.96);
+  x.fillStyle = rgb(shade(base, 0.12)); x.beginPath(); x.arc(cx, cy, R, 0, TAU); x.fill();
+  x.strokeStyle = rgb(shade(base, -0.22)); x.lineWidth = W * 0.014; x.stroke();
+  x.beginPath(); x.arc(cx, cy, R * 0.6, 0, TAU); x.lineWidth = W * 0.006; x.stroke();
+  for (let i = 0; i < 12; i++) {
+    x.save(); x.translate(cx, cy); x.rotate(i * TAU / 12);
+    x.fillStyle = rgb([84, 92, 84]); x.fillRect(-W * 0.024, -R * 0.93, W * 0.048, R * 0.25);
+    x.fillStyle = 'rgba(255,255,255,0.18)'; x.fillRect(-W * 0.024, -R * 0.93, W * 0.012, R * 0.25); x.restore();
+  }
+  const h = date.getHours() % 12 + date.getMinutes() / 60, m = date.getMinutes() + date.getSeconds() / 60;
+  const hand = (ang, len, wd) => {
+    x.save(); x.translate(cx, cy); x.rotate(ang);
+    x.fillStyle = rgb([128, 104, 96]); x.fillRect(-wd / 2 - W * 0.006, -len - W * 0.006, wd + W * 0.012, len + R * 0.14 + W * 0.012);
+    x.fillStyle = rgb([248, 242, 230]); x.fillRect(-wd / 2, -len, wd, len + R * 0.14); x.restore();
+  };
+  hand(h * TAU / 12, R * 0.55, W * 0.05); hand(m * TAU / 60, R * 0.82, W * 0.034);
+  x.fillStyle = rgb([248, 242, 230]); x.beginPath(); x.arc(cx, cy, W * 0.035, 0, TAU); x.fill();
+}
+/* text decal on a transparent canvas; vertical = one glyph per line */
+function textTexture(text, o) {
+  o = o || {};
+  const size = o.size || 96, pad = size * 0.2, chars = Array.from(text);
+  const c = makeCanvas(2, 2), x0 = c.getContext('2d'), font = (o.weight || 700) + ' ' + size + 'px ' + (o.serif ? FONT_SERIF : FONT_SANS);
+  x0.font = font;
+  let W, H;
+  if (o.vertical) { W = size + pad * 2; H = chars.length * size * 1.08 + pad * 2; }
+  else { W = Math.ceil(x0.measureText(text).width) + pad * 2; H = size * 1.25 + pad * 2; }
+  c.width = Math.ceil(W); c.height = Math.ceil(H);
+  const x = c.getContext('2d'); x.font = font; x.fillStyle = o.color || '#fff'; x.textBaseline = 'middle'; x.textAlign = 'center';
+  if (o.shadow) { x.shadowColor = 'rgba(0,0,0,0.45)'; x.shadowBlur = size * 0.08; x.shadowOffsetY = size * 0.03; }
+  if (o.vertical) chars.forEach((ch, i) => x.fillText(ch, W / 2, pad + size * 0.54 + i * size * 1.08));
+  else x.fillText(text, W / 2, H / 2);
+  const t = toTex(c, { repeat: false }); t.userData = { aspect: c.width / c.height };
+  return t;
+}
