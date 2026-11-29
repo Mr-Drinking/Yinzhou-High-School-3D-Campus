@@ -10,9 +10,9 @@ const BOULEVARDS = [
   { name: 'canal-w', c: [[-1200, -880], [-784, -509], [-631, -368], [-476, -243], [-409, -188], [-354, -139], [-291, -88]], sep: 0, hw: 4.2 },
   { name: 'bank-w', c: [[-841, 448], [-627, 236], [-484, 68], [-347, -132]], sep: 0, hw: 3.6 }
 ];
-/* water bodies (x,z). The pond, garden pond and river through the campus form one polygon. */
-const WATER_CAMPUS = [[-49, -127.5], [81, -127.5], [81, -112], [58, -112], [58, -63.5], [131, -63.5], [131, 24], [190, 26], [266, 88], [277, 75], [229, 34], [221, 17], [149, 16],
-[149, -72], [152, -72], [152, -112], [131, -112], [131, -101], [141, -101], [141, -90.5], [90, -90.5], [90, -101], [95, -101], [95, -112], [87, -112], [87, -156], [80, -158], [70, -162], [63, -167], [57, -172],
+/* water bodies (x,z). The pond, fountain fish pond, lotus pond and river through the campus form one polygon. */
+const WATER_CAMPUS = [[-49, -127.5], [80.0, -127.5], [80.0, -117.0], [60.5, -117.0], [58.5, -97.5], [58.5, -77.5], [33.5, -77.5], [33.5, -65.2], [131, -65.2], [131, 24], [190, 26], [266, 88], [277, 75], [229, 34], [221, 17], [149, 16],
+[149, -72], [152, -72], [152, -112], [136, -112], [136, -93.5], [91.5, -93.5], [91.5, -117.0], [89.0, -117.0], [89.0, -156], [80, -158], [70, -162], [63, -167], [57, -172],
 [50, -174.5], [41, -174], [29, -172.5], [16, -171], [4, -172.5], [-9, -176], [-24, -184], [-43.7, -197], [-75.9, -228.5], [-99.8, -250], [-107, -233], [-44.3, -178.5], [-40.5, -172], [-38.4, -164.8], [-38.3, -158.4], [-39.8, -151.1], [-43.3, -143.5], [-47.4, -138.7], [-49.6, -134]];
 const WATER_ARM = [[-141, -285], [-160, -293.8], [-171.5, -306.5], [-181, -318], [-192, -309], [-169.2, -292.9], [-150, -275.5]];
 const WATER_NE = [[72, -443.5], [192.6, -363.5], [414.2, -215.7], [454.2, -188.6], [470, -181.5], [463, -172.6], [352.6, -243.3], [224.5, -326.7], [87.8, -415.3], [72, -425.6]];
@@ -147,40 +147,85 @@ function paintWorld(ctx, level, rng, view) {
     R(ctx, -60.5, -116.8, -56.5, -112.8, brickP);
     // zebra crossing at the east mouth of the avenue (z_v46_175_stairs.jpg)
     ctx.fillStyle = 'rgba(255,255,255,0.82)'; for (let z = -117.0; z <= -112.6; z += 0.9) ctx.fillRect(-64.2, z, 2.2, 0.42);
-    // north library striped brick-and-stone promenade (photos/pond.jpg & v46_20s_lib_north.jpg)
-    R(ctx, -47, -127.5, 77, -121.6, 'rgb(208,204,194)');
-    for (let x = -45; x < 31; x += 4.2) {
-      R(ctx, x, -117.8, x + 2.4, -104.0, 'rgb(164,132,122)');
-      R(ctx, x + 2.4, -117.8, x + 4.2, -104.0, 'rgb(192,188,180)');
+    // north library striped brick-and-stone promenade (photos/pond.jpg, DJI_0132@72s & DJI_0044@92s)
+    R(ctx, -47, -127.5, 79, -121.6, 'rgb(208,204,194)');
+    R(ctx, 33, -104.2, 58.5, -97.5, lawn);                                                      // lawn strip between annex north facade and promenade
+    for (let x = -45; x < 56; x += 4.2) {
+      R(ctx, x, -117.8, x + 2.4, -104.2, 'rgb(164,132,122)');
+      R(ctx, x + 2.4, -117.8, x + 4.2, -104.2, 'rgb(192,188,180)');
     }
-    strokeLine(ctx, [[-62, -114.8], [-51.8, -114.0], [-45, -119.5], [70, -119.5], [77.5, -121.2]], 3.6, 'rgb(162,160,154)');
+    strokeLine(ctx, [[-62, -114.8], [-51.8, -114.0], [-45, -119.5], [70, -119.5], [78.5, -121.2]], 3.6, 'rgb(162,160,154)');
+    // 科艺楼 sunken stone courtyard plaza & central lawn bed (5D5A4381.MP4 & DJI_0132@55s)
+    R(ctx, -132.0, -159.0, -74.0, -134.0, 'rgb(190,188,182)');
+    R(ctx, -114.5, -146.5, -91.5, -139.5, lawn);
+    // 教学楼 1–3 courtyards paved plazas & paths (DJI_0132@98s & DJI_0139@0.5s)
+    R(ctx, 54, -15.3, 104, 10.2, lawn); R(ctx, 54, 21.2, 104, 47.2, lawn);
+    R(ctx, 56, -13.5, 84, 7.5, pave); R(ctx, 56, -13.5, 67, -2.5, lawn);
+    R(ctx, 56, 33.5, 84, 45.5, pave);
+    R(ctx, 43, -65.2, 115, -63.5, 'rgb(186,184,178)');                                          // north waterside ledge along 教学楼 4
     R(ctx, -169.2, -105.0, -161.2, -99.0, pale);                                               // the capsule's pad
     R(ctx, -188.4, -127.1, -186.6, -72.8, brickP); R(ctx, -188.4, -127.1, -156, -125.4, brickP); R(ctx, -194, -105.4, -173.8, -104.0, brickP);
     R(ctx, -173.8, -127.1, -172.3, -99.2, pale);
     R(ctx, -185.4, -124.6, -174.4, -105.6, 'rgb(126,102,80)');                                 // soil of the fenced plot
     for (const q of [[-171.4, -124.4, -158.8, -105.7], [-163.4, -144.2, -157.6, -128.0], [-171.4, -135.6, -163.4, -128.0]]) R(ctx, q[0], q[1], q[2], q[3], rape);
-    // the road from the pond bridge through the expanded dormitory gate to the courts; forecourt extends to 女寝入口 (147.8..150.6)
-    R(ctx, 146.5, -135.2, 167.4, -117.5, pave); R(ctx, 157.5, -122.2, 167.4, -117.5, 'rgb(176,128,112)');
+    // the road from the pond bridge through the expanded dormitory gate to the courts; forecourt extends to 女寝入口 (143.6..152.0)
+    R(ctx, 143.2, -135.2, 167.4, -117.5, pave); R(ctx, 157.5, -122.2, 167.4, -117.5, 'rgb(176,128,112)');
     strokeLine(ctx, [[90.5, -121.3], [104, -122.5], [128, -124.8], [228, -124.8]], 4.2, cRoad);
     // curved terrace path around the lecture hall (-2.8 m)
     ctx.beginPath(); ctx.arc(-62.5, -155.1, 20.2, -1.3, 1.5); ctx.lineWidth = 7.7; ctx.strokeStyle = 'rgb(128,76,68)'; ctx.stroke();          // timber deck of the 演播厅
     ctx.lineWidth = 0.18; ctx.strokeStyle = 'rgba(70,36,32,0.5)'; for (let rr = 17; rr < 24; rr += 1) { ctx.beginPath(); ctx.arc(-62.5, -155.1, rr, -1.3, 1.5); ctx.stroke(); }
   }
-  /* sports: main track & field */
+  /* sports: main track & field (verified against 2026-09-28 nadir photo 0044: full natural grass football pitch spanning
+     straightaway-to-straightaway inside the blue track, green D-zones with north-east throwing circle & south grass wedges) */
   (function () {
     const T = TRACK;
     const oval = (rad, half) => { ctx.beginPath(); ctx.arc(T.cx, T.cz - half, rad, Math.PI, 0); ctx.lineTo(T.cx + rad, T.cz + half); ctx.arc(T.cx, T.cz + half, rad, 0, Math.PI); ctx.closePath(); };
     R(ctx, T.cx - 52, T.cz - 93, T.cx + 52, T.cz + 93, 'rgb(72,150,112)');
     oval(T.R, T.half); ctx.fillStyle = 'rgb(54,100,192)'; ctx.fill();
-    oval(T.r, T.half); ctx.fillStyle = 'rgb(66,150,116)'; ctx.fill();
-    R(ctx, 298, -194.5, 364.5, -86, 'rgb(106,146,70)');
+    oval(T.r, T.half); ctx.fillStyle = 'rgb(56,154,114)'; ctx.fill();
+    // Clip natural football grass turf + south throwing-sector grass wedges cleanly inside the inner track oval
+    ctx.save(); oval(T.r, T.half); ctx.clip();
+    const gx0 = T.cx - T.r, gx1 = T.cx + T.r, gz0 = -194.2, gz1 = -86.6;
+    R(ctx, gx0, gz0, gx1, gz1, 'rgb(104,154,62)');
     if (level === 0) {
-      ctx.save(); ctx.beginPath(); ctx.rect(298, -194.5, 66.5, 108.5); ctx.clip();
-      for (let k = 0; k < 420; k++) {
-        ctx.fillStyle = 'rgba(' + (96 + rng() * 50 | 0) + ',' + (132 + rng() * 34 | 0) + ',' + (58 + rng() * 26 | 0) + ',0.22)';
-        ctx.beginPath(); ctx.ellipse(298 + rng() * 66.5, -194.5 + rng() * 108.5, 2 + rng() * 6, 1.5 + rng() * 4, rng() * 3, 0, TAU); ctx.fill();
+      // subtle alternating natural grass mowing bands
+      for (let z = gz0, k = 0; z < gz1; z += 5.98, k++) {
+        if (k & 1) R(ctx, gx0, z, gx1, Math.min(gz1, z + 5.98), 'rgb(96,146,56)');
+      }
+      ctx.save(); ctx.beginPath(); ctx.rect(gx0, gz0, gx1 - gx0, gz1 - gz0); ctx.clip();
+      for (let k = 0; k < 460; k++) {
+        ctx.fillStyle = 'rgba(' + (92 + rng() * 44 | 0) + ',' + (136 + rng() * 32 | 0) + ',' + (52 + rng() * 24 | 0) + ',0.20)';
+        ctx.beginPath(); ctx.ellipse(gx0 + rng() * (gx1 - gx0), gz0 + rng() * (gz1 - gz0), 2 + rng() * 6, 1.5 + rng() * 4, rng() * 3, 0, TAU); ctx.fill();
       }
       ctx.restore();
+      // standard white football pitch markings (64 m × 104 m)
+      const px0 = T.cx - 31.5, px1 = T.cx + 31.5, pz0 = -192.4, pz1 = -88.4, pzc = (pz0 + pz1) / 2;
+      ctx.strokeStyle = 'rgba(248,250,244,0.78)'; ctx.lineWidth = 0.24;
+      ctx.strokeRect(px0, pz0, px1 - px0, pz1 - pz0);
+      ctx.beginPath(); ctx.moveTo(px0, pzc); ctx.lineTo(px1, pzc); ctx.stroke();
+      ctx.beginPath(); ctx.arc(T.cx, pzc, 9.15, 0, TAU); ctx.stroke();
+      ctx.strokeRect(T.cx - 20.16, pz0, 40.32, 16.5); ctx.strokeRect(T.cx - 9.16, pz0, 18.32, 5.5);
+      ctx.strokeRect(T.cx - 20.16, pz1 - 16.5, 40.32, 16.5); ctx.strokeRect(T.cx - 9.16, pz1 - 5.5, 18.32, 5.5);
+      ctx.beginPath(); ctx.arc(T.cx, pz0 + 11.0, 9.15, 0.64, Math.PI - 0.64); ctx.stroke();
+      ctx.beginPath(); ctx.arc(T.cx, pz1 - 11.0, 9.15, Math.PI + 0.64, TAU - 0.64); ctx.stroke();
+      // South D-zone: two natural grass shot-put throwing wedges & concrete pads (0044 nadir photo!)
+      const wedge = (sx, sz, xIn, xOut) => {
+        ctx.beginPath(); ctx.moveTo(sx, sz); ctx.lineTo(xIn, sz + 1.5); ctx.lineTo(xIn, sz + 14.0); ctx.lineTo(xOut, sz + 9.5); ctx.closePath();
+        ctx.fillStyle = 'rgb(102,148,60)'; ctx.fill();
+        ctx.fillStyle = 'rgb(156,158,154)'; ctx.beginPath(); ctx.arc(sx, sz, 1.35, 0, TAU); ctx.fill();
+        ctx.strokeStyle = 'rgba(248,250,244,0.72)'; ctx.lineWidth = 0.2; ctx.stroke();
+      };
+      wedge(356.5, -83.5, 336.5, 353.0);
+      wedge(308.5, -83.5, 328.5, 312.0);
+      ctx.strokeStyle = 'rgba(248,250,244,0.68)'; ctx.lineWidth = 0.22;
+      ctx.beginPath(); ctx.moveTo(330.5, -86.6); ctx.lineTo(330.5, -66.0); ctx.moveTo(334.5, -86.6); ctx.lineTo(334.5, -66.0); ctx.stroke();
+      // North D-zone: concrete throwing circle inside the east-side throwing cage (cx=353.5, cz=-199.5) + sector lines
+      ctx.fillStyle = 'rgb(156,158,154)'; ctx.beginPath(); ctx.arc(353.5, -199.5, 1.35, 0, TAU); ctx.fill();
+      ctx.strokeStyle = 'rgba(248,250,244,0.78)'; ctx.lineWidth = 0.2; ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(353.5, -199.5); ctx.lineTo(348.5, -194.2); ctx.moveTo(353.5, -199.5); ctx.lineTo(354.8, -194.2); ctx.stroke();
+    }
+    ctx.restore();
+    if (level === 0) {
       ctx.strokeStyle = 'rgba(255,255,255,0.85)'; ctx.lineWidth = 0.28;
       for (let l = 0; l <= 8; l++) { oval(T.r + 0.6 + l * 1.3, T.half); ctx.stroke(); }
     }

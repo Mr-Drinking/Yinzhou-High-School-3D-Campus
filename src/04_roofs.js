@@ -71,7 +71,7 @@ function buildRoofs(G, rng) {
   tray([[105.45, -49.2], [105.45, -39.0], [109.95, -39.0], [109.95, -12.0], [105.45, -12.0], [105.45, 4.5], [109.95, 4.5], [109.95, 28.7], [114.35, 28.7], [114.35, 42.4], [109.95, 42.4], [109.95, 56.6]], yT4);
   G.misc.box(104.45, yT4, -49.4, 104.9, yT4 + 0.3, 55.2, white, white, true);
   tray([[44.3, -49.8], [44.3, 46.2]], yT4, 0.24);                          // pipe along the west gallery
-  bulk(49, -12.3, 52, -6.8, H4 + 1.5 - 0.7, 1.1); bulk(49, 25.2, 52, 31.2, H4 + 1.5 - 0.7, 1.1);
+  bulk(48.5, -11.5, 51.5, -7.5, yT4, 0.9); bulk(48.5, 25.5, 51.5, 29.5, yT4, 0.9);
 
   /* ===== 图书馆 (-3.5 m): no panels; white condensers at the foot of the reading-hall wedge and a white pipe loop ===== */
   (function () {
@@ -96,9 +96,25 @@ function buildRoofs(G, rng) {
   // north bar
   strip(-145, -77, -177.2, -174.4, yK); strip(-145, -77, -173.4, -170.6, yK); tray([[-145.2, -173.9], [-76.2, -173.9]], yK);
   ac(-72, -174.8, yK, 2.2, 2, 1.1);
-  // observatory bar: no panels; a line of small roof lights and one pipe run
-  for (let x = -132.5; x < -100; x += 2.3) G.misc.box(x, yK, -127.3, x + 1.15, yK + 0.4, -126.1, C([186, 190, 188]), C([212, 218, 218]), true);
-  tray([[-140, -130.5], [-100.5, -130.5]], yK, 0.24);
+  // 科艺楼 rooftop green gardens with timber deck paths & open brick pergola beams (DJI_0132@55s & DJI_0044@116s)
+  (function () {
+    const turfC = C([86, 134, 68]), deckC = C([116, 76, 62]), bk = C(shade(PAL.brick, -0.02)), cap = C(PAL.cap);
+    const glFrame = C([62, 66, 70]), glPane = C([158, 178, 184]);
+    // 1) South observatory bar west half (-134.5..-96.0): planted green roof terrace + wooden deck + brick pergola beams + glass skylight strip
+    G.misc.top(-134.5, -132.2, -96.0, -124.2, yK + 0.04, 1, 1, turfC);
+    G.misc.top(-131.0, -129.6, -116.0, -127.0, yK + 0.08, 1, 1, deckC);
+    G.misc.top(-116.0, -131.0, -101.0, -128.4, yK + 0.08, 1, 1, deckC);
+    for (let x = -134.5; x <= -96.0; x += 7.7) G.misc.box(x - 0.28, yK + 0.85, -132.4, x + 0.28, H4, -123.5, bk, cap, false);
+    G.misc.box(-134.5, yK + 0.85, -124.2, -96.0, H4, -123.5, bk, cap, false);
+    // narrow skylight corridor along the north rim of the observatory bar (-134.5..-96.0, z -134.0..-132.2)
+    G.misc.box(-134.5, yK, -133.9, -96.0, yK + 0.55, -132.2, glFrame, glPane, false);
+    for (let x = -134.0; x <= -96.5; x += 2.2) G.misc.box(x - 0.08, yK + 0.55, -133.9, x + 0.08, yK + 0.65, -132.2, glFrame, glFrame, false);
+    // 2) East wing behind 演播厅 (-73.2..-63.2, z -166.5..-134.8): green planted terrace + stepped timber deck + open brick cross-beams
+    G.misc.top(-73.0, -166.5, -63.4, -134.8, yK + 0.04, 1, 1, turfC);
+    G.misc.top(-71.2, -163.0, -68.4, -148.0, yK + 0.08, 1, 1, deckC);
+    G.misc.top(-69.0, -150.0, -66.2, -138.0, yK + 0.08, 1, 1, deckC);
+    for (let z = -166.0; z <= -135.5; z += 6.1) G.misc.box(-73.6, yK + 0.85, z - 0.28, -62.8, H4, z + 0.28, bk, cap, false);
+  })();
   // 行政楼 (-2.2 m): one pipe run with short branches
   tray([[-87, 9.4], [-42, 9.4]], H3 - 1.1, 0.24);
   for (const x of [-78, -62, -48]) tray([[x, 7.6], [x, 11.2]], H3 - 1.1, 0.22);

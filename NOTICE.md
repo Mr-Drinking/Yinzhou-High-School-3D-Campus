@@ -1,7 +1,7 @@
 # 权利说明
 
 - **代码**（`src/`、`build.py`、`tools/` 中的源码与脚本）：Copyright © 2026 Shen Zehou，以 [GNU GPLv3](LICENSE) 许可发布。
-- **实拍图**（`photos/`）：截自鄞州中学电视台（WESEEIT）的航拍素材，以 [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hans) 许可发布——可自由转载和改编，但须署名「鄞州中学电视台（WESEEIT）」、不得用于商业用途，且衍生作品须以相同协议共享。
+- **实拍图**（`photos/`）：主要截自鄞州中学电视台（WESEEIT）的航拍与地面素材，钟楼候选照与双层桥封面取自校刊《鄞年・思叙》创刊号，以 [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hans) 许可发布——可自由转载和改编，但须署名「鄞州中学电视台（WESEEIT）」或对应出处、不得用于商业用途，且衍生作品须以相同协议共享。
 - **文案与文档**（`docs/`、`README.md` 及页面中的介绍与导览文案）：Copyright © 2026 Shen Zehou，以 [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hans) 许可发布——可自由转载和改编，但须署名、不得用于商业用途，且衍生作品须以相同协议共享。
 - **构建产物**（`index.html` 与离线单文件 `dist/*.html`）：整合了上述代码、文案、实拍图与 three.js，属于混合产物；再分发或二次修改时须同时遵守各对应部分的许可协议与署名要求。
 - **第三方组件与数据**：
