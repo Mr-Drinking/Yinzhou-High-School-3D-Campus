@@ -1,8 +1,15 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>鄞州中学 3D 校园</title>
-<meta name="claude:viewport-fit-sides" content="cover">
 <style>
 /* layout: one full-bleed 3D canvas; quiet paper-and-brick chrome floats at the four corners */
 :root {
+  color-scheme: light;
+  padding: env(safe-area-inset-top, 0px) 0 env(safe-area-inset-bottom, 0px);
+  box-sizing: border-box;
   --sky: #c4dcee;
   --panel: rgba(252, 249, 244, 0.88);
   --panel-solid: #fcf9f4;
@@ -28,8 +35,9 @@
   --accent: #d98468; --accent-ink: #231512; --shadow: 0 6px 24px rgba(0, 0, 0, 0.45); color-scheme: dark;
 }
 html, body { height: 100%; }
-body { background: var(--sky); color: var(--ink); font-family: var(--font-ui); font-size: 14px; line-height: 1.5; overflow: hidden; }
+body { margin: 0; background: var(--sky); color: var(--ink); font-family: var(--font-ui); font-size: 14px; line-height: 1.5; overflow: hidden; }
 html, body { overscroll-behavior: none; }
+[hidden] { display: none !important; }
 #app { position: relative; height: 100%; overflow: hidden; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
 #scene { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; outline: none; cursor: grab; }
 #scene:active { cursor: grabbing; }
@@ -138,6 +146,8 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 </style>
+</head>
+<body>
 
 <div id="app" data-time="day">
   <canvas id="scene" tabindex="0" aria-label="鄞州中学三维校园场景，可拖动旋转、缩放和平移"></canvas>
@@ -216,3 +226,5 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 <script>
 /*__JS__*/
 </script>
+</body>
+</html>

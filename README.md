@@ -25,7 +25,7 @@ python build.py
 
 它把 `src/` 拼成两份成品：
 
-- `index.html`：发布用的页面，three.js 走 CDN，实拍图引用 `photos/`。
+- `index.html`：发布用的页面，引用 `vendor/three.r128.min.js` 和 `photos/`。
 - `dist/鄞州中学3D校园.html`：离线单文件，three.js 和实拍图都内嵌。
 
 ## 目录

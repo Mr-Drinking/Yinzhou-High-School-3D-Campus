@@ -526,9 +526,5 @@ function startApp(saved) {
   // display serif for the title and wall lettering; falls back to system fonts when unreachable
   try { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@600;900&display=swap'; document.head.appendChild(l); } catch (e) { }
   if (!window.THREE) { const L = document.querySelector('#loading'); L.classList.add('fail'); document.querySelector('#loadText').textContent = '三维引擎没有加载成功，请检查网络后刷新页面。'; return; }
-  const hot = window.claude && window.claude.hot;
-  let api = null;
-  const start = data => { api = startApp(data || {}); };
-  try { if (hot && hot.snapshot) hot.snapshot(() => (api ? api.getState() : {})); } catch (e) { }
-  if (hot && hot.ready) hot.ready(start); else start((hot && hot.data) || {});
+  startApp({});
 })();
