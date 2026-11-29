@@ -4,7 +4,7 @@ double click zooms in, a click on a label opens the place, a drag from a label d
 import os, sys, math
 from playwright.sync_api import sync_playwright
 SCR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-PAGE = os.environ.get('PAGE', os.path.join(SCR, 'dist', '鄞州中学3D校园.html'))
+PAGE = os.environ.get('PAGE', os.path.join(SCR, 'dist', 'Yinzhou_High_School_3D_Campus.html'))
 PROJ = "(p) => { const c = window.__campus, v = new THREE.Vector3(p[0], p[1], p[2]); c.camera.updateMatrixWorld(); v.project(c.camera); const r = document.querySelector('#scene').getBoundingClientRect(); return [ (v.x*0.5+0.5)*r.width + r.left, (-v.y*0.5+0.5)*r.height + r.top ]; }"
 UNPROJ = "(s) => { const c = window.__campus, r = document.querySelector('#scene').getBoundingClientRect(); const rc = new THREE.Raycaster(); c.camera.updateMatrixWorld(); rc.setFromCamera(new THREE.Vector2((s[0]-r.left)/r.width*2-1, -((s[1]-r.top)/r.height)*2+1), c.camera); const o = new THREE.Vector3(); rc.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0,1,0), 0), o); return [o.x, o.y, o.z]; }"
 res = []

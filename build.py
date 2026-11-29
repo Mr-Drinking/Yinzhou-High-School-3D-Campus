@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """Assemble the campus page from src/.  Produces
-   index.html                       – published page for GitHub Pages (loads vendor/three.r128.min.js and photos/)
-   dist/鄞州中学3D校园.html          – self-contained file that also works offline (three.js and photos inlined)
-   TEST_OUT=<path>                  – optional copy of the standalone HTML for local browser tests
+   index.html                                   – published page for GitHub Pages (loads vendor/three.r128.min.js and photos/)
+   dist/Yinzhou_High_School_3D_Campus.html      – self-contained offline file (pass e.g. `v1.6` for `_v1.6.html`)
+   TEST_OUT=<path>                              – optional copy of the standalone HTML for local browser tests
 """
-import os, glob, json, base64
+import os, sys, glob, json, base64
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 src = lambda *p: os.path.join(ROOT, 'src', *p)
@@ -37,8 +37,12 @@ write(os.path.join(ROOT, 'index.html'), page)
 three = read(os.path.join(ROOT, 'vendor', 'three.r128.min.js'))
 assert '</script' not in three
 standalone = tpl.replace('<!--__THREE__-->', '<script>\n' + three + '\n</script>').replace('/*__JS__*/', js_inline)
-write(os.path.join(ROOT, 'dist', '鄞州中学3D校园.html'), standalone)
+ver = sys.argv[1].strip() if len(sys.argv) > 1 else ''
+if ver and not ver.startswith('v'):
+    ver = 'v' + ver
+dist_name = 'Yinzhou_High_School_3D_Campus%s.html' % ('_' + ver if ver else '')
+write(os.path.join(ROOT, 'dist', dist_name), standalone)
 out = os.environ.get('TEST_OUT')
 if out:
     write(out, standalone)
-print('index.html %d KB, standalone %d KB' % (len(page.encode()) // 1024, len(standalone.encode()) // 1024))
+print('index.html %d KB, dist/%s %d KB' % (len(page.encode()) // 1024, dist_name, len(standalone.encode()) // 1024))

@@ -6,7 +6,7 @@ import os, sys, json, math
 from playwright.sync_api import sync_playwright
 
 SCR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-PAGE = os.environ.get('PAGE', os.path.join(SCR, 'dist', '鄞州中学3D校园.html'))
+PAGE = os.environ.get('PAGE', os.path.join(SCR, 'dist', 'Yinzhou_High_School_3D_Campus.html'))
 W, H = 390, 780
 PROJ = """(p) => { const c = window.__campus, v = new THREE.Vector3(p[0], p[1], p[2]); c.camera.updateMatrixWorld(); v.project(c.camera);
   const r = document.querySelector('#scene').getBoundingClientRect(); return [ (v.x*0.5+0.5)*r.width + r.left, (-v.y*0.5+0.5)*r.height + r.top ]; }"""

@@ -26,7 +26,7 @@ python build.py
 它把 `src/` 拼成两份成品：
 
 - `index.html`：发布用的页面，引用 `vendor/three.r128.min.js` 和 `photos/`。
-- `dist/鄞州中学3D校园.html`：离线单文件，three.js 和实拍图都内嵌。
+- `dist/Yinzhou_High_School_3D_Campus.html`：离线单文件，three.js 和实拍图都内嵌（传入版本号如 `python build.py v1.6` 则生成带 `_v1.6` 后缀的文件）。
 
 ## 目录
 
