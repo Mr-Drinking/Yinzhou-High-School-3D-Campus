@@ -3,26 +3,26 @@ const $ = s => document.querySelector(s);
 /* photo: key of a still from the school TV station's drone footage (PHOTOS is injected by build.py).
    sub: a minor spot: small label shown only from close by, no chip in the bottom bar. */
 const POIS = [
-  { id: 'gate', name: '南门 · 连廊', pos: [-2, 13.5, 51.2], view: { t: [0, 6, 48.0], d: 135, az: -0.18, el: 0.28 }, photo: 'gate', pdate: '2023.12', desc: '学校的正门，在校园南侧。一道贴着陶土板的悬空连廊横跨入口，覆浅金色直立锁边金属坡屋顶，西端顺着日丽东路斜切落地，东端接入教学楼 1。连廊下由一粗一细两处支撑托起：东侧宽墩嵌着圆形校徽与竖排“宁波市鄞州中学”中英文校名，西侧是一根细圆柱；底下通长设银色竖栏电动伸缩门、西侧红砖门卫室及东侧蓝色人行通道雨棚与岗亭。穿过连廊正对中央草坪与图书馆。' },
-  { id: 'tower', name: '钟楼', pos: [-33.5, 49.2, -8], view: { t: [-33, 33, -8], d: 88, az: 0.85, el: 0.16 }, photo: 'tower', pdate: '2023.12', desc: '校园的制高点，方形红砖塔身上布满小方窗，南面与行政楼之间隔着绿树。东西两面是钟面，默认同步你设备的当前时间并按春分太阳高度角驱动全校光影，直接拖拽钟面上的时针或分针即可调节场景时间；南北两面是浅粉色石材浮雕徽记，圆环里是篆刻风格的图案，下方刻着“1952”。塔顶是开敞的平台，四角砖墩略高；塔脚朝草坪开一扇拱门，西侧一道两层砖廊连通图书馆与行政楼。' },
+  { id: 'gate', name: '南门 · 连廊', pos: [-2, 13.5, 51.2], view: { t: [0, 6, 48.0], d: 135, az: -0.18, el: 0.28 }, photo: 'gate', pdate: '2023.12', desc: '学校的正门，在校园南侧。一道贴着陶土板的悬空连廊横跨入口，覆浅金色直立锁边金属坡屋顶，西端顺着日丽东路斜切落地，东端接入教学楼 1。连廊下由一粗一细两处支撑托起：东侧宽墩嵌着圆形校徽与竖排「宁波市鄞州中学」中英文校名，西侧是一根细圆柱；底下通长设银色竖栏电动伸缩门、西侧红砖门卫室及东侧蓝色人行通道雨棚与岗亭。穿过连廊正对中央草坪与图书馆。' },
+  { id: 'tower', name: '钟楼', pos: [-33.5, 49.2, -8], view: { t: [-33, 33, -8], d: 88, az: 0.85, el: 0.16 }, photo: 'tower', pdate: '2023.12', desc: '校园的制高点，方形红砖塔身上布满小方窗，南面与行政楼之间隔着绿树。东西两面是钟面，默认同步宁波当地实时时间（UTC+8）并按太阳高度角驱动全校光影，直接拖拽钟面上的时针或分针即可调节场景时间；南北两面是浅粉色石材浮雕徽记，圆环里是篆刻风格的图案，下方刻着「1952」。塔顶是开敞的平台，四角砖墩略高；塔脚朝草坪开一扇拱门，西侧一道两层砖廊连通图书馆与行政楼。' },
   { id: 'lawn', name: '中央草坪', pos: [0.7, 2, 0], view: { t: [0, 0, 0], d: 170, az: 0.0, el: 0.62 }, photo: 'lawn', pdate: '2023.12', desc: '南北约八十米的长草坪，两侧各有成排的行道树，是南门、钟楼与图书馆之间的中轴。' },
-  { id: 'admin', name: '行政楼', pos: [-60, 16, 9.8], view: { t: [-52, 5, 15.8], d: 120, az: 0.25, el: 0.42 }, photo: 'admin', pdate: '2024.09', desc: '钟楼与南门之间、草坪西侧的三层红砖楼，东山墙高处竖写着“行政楼”。正门在南面东半段：底层是砖墩之间的玻璃门厅，门前是一片高出地面几级台阶的浅色石材铺地。北面有一道两层砖廊，贴着钟楼西侧通到图书馆。' },
-  { id: 'lib', name: '图书馆', pos: [-6, 33, -73.5], view: { t: [-6, 12, -69.5], d: 150, az: 0.3, el: 0.42 }, photo: 'lib', pdate: '2023.12', desc: '中轴北端的主体建筑。南北两面底层都是内凹的两层通高玻璃柱廊，均设有玻璃大门和宽阔的石材大台阶，分别面向中央草坪与湖面；上面四层是整齐的竖窗，南面顶层写着“图书馆”。后部的阅览大厅高出屋面，白色屋顶向东倾斜；西侧整面是绿色调的玻璃幕墙。从北面下阶梯往西，沿林荫路穿过回廊即可直达课间物语。' },
-  { id: 'teach', name: '教学楼 1–4', pos: [78, 24, 3.2], view: { t: [78, 8, 1.2], d: 190, az: 0.5, el: 0.6 }, photo: 'teach', pdate: '2024.08', desc: '四排东西向的教学楼，从南门往里依次是 1、2、3、4 号，西山墙上有楼号。1–3 号楼四层；最靠近图书馆的 4 号楼五层，底层朝北是一排砖拱，直接临着莲池，屋顶东端有一段带米色边框的采光天窗。四排楼由东侧主廊串成“梳子”形，之间围出三个庭院。南边两个庭院东西贯通：西连廊底层各开一个带灰色小雨棚的门洞，东侧主廊底层各留一条通道；主廊在 3、4 号楼之间整段架空，校内道路从楼下穿过，过车行桥通向体育馆和东门。4 号楼东端另有一座双层桥通到食堂。屋顶是深灰色平屋面，2024 年起每排楼顶架了两行朝南的光伏板，主廊顶上是一段段短排，旁边走着白色线槽。' },
-  { id: 'lab', name: '实验楼', pos: [-104, 22, -75.8], view: { t: [-104, 8, -75.8], d: 180, az: -0.45, el: 0.62 }, photo: 'lab', pdate: '2023.12', desc: '科教中心南半边的回字形楼，四层，围着一个院子；东南角高出一截的楼梯间上竖写着“科教中心”。院子西侧由一段两层的矮楼收口，北边那排楼继续向西伸出去一段，底下两层架空，校内道路从砖柱间穿过。' },
+  { id: 'admin', name: '行政楼', pos: [-60, 16, 9.8], view: { t: [-52, 5, 15.8], d: 120, az: 0.25, el: 0.42 }, photo: 'admin', pdate: '2024.09', desc: '钟楼与南门之间、草坪西侧的三层红砖楼，东山墙高处竖写着「行政楼」。正门在南面东半段：底层是砖墩之间的玻璃门厅，门前是一片高出地面几级台阶的浅色石材铺地。北面有一道两层砖廊，贴着钟楼西侧通到图书馆。' },
+  { id: 'lib', name: '图书馆', pos: [-6, 33, -73.5], view: { t: [-6, 12, -69.5], d: 150, az: 0.3, el: 0.42 }, photo: 'lib', pdate: '2023.12', desc: '中轴北端的主体建筑。南北两面底层都是内凹的两层通高玻璃柱廊，均设有玻璃大门和宽阔的石材大台阶，分别面向中央草坪与湖面；上面四层是整齐的竖窗，南面顶层写着「图书馆」。后部的阅览大厅高出屋面，白色屋顶向东倾斜；西侧整面是绿色调的玻璃幕墙。从北面下阶梯往西，沿林荫路穿过回廊即可直达课间物语。' },
+  { id: 'teach', name: '教学楼 1–4', pos: [78, 24, 3.2], view: { t: [78, 8, 1.2], d: 190, az: 0.5, el: 0.6 }, photo: 'teach', pdate: '2024.08', desc: '四排东西向的教学楼，从南门往里依次是 1、2、3、4 号，西山墙上有楼号。1–3 号楼四层；最靠近图书馆的 4 号楼五层，底层朝北是一排砖拱，直接临着莲池，屋顶东端有一段带米色边框的采光天窗。四排楼由东侧主廊串成「梳子」形，之间围出三个庭院。南边两个庭院东西贯通：西连廊底层各开一个带灰色小雨棚的门洞，东侧主廊底层各留一条通道；主廊在 3、4 号楼之间整段架空，校内道路从楼下穿过，过车行桥通向体育馆和东门。4 号楼东端另有一座双层桥通到食堂。屋顶是深灰色平屋面，2024 年起每排楼顶架了两行朝南的光伏板，主廊顶上是一段段短排，旁边走着白色线槽。' },
+  { id: 'lab', name: '实验楼', pos: [-104, 22, -75.8], view: { t: [-104, 8, -75.8], d: 180, az: -0.45, el: 0.62 }, photo: 'lab', pdate: '2023.12', desc: '科教中心南半边的回字形楼，四层，围着一个院子；东南角高出一截的楼梯间上竖写着「科教中心」。院子西侧由一段两层的矮楼收口，北边那排楼继续向西伸出去一段，底下两层架空，校内道路从砖柱间穿过。' },
   { id: 'keyi', name: '科艺楼 · 天文台', pos: [-104, 22, -150.8], view: { t: [-100, 10, -142.8], d: 200, az: -0.5, el: 0.56 }, photo: 'keyi', pdate: '2023.12', desc: '科教中心北半边的回字形楼，四层。屋顶上的金色网壳球是天文台，院子里有一座玻璃楼梯间；东北角伸出半圆形的演播厅，面向湖面。' },
-  { id: 'studio', name: '演播厅', pos: [-52, 15, -155.1], view: { t: [-56, 5, -155.1], d: 95, az: 2.15, el: 0.36 }, photo: 'studio', pdate: '2026 春', desc: '科艺楼东北角的半圆形厅，一整面镂空砖墙朝着湖，墙顶写着“演播厅”。墙下是一弯深色石阶，再外面是红褐色的木栈道，水边立着系绳的短柱和两盏灯。' },
-  { id: 'bakery', name: '课间物语 · 回廊', pos: [-144.8, 10.4, -111.5], view: { t: [-147, 3.2, -111.5], d: 72, az: -2.2, el: 0.44 }, photo: 'bakery', pdate: '2024.09', desc: '科教中心两个回字形之间那段两层矮楼的底层：北半是贯通林荫路的过街回廊，洞口外挑锈红色雨棚；南半是面包店“课间物语”，整个白框玻璃门面与招牌整体内缩进二层挑檐与回廊通道的荫蔽之下。南侧与架空楼相夹的转角是弧形露台，摆着桌椅和阳伞，南头深色墙写着“HELLO”，露台边立着“I ♥ YZZX”立体字。沿林荫路向东经石阶直达图书馆北面与湖南岸。' },
+  { id: 'studio', name: '演播厅', pos: [-52, 15, -155.1], view: { t: [-56, 5, -155.1], d: 95, az: 2.15, el: 0.36 }, photo: 'studio', pdate: '2026 春', desc: '科艺楼东北角的半圆形厅，一整面镂空砖墙朝着湖，墙顶写着「演播厅」。墙下是一弯深色石阶，再外面是红褐色的木栈道，水边立着系绳的短柱和两盏灯。' },
+  { id: 'bakery', name: '课间物语 · 回廊', pos: [-144.8, 10.4, -111.5], view: { t: [-147, 3.2, -111.5], d: 72, az: -2.2, el: 0.44 }, photo: 'bakery', pdate: '2024.09', desc: '科教中心两个回字形之间那段两层矮楼的底层：北半是贯通林荫路的过街回廊，洞口外挑锈红色雨棚；南半是面包店「课间物语」，整个白框玻璃门面与招牌整体内缩进二层挑檐与回廊通道的荫蔽之下。南侧与架空楼相夹的转角是弧形露台，摆着桌椅和阳伞，南头深色墙写着「HELLO」，露台边立着「I ♥ YZZX」立体字。沿林荫路向东经石阶直达图书馆北面与湖南岸。' },
   { id: 'farm', name: '菜地', sub: true, pos: [-172, 5, -114.8], view: { t: [-170, 1, -115.8], d: 95, az: -2.0, el: 0.6 }, photo: 'garden', pdate: '2026 春', desc: '课间物语对面、路西的一片地。靠路是油菜花田，春天开成一片黄；往西是围着矮篱笆的菜地，四周是砖铺小路。花田北头和菜地西南各有一座木花架，再往西北是一片竹林。旁边架空楼西头的墙脚下卧着一只白色圆筒舱体。' },
   { id: 'history', name: '校史馆', pos: [-113, 10, -23], view: { t: [-113, 3, -25], d: 95, az: 0.2, el: 0.5 }, photo: 'oldhouse', pdate: '2023.12', desc: '钟楼西边花园里的一座 T 字形平房：灰砖墙、灰瓦屋顶、红色窗框，南面门廊的山花上有一颗红星。东侧草坪上立着一对石墙浮雕。' },
   { id: 'pond', name: '湖 · 水系', pos: [20, 2, -150], view: { t: [24, 0, -140], d: 190, az: 0.25, el: 0.5 }, photo: 'pond', pdate: '2023.12', desc: '校园中部的湖，湖里有三座方形石砌小岛，各种着四棵树。南岸是图书馆北面的条纹广场与亲水石阶，西岸是演播厅的木栈道；湖水向东过砖拱桥连着莲池花园广场，红灰条纹铺地中央立着一座赤道式石日晷与景观石，再顺着教学楼与体育馆之间的河道向南流出。' },
-  { id: 'dorm', name: '学生宿舍', pos: [162, 21, -171.6], view: { t: [170, 8, -181.6], d: 230, az: 0.45, el: 0.55 }, photo: 'dorm', pdate: '2023.12', desc: '带阳台的五层宿舍楼成排布置，所有寝室都在这一片，西山墙上竖写着“公寓楼”和楼号。屋顶没有光伏板：一对蓝色热水管顺着楼顶通长敷设，楼梯间旁卧着三只蓝色储水罐。南端与食堂之间是一座砖砌的过街门洞，小卖部就在门洞西侧的平房里；女寝入口在公寓楼 2 东端（小卖部西侧），男寝入口在东端门洞北头。' },
+  { id: 'dorm', name: '学生宿舍', pos: [162, 21, -171.6], view: { t: [170, 8, -181.6], d: 230, az: 0.45, el: 0.55 }, photo: 'dorm', pdate: '2023.12', desc: '带阳台的五层宿舍楼成排布置，所有寝室都在这一片，西山墙上竖写着「公寓楼」和楼号。屋顶没有光伏板：一对蓝色热水管顺着楼顶通长敷设，楼梯间旁卧着三只蓝色储水罐。南端与食堂之间是一座砖砌的过街门洞，小卖部就在门洞西侧的平房里；女寝入口在公寓楼 2 东端（小卖部西侧），男寝入口在东端门洞北头。' },
   { id: 'shop', name: '小卖部', pos: [160.4, 11, -138.2], view: { t: [163, 2, -129.6], d: 74, az: -0.95, el: 0.5 }, photo: 'shop', pdate: '2024.09', desc: '宿舍门口的小卖部。最南一排宿舍楼之间的连接体只有一层高，南墙与宿舍齐平，门前是一小块铺地；小卖部就在这段平房里，头顶一道锈红色的雨棚，上面立着一排白色三角钢架。紧挨着它东边是一座低矮的砖砌过街门洞，一道宽拱跨在校内道路上，往东通向球场和田径场，两侧各有一个供人走的小门洞；雨棚顺着门洞一直连到食堂西墙。' },
   { id: 'dormf', name: '女寝入口', sub: true, pos: [149.2, 4.2, -134.2], view: { t: [150, 2, -132], d: 48, az: 0.25, el: 0.42 }, photo: 'dormf', pdate: '2024.09', desc: '女生宿舍的入口，在公寓楼 2 东端、紧挨小卖部平房西侧。' },
   { id: 'dormm', name: '男寝入口', sub: true, pos: [172.0, 6.8, -134.0], view: { t: [170, 2, -131.6], d: 48, az: -0.4, el: 0.42 }, photo: 'dormm', pdate: '2024.09', desc: '男生宿舍的入口，在小卖部那段平房的东端、过街门洞的北头。' },
-  { id: 'canteen', name: '食堂', pos: [192, 17, -82.4], view: { t: [192, 6, -80.4], d: 140, az: 0.5, el: 0.55 }, photo: 'canteen', pdate: '2024.09', desc: '宿舍与体育馆之间的三层建筑，西墙高处写着“餐厅”。西南角的入口在二层，与双层桥的上层桥面齐平；入口上方吊着一片灰色雨棚，再上面是带砖花格栏杆的敞廊；桥的下层通到一层。入口以北，一道锈红色雨棚贴着西墙一直连到宿舍门洞。南半边屋顶架着光伏板，南沿是一长排白色空调外机；北半边三层是敞开的屋顶天台，有门从三楼餐厅走出天台，西北角与东侧均设有楼梯间门可再走进去下楼。' },
+  { id: 'canteen', name: '食堂', pos: [192, 17, -82.4], view: { t: [192, 6, -80.4], d: 140, az: 0.5, el: 0.55 }, photo: 'canteen', pdate: '2024.09', desc: '宿舍与体育馆之间的三层建筑，西墙高处写着「餐厅」。西南角的入口在二层，与双层桥的上层桥面齐平；入口上方吊着一片灰色雨棚，再上面是带砖花格栏杆的敞廊；桥的下层通到一层。入口以北，一道锈红色雨棚贴着西墙一直连到宿舍门洞。南半边屋顶架着光伏板，南沿是一长排白色空调外机；北半边三层是敞开的屋顶天台，有门从三楼餐厅走出天台，西北角与东侧均设有楼梯间门可再走进去下楼。' },
   { id: 'bridge2', name: '双层桥', sub: true, pos: [141, 8.4, -59.6], view: { t: [141, 3, -58.5], d: 96, az: 0.55, el: 0.5 }, photo: 'bridge2', pdate: '2024.09', desc: '教学楼 4 与食堂之间的人行桥，分上下两层：上层桥面铺灰色方砖，两侧是玻璃栏板，与食堂二层入口齐平，桥面上有两处楼梯口；下层在岸边高度，通食堂一层，两侧砖墙上开着带白边的拱洞。它南边约九米是通车的桥。' },
-  { id: 'gym', name: '体育馆', pos: [232, 22, -15.2], view: { t: [242, 6, -13.2], d: 195, az: 0.55, el: 0.42 }, photo: 'gym', pdate: '2026 春', desc: '东西两座底部斜切挑出的大跨度红砖场馆，东西两端外墙高处均写着“体育中心”，屋顶是一道道灰蓝色锯齿形金属屋脊（西馆贴光伏板，东馆为光面金属）。建筑四周由架空的石材二层平台与丰富的室外楼梯组织出入口：东侧是一片极其宽阔的大台阶广场，内嵌三道红砖护墙的下沉楼梯口（最北侧直通底层大厅入口）；南侧临河平台两端分出东西两道长坡道大台阶；北侧与西北角均有室外阶梯及挑檐下的底层玻璃入口；两馆之间是带两处下沉采光庭院、斜向二层连桥与玻璃幕墙大厅的开敞中庭。' },
+  { id: 'gym', name: '体育馆', pos: [232, 22, -15.2], view: { t: [242, 6, -13.2], d: 195, az: 0.55, el: 0.42 }, photo: 'gym', pdate: '2026 春', desc: '东西两座底部斜切挑出的大跨度红砖场馆，东西两端外墙高处均写着「体育中心」，屋顶是一道道灰蓝色锯齿形金属屋脊（西馆贴光伏板，东馆为光面金属）。建筑四周由架空的石材二层平台与丰富的室外楼梯组织出入口：东侧是一片极其宽阔的大台阶广场，内嵌三道红砖护墙的下沉楼梯口（最北侧直通底层大厅入口）；南侧临河平台两端分出东西两道长坡道大台阶；北侧与西北角均有室外阶梯及挑檐下的底层玻璃入口；两馆之间是带两处下沉采光庭院、斜向二层连桥与玻璃幕墙大厅的开敞中庭。' },
   { id: 'field', name: '田径场', pos: [332, 3, -140], view: { t: [332, 0, -140], d: 250, az: 0.9, el: 0.6 }, photo: 'field', pdate: '2023', desc: '标准 400 米蓝色跑道，两端弯道内是绿色塑胶。西侧主席台与南北看台连为一体：中间主席台较高，三段各三跨白色膜顶棚由两片斜向膜棚与过街砖桥相连，背面中段是三道宽扁砖拱加二层竖窗、南北两翼为实砖墙配底层竖条窗；看台以西是八片篮球场、两片网球场和双杠健身区。东侧由西向东依次是带南北两处立体沙坑的跳远助跑道、二十跨白色膜顶的风雨跑道（棚前有主席台与三根旗杆），以及棚后的两片排球场、一片小足球场和两片网球场（与金达南路之间隔着绿化树带）。北弯道外立着一块大屏。' },
   { id: 'fengyu', name: '风雨跑道', sub: true, pos: [392.0, 8.8, -140], view: { t: [392, 2, -140], d: 145, az: -1.2, el: 0.45 }, photo: 'fengyu', pdate: '2023', desc: '田径场东侧、靠球场的一长条白色膜顶棚，由二十跨拱组成，下面是一段直跑道，下雨、暴晒时也能跑步。棚前南北两端各有一座跳远沙坑。它不是看台。' },
   { id: 'egate', name: '东门', pos: [355, 8.5, -35], view: { t: [352, 2, -36], d: 96, az: 0.9, el: 0.45 }, photo: 'egate', pdate: '2024.09', desc: '体育馆东侧、金达南路上的校门。体育馆北面那条东西向的路，从教学区过车行桥一路向东，在这里折向东南出校；门口是砖墩托着的平顶门廊和一间门卫室。' },
@@ -54,11 +54,16 @@ function startApp(saved) {
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(40, 1, 2, 16000);
   const dyn = { letters: [] };
-  // Spring-equinox (δ = 0°) solar model at Yinzhou High School (29.8029°N):
-  // sunrise due east at 06:00, solar noon due south at 12:00 (altitude 60.2°), sunset due west at 18:00.
+  // Solar model at Yinzhou High School (29.802897°N, 121.580785°E; equinox declination δ = 0°):
+  // converts device UTC clock to Ningbo wall-clock time (UTC+8, Asia/Shanghai) and applies Ningbo's longitude offset (+6.32 min vs 120°E).
   const LAT = 29.802897 * Math.PI / 180, SIN_LAT = Math.sin(LAT), COS_LAT = Math.cos(LAT);
+  const LON = 121.580785, TZ_OFFSET_MIN = 8 * 60, LON_OFFSET_MIN = (LON - 120) * 4;
   const MOON_DIR = new THREE.Vector3(Math.sin(0.9) * Math.cos(0.75), Math.sin(0.75), Math.cos(0.9) * Math.cos(0.75));
-  const dateToMinutes = d => { const now = d || new Date(); return now.getHours() * 60 + now.getMinutes() + now.getSeconds() / 60; };
+  const dateToMinutes = d => {
+    const now = d || new Date();
+    const utcMin = now.getUTCHours() * 60 + now.getUTCMinutes() + now.getUTCSeconds() / 60;
+    return ((utcMin + TZ_OFFSET_MIN) % 1440 + 1440) % 1440;
+  };
   const TIME_PRESETS = { dawn: 390, morning: 540, noon: 720, day: 840, dusk: 1035, sunset: 1080, night: 1320 };
   function parseTimeInput(v, isMinutes) {
     if (v instanceof Date) return dateToMinutes(v);
@@ -74,7 +79,7 @@ function startApp(saved) {
   }
   function solarAt(minutes) {
     const m = ((minutes % 1440) + 1440) % 1440;
-    const H = (m / 60 - 12) * (Math.PI / 12);                  // hour angle: -π/2 at 06:00, 0 at 12:00, +π/2 at 18:00
+    const H = ((m + LON_OFFSET_MIN) / 60 - 12) * (Math.PI / 12);
     const sx = -Math.sin(H), sy = COS_LAT * Math.cos(H), sz = SIN_LAT * Math.cos(H);
     const el = Math.asin(clamp(sy, -1, 1)), az = Math.atan2(sx, sz);
     return { m, sx, sy, sz, el, elDeg: el * 180 / Math.PI, az, azDeg: az * 180 / Math.PI };
@@ -175,8 +180,9 @@ function startApp(saved) {
   let lamps = null, shadowFrames = 0, shadowUntil = 0;
   let clockDrag = null, clockHover = null, hudTimer = null;
   const sunDirV = new THREE.Vector3(), lightDirV = new THREE.Vector3();
-  const HAND_BASE = C([248, 242, 230]), HAND_HOVER = C([255, 214, 146]), HAND_DRAG = C([255, 224, 158]);
-  const HAND_EMIT_BASE = C([255, 240, 210]), HAND_EMIT_HI = C([255, 148, 56]);
+  const HAND_BASE = C([222, 228, 206]), HAND_HOVER = C([255, 222, 150]), HAND_DRAG = C([255, 232, 166]);
+  const FRAME_BASE = C([244, 244, 240]), FRAME_HI = C([255, 238, 210]);
+  const HAND_EMIT_BASE = C([246, 240, 210]), HAND_EMIT_HI = C([255, 152, 58]);
   function showClockHud(txt, active, autoHideMs) {
     const el = $('#clockHud'); if (!el) return;
     clearTimeout(hudTimer); hudTimer = null;
@@ -193,23 +199,27 @@ function startApp(saved) {
     }
   }
   function updateClockHighlight() {
-    const active = clockDrag || clockHover;
     canvas.classList.toggle('clock-hover', Boolean(!clockDrag && clockHover));
     canvas.classList.toggle('clock-drag', Boolean(clockDrag));
     if (dyn.clockHands) {
-      const baseEmit = 0.14 + state.night * 0.52;
-      for (const [key, mat] of [['hour', dyn.clockHands.hourMat], ['min', dyn.clockHands.minMat]]) {
+      const baseEmit = 0.16 + state.night * 0.62, fBaseEmit = 0.08 + state.night * 0.34;
+      for (const [key, mat, fMat] of [['hour', dyn.clockHands.hourMat, dyn.clockHands.hourFrameMat], ['min', dyn.clockHands.minMat, dyn.clockHands.minFrameMat]]) {
         const isDrag = clockDrag && clockDrag.hand === key;
         const isHov = !clockDrag && clockHover && clockHover.hand === key;
         mat.color.copy(isDrag ? HAND_DRAG : isHov ? HAND_HOVER : HAND_BASE);
         mat.emissive.copy((isDrag || isHov) ? HAND_EMIT_HI : HAND_EMIT_BASE);
         mat.emissiveIntensity = isDrag ? 0.95 : isHov ? 0.65 : baseEmit;
+        if (fMat) {
+          fMat.color.copy((isDrag || isHov) ? FRAME_HI : FRAME_BASE);
+          fMat.emissive.copy((isDrag || isHov) ? HAND_EMIT_HI : HAND_EMIT_BASE);
+          fMat.emissiveIntensity = isDrag ? 0.45 : isHov ? 0.28 : fBaseEmit;
+        }
       }
-      dyn.clockHands.capMat.emissiveIntensity = 0.16 + state.night * 0.5;
+      dyn.clockHands.capMat.emissiveIntensity = 0.1 + state.night * 0.35;
     }
     if (clockDrag) {
       const elStr = state.sunElDeg >= 0 ? ('太阳高度 ' + state.sunElDeg.toFixed(1) + '°') : ('地平线下 ' + Math.abs(state.sunElDeg).toFixed(1) + '°');
-      showClockHud(fmtTime(state.minutes) + ' · 春分' + solarPhase(state.minutes, state.sunElDeg) + ' · ' + elStr, true, 0);
+      showClockHud(fmtTime(state.minutes) + ' · ' + solarPhase(state.minutes, state.sunElDeg) + ' · ' + elStr, true, 0);
     } else if (clockHover) {
       const hName = clockHover.hand === 'min' ? '分针微调' : '时针调节';
       const elStr = state.sunElDeg >= 0 ? ('太阳高度 ' + state.sunElDeg.toFixed(1) + '°') : solarPhase(state.minutes, state.sunElDeg);
@@ -246,8 +256,11 @@ function startApp(saved) {
     if (dyn.clockMat) dyn.clockMat.emissiveIntensity = T.night * 0.85;
     updateClockHands(S.m);
     if (!clockDrag && !clockHover && dyn.clockHands) {
-      const baseEmit = 0.14 + T.night * 0.52;
-      dyn.clockHands.hourMat.emissiveIntensity = baseEmit; dyn.clockHands.minMat.emissiveIntensity = baseEmit; dyn.clockHands.capMat.emissiveIntensity = 0.16 + T.night * 0.5;
+      const baseEmit = 0.16 + T.night * 0.62, fBaseEmit = 0.08 + T.night * 0.34;
+      dyn.clockHands.hourMat.emissiveIntensity = baseEmit; dyn.clockHands.minMat.emissiveIntensity = baseEmit;
+      if (dyn.clockHands.hourFrameMat) dyn.clockHands.hourFrameMat.emissiveIntensity = fBaseEmit;
+      if (dyn.clockHands.minFrameMat) dyn.clockHands.minFrameMat.emissiveIntensity = fBaseEmit;
+      dyn.clockHands.capMat.emissiveIntensity = 0.1 + T.night * 0.35;
     }
     if (lamps) { lamps.material.opacity = T.night; lamps.visible = T.night > 0.02; }
     sky.visible = true;
@@ -256,7 +269,7 @@ function startApp(saved) {
     app.dataset.time = key;
     const tv = $('#timeVal'), sv = $('#sunVal'), sb = $('#btnSyncTime');
     if (tv) tv.textContent = fmtTime(S.m);
-    if (sv) sv.textContent = '春分 ' + (S.elDeg >= 0 ? Math.round(S.elDeg) + '°' : solarPhase(S.m, S.elDeg));
+    if (sv) sv.textContent = S.elDeg >= 0 ? ('太阳 ' + Math.round(S.elDeg) + '°') : solarPhase(S.m, S.elDeg);
     if (sb) sb.hidden = !manualTime;
     needRender = Math.max(needRender, fast ? 2 : 3);
   }
@@ -264,7 +277,7 @@ function startApp(saved) {
     manualTime = false; state.manualTime = false; clockHover = null;
     if (state.built) applyTime(new Date(), { keepAuto: true, fast: false });
     updateClockHighlight();
-    if (!silent) showClockHud('已恢复设备当前时间 · ' + fmtTime(state.minutes), false, 2000);
+    if (!silent) showClockHud('已恢复宁波实时时间 · ' + fmtTime(state.minutes), false, 2000);
   }
 
   /* ---- camera rig ---- */
@@ -342,7 +355,7 @@ function startApp(saved) {
         const dx = Math.sin(ang), dy = Math.cos(ang), proj = clamp(u * dx + v * dy, -tail, len);
         return Math.hypot(u - dx * proj, v - dy * proj);
       };
-      const dH = dSeg(angH, dyn.clockHands.lenH, 0.38), dM = dSeg(angM, dyn.clockHands.lenM, 0.42);
+      const dH = dSeg(angH, dyn.clockHands.lenH, 0.48), dM = dSeg(angM, dyn.clockHands.lenM, 0.54);
       const minTol = Math.max(0.46, 12 / pxPerM);
       const hand = (dM < minTol && dM < dH - 0.04) ? 'min' : 'hour';
       if (!best || t < best.t) best = { face: f, hand, u, v, r, ang: Math.atan2(u, v), t };
@@ -503,7 +516,7 @@ function startApp(saved) {
       updateClockHighlight();
       if (moved && !clockHover) {
         const elStr = state.sunElDeg >= 0 ? ('太阳高度 ' + state.sunElDeg.toFixed(1) + '°') : ('地平线下 ' + Math.abs(state.sunElDeg).toFixed(1) + '°');
-        showClockHud(fmtTime(state.minutes) + ' · 春分' + solarPhase(state.minutes, state.sunElDeg) + ' · ' + elStr, false, 1600);
+        showClockHud(fmtTime(state.minutes) + ' · ' + solarPhase(state.minutes, state.sunElDeg) + ' · ' + elStr, false, 1600);
       }
       return;
     }
@@ -571,7 +584,8 @@ function startApp(saved) {
       if (vis) { L.el.style.transform = 'translate(' + ((tmp.x * 0.5 + 0.5) * w).toFixed(1) + 'px,' + ((-tmp.y * 0.5 + 0.5) * h).toFixed(1) + 'px)'; }
       if (vis !== L.shown) { L.el.classList.toggle('on', vis); L.shown = vis; }
     }
-    const n = $('#needle'); if (n) n.style.transform = 'rotate(' + (cam.az * 180 / Math.PI).toFixed(1) + 'deg)';
+    const n = $('#needle'); if (n) n.setAttribute('transform', 'rotate(' + (cam.az * 180 / Math.PI).toFixed(1) + ')');
+    const nl = $('#northLbl'); if (nl) { nl.setAttribute('x', (12.6 * Math.sin(cam.az)).toFixed(2)); nl.setAttribute('y', (-12.6 * Math.cos(cam.az)).toFixed(2)); }
   }
   function selectPoi(id) {
     const p = POIS.find(q => q.id === id); state.poi = id; hideHint();
@@ -647,6 +661,7 @@ function startApp(saved) {
   $('#btnLabels').addEventListener('click', () => setLabels(!state.labels));
   $('#btnOrbit').addEventListener('click', () => setOrbit(!state.orbit));
   $('#btnHome').addEventListener('click', () => { selectPoi(null); flyTo(HOME); });
+  $('#btnCompass').addEventListener('click', () => { flyTo({ t: [cam.t.x, cam.t.y, cam.t.z], d: cam.d, az: 0, el: cam.el, fov: cam.fov }, 0.7); });
   $('#cardClose').addEventListener('click', () => selectPoi(null));
   $('#btnAbout').addEventListener('click', () => { const a = $('#about'); a.hidden = !a.hidden; $('#btnAbout').setAttribute('aria-expanded', String(!a.hidden)); });
   $('#aboutClose').addEventListener('click', () => { $('#about').hidden = true; $('#btnAbout').setAttribute('aria-expanded', 'false'); });

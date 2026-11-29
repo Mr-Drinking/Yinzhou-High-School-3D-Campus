@@ -442,27 +442,35 @@ function drawEmblem(c) {
   x.save(); x.translate(-0.6 * u, -0.7 * u); glyph(rgba(shade(base, 0.2), 0.9)); x.restore();      // lit edge
   glyph(rgb(shade(base, 0.03)));
 }
-/* clock dial (static face; 3D hands are mounted separately so they can be dragged smoothly) */
+/* clock dial matching the real tower (DJI_0373): pink stone square, bas-relief double rings, 12 dark-framed sage glass hour bars */
 function drawClockDial(c) {
   const x = c.getContext('2d'), W = c.width, cx = W / 2, cy = W / 2, R = W * 0.44, base = TOWER_STONE;
   x.fillStyle = rgb(base); x.fillRect(0, 0, W, W);
-  x.strokeStyle = rgba(shade(base, -0.2), 0.9); x.lineWidth = W * 0.016; x.strokeRect(W * 0.02, W * 0.02, W * 0.96, W * 0.96);
-  x.fillStyle = rgb(shade(base, 0.12)); x.beginPath(); x.arc(cx, cy, R, 0, TAU); x.fill();
-  x.strokeStyle = rgb(shade(base, -0.22)); x.lineWidth = W * 0.014; x.stroke();
-  x.beginPath(); x.arc(cx, cy, R * 0.6, 0, TAU); x.lineWidth = W * 0.006; x.stroke();
-  // subtle minute ticks around the outer track
-  for (let i = 0; i < 60; i++) {
-    if (i % 5 === 0) continue;
-    x.save(); x.translate(cx, cy); x.rotate(i * TAU / 60);
-    x.fillStyle = rgba([84, 92, 84], 0.42); x.fillRect(-W * 0.004, -R * 0.93, W * 0.008, R * 0.085);
-    x.restore();
+  // outer recessed frame
+  x.strokeStyle = rgba(shade(base, -0.32), 0.92); x.lineWidth = W * 0.018; x.strokeRect(W * 0.015, W * 0.015, W * 0.97, W * 0.97);
+  // dial face
+  x.fillStyle = rgb(shade(base, 0.09)); x.beginPath(); x.arc(cx, cy, R, 0, TAU); x.fill();
+  // carved concentric bas-relief stone rings (outer ring + inner ring)
+  for (const [rad, lw] of [[R, W * 0.018], [R * 0.62, W * 0.014]]) {
+    x.save(); x.translate(W * 0.004, W * 0.005);
+    x.strokeStyle = rgba(shade(base, -0.34), 0.68); x.lineWidth = lw; x.beginPath(); x.arc(cx, cy, rad, 0, TAU); x.stroke(); x.restore();
+    x.save(); x.translate(-W * 0.003, -W * 0.003);
+    x.strokeStyle = rgba(shade(base, 0.22), 0.65); x.lineWidth = lw * 0.7; x.beginPath(); x.arc(cx, cy, rad, 0, TAU); x.stroke(); x.restore();
+    x.strokeStyle = rgb(shade(base, 0.03)); x.lineWidth = lw * 0.65; x.beginPath(); x.arc(cx, cy, rad, 0, TAU); x.stroke();
   }
-  // 12 bold hour bars (12/3/6/9 slightly heavier)
+  // 12 framed sage-green translucent glass-block hour markers (cardinals wider, matching DJI_0373)
   for (let i = 0; i < 12; i++) {
-    const q = (i % 3 === 0), hw = W * (q ? 0.028 : 0.022), hl = R * (q ? 0.27 : 0.23);
+    const q = (i % 3 === 0), hw = W * (q ? 0.032 : 0.022), y0 = -R * 0.945, hl = R * 0.27;
     x.save(); x.translate(cx, cy); x.rotate(i * TAU / 12);
-    x.fillStyle = rgb([78, 86, 80]); x.fillRect(-hw, -R * 0.93, hw * 2, hl);
-    x.fillStyle = 'rgba(255,255,255,0.20)'; x.fillRect(-hw, -R * 0.93, hw * 0.45, hl);
+    // subtle cast shadow + crisp dark metallic frame
+    x.fillStyle = 'rgba(42,32,28,0.45)'; x.fillRect(-hw - W * 0.004, y0 + W * 0.004, hw * 2 + W * 0.011, hl + W * 0.007);
+    x.fillStyle = rgb([50, 56, 52]); x.fillRect(-hw - W * 0.006, y0 - W * 0.006, hw * 2 + W * 0.012, hl + W * 0.012);
+    // sage-ivory glass inlay with fine horizontal ribs
+    const g = x.createLinearGradient(-hw, 0, hw, 0);
+    g.addColorStop(0, rgb([128, 142, 122])); g.addColorStop(0.5, rgb([154, 168, 146])); g.addColorStop(1, rgb([118, 132, 114]));
+    x.fillStyle = g; x.fillRect(-hw, y0, hw * 2, hl);
+    x.fillStyle = 'rgba(60,72,62,0.22)';
+    for (let k = 1; k < 5; k++) x.fillRect(-hw, y0 + hl * k / 5, hw * 2, Math.max(1, W * 0.003));
     x.restore();
   }
 }

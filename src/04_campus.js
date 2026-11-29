@@ -211,35 +211,66 @@ function buildSpecials(G, scene, dyn) {
   };
   dq(dyn.clockMat, -29.5 + e, -5, -29.5 + e, -11); dq(dyn.clockMat, -37.5 - e, -11, -37.5 - e, -5);
   dq(embMat, -36.5, -4 + e, -30.5, -4 + e); dq(embMat, -30.5, -12 - e, -36.5, -12 - e);
-  /* 3D draggable clock hands mounted on both east and west faces */
-  const hourMat = new THREE.MeshStandardMaterial({ color: C([248, 242, 230]), roughness: 0.42, metalness: 0.08, emissive: C([255, 240, 210]), emissiveIntensity: 0.14 });
-  const minMat = new THREE.MeshStandardMaterial({ color: C([248, 242, 230]), roughness: 0.42, metalness: 0.08, emissive: C([255, 240, 210]), emissiveIntensity: 0.14 });
-  const edgeMat = new THREE.MeshStandardMaterial({ color: C([96, 74, 66]), roughness: 0.72, emissive: C([44, 30, 26]), emissiveIntensity: 0.12 });
-  const capMat = new THREE.MeshStandardMaterial({ color: C([242, 232, 216]), roughness: 0.35, metalness: 0.25, emissive: C([255, 236, 200]), emissiveIntensity: 0.16 });
-  const lenH = 1.48, lenM = 2.18;
-  const makeHand = (len, tail, w, thick, fMat, side) => {
+  /* 3D draggable clock hands modelled after the real clock tower (DJI_0373):
+     tapered beveled white metallic frames with luminous cream-sage glass inlays and solid white rectangular counterweight hubs */
+  const hourMat = new THREE.MeshStandardMaterial({ color: C([222, 228, 206]), roughness: 0.34, metalness: 0.05, emissive: C([246, 240, 210]), emissiveIntensity: 0.16 });
+  const minMat = new THREE.MeshStandardMaterial({ color: C([222, 228, 206]), roughness: 0.34, metalness: 0.05, emissive: C([246, 240, 210]), emissiveIntensity: 0.16 });
+  const hourFrameMat = new THREE.MeshStandardMaterial({ color: C([244, 244, 240]), roughness: 0.38, metalness: 0.18, emissive: C([248, 242, 228]), emissiveIntensity: 0.08 });
+  const minFrameMat = new THREE.MeshStandardMaterial({ color: C([244, 244, 240]), roughness: 0.38, metalness: 0.18, emissive: C([248, 242, 228]), emissiveIntensity: 0.08 });
+  const edgeMat = new THREE.MeshStandardMaterial({ color: C([72, 62, 58]), roughness: 0.78 });
+  const capMat = new THREE.MeshStandardMaterial({ color: C([232, 234, 230]), roughness: 0.32, metalness: 0.3, emissive: C([248, 242, 228]), emissiveIntensity: 0.1 });
+  const lenH = 1.62, lenM = 2.26;
+  const taperedShape = (y0, y1, w0, w1, rTip) => {
+    const sh = new THREE.Shape(), a = w0 / 2, b = w1 / 2, rt = Math.min(rTip || 0.04, b * 0.8);
+    sh.moveTo(-a, y0); sh.lineTo(a, y0);
+    sh.lineTo(b, y1 - rt); sh.quadraticCurveTo(b, y1, b - rt, y1);
+    sh.lineTo(-b + rt, y1); sh.quadraticCurveTo(-b, y1, -b, y1 - rt);
+    sh.closePath();
+    return sh;
+  };
+  const rectShape = (y0, y1, w, r) => {
+    const sh = new THREE.Shape(), hw = w / 2, cr = Math.min(r || 0.03, hw * 0.6);
+    sh.moveTo(-hw + cr, y0); sh.lineTo(hw - cr, y0); sh.quadraticCurveTo(hw, y0, hw, y0 + cr);
+    sh.lineTo(hw, y1 - cr); sh.quadraticCurveTo(hw, y1, hw - cr, y1);
+    sh.lineTo(-hw + cr, y1); sh.quadraticCurveTo(-hw, y1, -hw, y1 - cr);
+    sh.lineTo(-hw, y0 + cr); sh.quadraticCurveTo(-hw, y0, -hw + cr, y0);
+    return sh;
+  };
+  const extrudeOut = (shape, depth, bevel, side) => {
+    const geo = new THREE.ExtrudeGeometry(shape, { depth, bevelEnabled: Boolean(bevel), bevelThickness: bevel || 0, bevelSize: bevel ? bevel * 0.85 : 0, bevelSegments: 2, curveSegments: 6 });
+    geo.rotateY(side > 0 ? Math.PI / 2 : -Math.PI / 2);
+    return geo;
+  };
+  const makeHand = (len, tail, wBase, wTip, wTail, frameMat, inlayMat, side) => {
     const grp = new THREE.Group();
-    const back = new THREE.Mesh(new THREE.BoxGeometry(thick, len + tail + 0.10, w + 0.10), edgeMat);
-    back.position.set(side * (thick * 0.5), (len - tail) / 2, 0);
-    const front = new THREE.Mesh(new THREE.BoxGeometry(thick * 0.85, len + tail, w), fMat);
-    front.position.set(side * (thick + 0.014), (len - tail) / 2, 0);
-    grp.add(back, front);
+    // subtle dark backing shadow rim
+    const back = new THREE.Mesh(extrudeOut(taperedShape(-tail - 0.02, len + 0.02, wBase + 0.07, wTip + 0.06, 0.05), 0.024, 0, side), edgeMat);
+    back.position.x = side * 0.002;
+    // tapered white metal outer body + solid white rectangular counterweight hub block
+    const body = new THREE.Mesh(extrudeOut(taperedShape(-0.04, len, wBase, wTip, 0.045), 0.052, 0.012, side), frameMat);
+    body.position.x = side * 0.018;
+    const hub = new THREE.Mesh(extrudeOut(rectShape(-tail, 0.22, wTail, 0.04), 0.064, 0.014, side), frameMat);
+    hub.position.x = side * 0.018;
+    // luminous cream-sage tapered glass inlay inside the blade
+    const inlay = new THREE.Mesh(extrudeOut(taperedShape(0.24, len - 0.065, wBase * 0.64, wTip * 0.56, 0.025), 0.024, 0.005, side), inlayMat);
+    inlay.position.x = side * 0.054;
+    grp.add(back, body, hub, inlay);
     return grp;
   };
-  const capGeo = new THREE.CylinderGeometry(0.20, 0.23, 0.24, 16); capGeo.rotateZ(Math.PI / 2);
+  const capGeo = new THREE.CylinderGeometry(0.085, 0.10, 0.06, 16); capGeo.rotateZ(Math.PI / 2);
   const clockFaces = [
     { id: 'e', x: -29.5 + e, side: 1 },
     { id: 'w', x: -37.5 - e, side: -1 }
   ].map(f => {
-    const hour = makeHand(lenH, 0.38, 0.26, 0.045, hourMat, f.side);
-    hour.position.set(f.x + f.side * 0.02, YC, ZC); scene.add(hour);
-    const min = makeHand(lenM, 0.42, 0.17, 0.04, minMat, f.side);
-    min.position.set(f.x + f.side * 0.12, YC, ZC); scene.add(min);
+    const hour = makeHand(lenH, 0.48, 0.35, 0.22, 0.37, hourFrameMat, hourMat, f.side);
+    hour.position.set(f.x + f.side * 0.01, YC, ZC); scene.add(hour);
+    const min = makeHand(lenM, 0.54, 0.31, 0.18, 0.35, minFrameMat, minMat, f.side);
+    min.position.set(f.x + f.side * 0.105, YC, ZC); scene.add(min);
     const cap = new THREE.Mesh(capGeo, capMat);
-    cap.position.set(f.x + f.side * 0.12, YC, ZC); scene.add(cap);
+    cap.position.set(f.x + f.side * 0.185, YC, ZC); scene.add(cap);
     return { id: f.id, x: f.x, yc: YC, zc: ZC, side: f.side, r: dialR, hour, min };
   });
-  dyn.clockHands = { faces: clockFaces, hourMat, minMat, edgeMat, capMat, lenH, lenM };
+  dyn.clockHands = { faces: clockFaces, hourMat, minMat, hourFrameMat, minFrameMat, edgeMat, capMat, lenH, lenM };
 
   /* --- library (-3.5 m): reading hall wedge; BOTH south (front) and north (back) recessed colonnades with tall brick piers,
          glazed curtain walls, framed double glass entrance doors, dark granite mats and wide granite steps (2023-12 & 2024-09 footage) --- */
