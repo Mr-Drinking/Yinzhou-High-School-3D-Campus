@@ -7,15 +7,12 @@ const STYLES = {
   dorm: { bay: 3.6, fh: 3.3, tb: 2, tf: 2 },
   slit: { bay: 1.25, fh: 3.225, tb: 4, tf: 2 },
   cw: { bay: 6, fh: 6, tb: 1, tf: 1, fixed: true },
-  arcade: { bay: 5.2, fh: 9.2, tb: 1, tf: 1 },
   old: { bay: 3.2, fh: 4.2, tb: 1, tf: 1, fixed: true },
   euro: { bay: 4.2, fh: 3.6, tb: 2, tf: 2 },
   brick: { bay: 8, fh: 7.8, tb: 1, tf: 1, centred: true },
   bplain: { bay: 4, fh: 4, tb: 1, tf: 1, fixed: true },
   perf: { bay: 4, fh: 4, tb: 1, tf: 1, fixed: true },
-  bridge: { bay: 4, fh: 4, tb: 1, tf: 1, fixed: true },
   tower: { bay: 8, fh: 2.6, tb: 1, tf: 1 },
-  col: { bay: 8, fh: 8, tb: 1, tf: 1 },
   gym: { bay: 1.6, fh: 19, tb: 4, tf: 1 },
   glass: { bay: 1.0, fh: 2.0, tb: 2, tf: 2 },
   apt: { bay: 3.8, fh: 3.1, tb: 4, tf: 4 },
@@ -23,7 +20,7 @@ const STYLES = {
   block: { bay: 3.4, fh: 3.4, tb: 4, tf: 4 },
   block2: { bay: 3.4, fh: 3.4, tb: 4, tf: 4 }
 };
-const H5 = 20.6, H4 = 16.7, H3 = 12.8, HD = 17.6, KL = 8.9;         // HD: five-storey dorms (5×3.3 + 1.1); KL: two-storey blocks of 科教中心
+const H5 = 20.6, H4 = 16.7, H3 = 12.8, HD = 17.6, HD6 = 20.9, KL = 8.9; // HD: 5F 公寓楼 1–6; HD6: 6F northern dorms; KL: 2F blocks of 科教中心
 const SHOP_Z = -135.2;                                               // south face of the dormitory row and of the low block with the 小卖部 (lean-corrected)
 
 function box(x0, z0, x1, z1, h, o) {
@@ -127,27 +124,34 @@ function emitBoxes(G, rng) {
       }
     }
     if (A.heaters) {
-      // dormitory roofs (2026-09 aerial still): two bright-blue hot-water pipes run the length of the slab on pale
-      // stands; beside the stair core lie three blue tanks next to a couple of white condensers. No solar panels.
-      const blue = C([72, 146, 212]), blueD = C([60, 128, 196]), stand = C([214, 200, 190]), unit = C([226, 228, 228]), unitTop = C([168, 172, 176]);
+      // Dormitory roof equipment verified against 2024-09 & 2026-09 8K aerials (01_dorms_main & 02_dorms_north):
+      //   heaters 1|2 (northern 6F dorms): bright-blue hot-water pipes + 3 blue horizontal tanks + white condensers;
+      //   heaters 3|4 (main 公寓楼 1–6): white insulated pipes + silver-white horizontal tanks & heat-pump condenser clusters (NO blue pipes!).
+      const isBlue = A.heaters <= 2;
+      const pipeC = isBlue ? C([72, 146, 212]) : C([232, 234, 232]);
+      const tankA = isBlue ? C([72, 146, 212]) : C([218, 222, 224]);
+      const tankB = isBlue ? C([60, 128, 196]) : C([198, 204, 208]);
+      const stand = C([214, 200, 190]), unit = C([228, 230, 230]), unitTop = C([166, 170, 174]);
       const zc = (A.z0 + A.z1) / 2, xa = A.x0 + 2.2, xb = A.x1 - 2.2;
-      for (const dz of [0.9, 1.5]) G.misc.box(xa, ry + 0.34, zc + dz, xb, ry + 0.58, zc + dz + 0.24, blue, blue, true);
+      for (const dz of [0.9, 1.5]) G.misc.box(xa, ry + 0.34, zc + dz, xb, ry + 0.56, zc + dz + 0.22, pipeC, pipeC, true);
       for (let x = xa + 2; x < xb - 1; x += 8.5) {
         G.misc.box(x, ry, zc + 0.75, x + 0.55, ry + 0.34, zc + 1.9, stand, stand, true);
         G.misc.box(x + 0.15, ry + 0.34, zc - 2.6, x + 0.33, ry + 0.5, zc + 0.9, unit, unit, true);      // white branch going to the rooms below
       }
-      const xc = A.x0 + W * (A.heaters === 2 ? 0.3 : 0.7);
-      for (let k = 0; k < 3; k++) {
-        const z = zc - 3.5 + k * 1.55;
-        G.misc.tube([xc - 2.1, ry + 1.0, z], [xc + 2.1, ry + 1.0, z], 0.68, 10, (k & 1) ? blueD : blue, true);
-        for (const dx of [-1.3, 1.3]) G.misc.box(xc + dx - 0.12, ry, z - 0.5, xc + dx + 0.12, ry + 0.5, z + 0.5, stand, stand, true);
+      const xc = A.x0 + W * ((A.heaters === 2 || A.heaters === 4) ? 0.3 : 0.7);
+      const nTanks = isBlue ? 3 : 2;
+      for (let k = 0; k < nTanks; k++) {
+        const z = zc - (isBlue ? 3.5 : 2.9) + k * 1.55;
+        G.misc.tube([xc - 2.0, ry + 0.96, z], [xc + 2.0, ry + 0.96, z], 0.64, 10, (k & 1) ? tankB : tankA, true);
+        for (const dx of [-1.25, 1.25]) G.misc.box(xc + dx - 0.12, ry, z - 0.48, xc + dx + 0.12, ry + 0.48, z + 0.48, stand, stand, true);
       }
-      for (let k = 0; k < 2; k++) G.misc.box(xc - 5.6 + k * 1.5, ry, zc - 3.4, xc - 4.4 + k * 1.5, ry + 1.4, zc - 2.4, unit, unitTop, true);
+      const nUnits = isBlue ? 2 : 4;
+      for (let k = 0; k < nUnits; k++) G.misc.box(xc - 5.6 + k * 1.35, ry, zc - 3.3, xc - 4.5 + k * 1.35, ry + 1.35, zc - 2.35, unit, unitTop, true);
     }
   }
 }
-/* helper for trees / painting: is the point under any ground-touching box (with margin)? */
+/* helper for trees / painting: is the point under any ground-touching or low-cantilevered box (with margin)? */
 function inAnyBox(x, z, m) {
-  for (const b of BOXES) if (b.base < 4 && x > b.x0 - m && x < b.x1 + m && z > b.z0 - m && z < b.z1 + m) return true;
+  for (const b of BOXES) if (b.base < 12 && x > b.x0 - m && x < b.x1 + m && z > b.z0 - m && z < b.z1 + m) return true;
   return false;
 }

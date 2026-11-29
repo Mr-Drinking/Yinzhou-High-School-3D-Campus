@@ -40,9 +40,14 @@ standalone = tpl.replace('<!--__THREE__-->', '<script>\n' + three + '\n</script>
 ver = sys.argv[1].strip() if len(sys.argv) > 1 else ''
 if ver and not ver.startswith('v'):
     ver = 'v' + ver
-dist_name = 'Yinzhou_High_School_3D_Campus%s.html' % ('_' + ver if ver else '')
-write(os.path.join(ROOT, 'dist', dist_name), standalone)
+default_dist = 'Yinzhou_High_School_3D_Campus.html'
+write(os.path.join(ROOT, 'dist', default_dist), standalone)
+built_dists = ['dist/' + default_dist]
+if ver:
+    ver_dist = 'Yinzhou_High_School_3D_Campus_%s.html' % ver
+    write(os.path.join(ROOT, 'dist', ver_dist), standalone)
+    built_dists.append('dist/' + ver_dist)
 out = os.environ.get('TEST_OUT')
 if out:
     write(out, standalone)
-print('index.html %d KB, dist/%s %d KB' % (len(page.encode()) // 1024, dist_name, len(standalone.encode()) // 1024))
+print('index.html %d KB, %s %d KB' % (len(page.encode()) // 1024, ', '.join(built_dists), len(standalone.encode()) // 1024))

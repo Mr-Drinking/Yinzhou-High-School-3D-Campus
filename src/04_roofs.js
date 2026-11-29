@@ -131,9 +131,11 @@ function buildRoofs(G, rng) {
     G.misc.box(168.8, yb, -97.3, 212, yt, -96.6, bk, top);
     for (const x of [168, 182.3, 197, 211.3]) G.misc.box(x, y0, -107.4, x + 0.7, yb, -106.7, bk, bk, true);
     G.misc.box(168, y0, -97.3, 168.7, yb, -96.6, bk, bk, true);
-    // the big white duct and pipe rack on the east side
-    G.misc.tube([205, y + 1.1, -100.4], [216, y + 1.1, -100.4], 0.75, 10, white, true);
-    G.misc.box(213.4, y, -98.4, 217.6, y + 0.28, -82.4, white, white, true);
+    // east-wing rooftop mechanical plant, duct (strictly on east wing x 212..219, NOT floating over the open 3F terrace) & solar strip (04_gym_egate & full_v24_46_33_dorms)
+    stack(212.8, 218.2, -105.6, -90.4, y, { depth: 1.8, pitch: 2.65 });
+    G.misc.box(213.2, y, -88.2, 217.6, y + 1.35, -84.0, unit, unitTop, true);
+    G.misc.box(214.6, y + 0.55, -104.2, 215.5, y + 1.25, -88.0, white, white, true);
+    G.misc.box(213.4, y, -83.8, 217.6, y + 0.28, -76.0, white, white, true);
   })();
 
   /* ===== sports halls (-3.2 m): sawtooth metal roofs, ridges running north–south ===== */
@@ -159,13 +161,14 @@ function buildRoofs(G, rng) {
       }
     };
     saw(178.5, 208.5, -34.2, 4.3, 3.0, true);         // west hall: panels on the sawtooth (2026 still)
-    saw(231.5, 274.5, -34.2, 4.3, 3.07, false);       // east hall: 14 bare metal ridges leaving wide flat east roof terrace (DJI_0138_04/06!)
-    G.misc.top(274.5, -34.6, 291.8, 4.8, ry + 0.05, 1, 1, C([184, 184, 180]));                     // wide light-grey east flat roof deck on East Hall
+    saw(231.5, 274.5, -34.2, 4.3, 3.07, false);       // east hall: 14 bare metal ridges leaving dark-charcoal flat east roof terrace (zoom_egate_gym!)
     for (let k = 0; k < 12; k++) ac(172.2, -30.7 + k * 2.6, ry, 2.0, 1.5, 1.7);                     // condensers along the west hall's west margin
     for (let k = 0; k < 3; k++) ac(226 + k * 1.5, -33.4, ry);
     for (const z of [-23.2, -11.2, -0.2]) vent(227.6, z, ry, 0.9);
-    for (const z of [-28.0, -18.5, -9.0, 0.5]) vent(277.5, z, ry, 0.95);                           // ventilation ducts lining the east roof terrace (DJI_0138_04)
-    for (const z of [-27.2, -16.2, -5.2, 2.8]) ac(286.5, z, ry, 1.8, 1.4, 1.2);
+    // crisp white vent ducts & condensers on East Hall's dark flat terrace (zoom_egate_gym.jpg)
+    for (const z of [-22.5, -15.5]) G.misc.tube([274.8, ry + 0.65, z], [279.6, ry + 0.65, z], 0.48, 8, white, true);
+    for (const z of [-28.0, -9.0, 0.5]) vent(277.5, z, ry, 0.85);
+    for (const z of [-27.2, -16.2, -5.2, 2.2]) ac(284.5, z, ry, 2.2, 1.4, 1.2);
   })();
 
   /* ===== 蓝青学校 (next door, -3.5 m for H5, -2.8 m for H4) ===== */

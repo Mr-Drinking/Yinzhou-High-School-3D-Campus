@@ -116,6 +116,16 @@ function paintWorld(ctx, level, rng, view) {
       R(ctx, x + 2.5, -119.0, x + 4.0, -96.0, 'rgb(192,188,180)');
     }
     R(ctx, 113.0, -108.5, 123.2, -98.5, lawn);
+    // Canteen west waterfront red-and-white striped promenade + pale granite coping + low green planters (full_v26_62_12_pond & MC archive)
+    R(ctx, 152.0, -116.5, 168.0, -64.4, 'rgb(206,204,198)');
+    for (let z = -115.6; z < -65.4; z += 4.2) {
+      R(ctx, 153.8, z, 167.2, Math.min(-65.4, z + 2.3), 'rgb(168,124,112)');
+      R(ctx, 153.8, Math.min(-65.4, z + 2.3), 167.2, Math.min(-65.4, z + 4.2), 'rgb(208,204,198)');
+    }
+    for (const [za, zb] of [[-110.5, -102.0], [-95.5, -86.5], [-80.5, -72.0]]) R(ctx, 154.6, za, 158.4, zb, lawn);
+    // Open landscaped central courtyard between Dormitory Row 2 & Row 3 (152..168, -196.3..-176.6; 01_dorms_main & MC archive)
+    R(ctx, 152.6, -195.8, 167.4, -177.2, lawn);
+    R(ctx, 158.5, -196.3, 161.5, -176.6, pave);
     // gate driveway
     strokeLine(ctx, [[22, 118], [26, 100], [31, 82], [40, 70], [60, 66], [121, 65]], 7, 'rgb(120,122,126)');
     // from the south gate round the teaching comb, over the road bridge, past the sports halls and out through the 东门
@@ -195,12 +205,18 @@ function paintWorld(ctx, level, rng, view) {
     ctx.beginPath(); ctx.arc(-62.5, -155.1, 20.2, -1.3, 1.5); ctx.lineWidth = 7.7; ctx.strokeStyle = 'rgb(128,76,68)'; ctx.stroke();          // timber deck of the 演播厅
     ctx.lineWidth = 0.18; ctx.strokeStyle = 'rgba(70,36,32,0.5)'; for (let rr = 17; rr < 24; rr += 1) { ctx.beginPath(); ctx.arc(-62.5, -155.1, rr, -1.3, 1.5); ctx.stroke(); }
   }
-  /* sports: main track & field (verified against 2026-09-28 nadir photo 0044: full natural grass football pitch spanning
-     straightaway-to-straightaway inside the blue track, green D-zones with north-east throwing circle & south grass wedges) */
+  /* sports: main track & field (verified against 2026-09-28 nadir photo 0044 & 04_gym_egate: rounded stadium-contour green apron,
+     blue 400 m track + North & South 100 m west straightaway chutes, full natural football pitch, curved-arc south shot-put wedges) */
   (function () {
     const T = TRACK;
     const oval = (rad, half) => { ctx.beginPath(); ctx.arc(T.cx, T.cz - half, rad, Math.PI, 0); ctx.lineTo(T.cx + rad, T.cz + half); ctx.arc(T.cx, T.cz + half, rad, 0, Math.PI); ctx.closePath(); };
-    R(ctx, T.cx - 52, T.cz - 93, T.cx + 52, T.cz + 93, 'rgb(72,150,112)');
+    // Rounded stadium-contour green apron (no sharp rectangular corners poking into East Gate lawn!) + neat west chute & east pads
+    oval(T.R + 4.2, T.half + 1.2); ctx.fillStyle = 'rgb(72,150,112)'; ctx.fill();
+    R(ctx, T.cx - T.R - 1.4, T.cz - T.half - 20.5, T.cx - T.r + 3.2, T.cz + T.half + 20.5, 'rgb(72,150,112)');
+    R(ctx, T.cx + T.R - 2.0, -202.0, 386.5, -78.0, 'rgb(72,150,112)');
+    // Main blue 400 m track oval + North & South 100 m west straightaway extension chutes (04_gym_egate & 2026_0044)
+    const chX0 = T.cx - T.R, chX1 = T.cx - T.r, chZN = T.cz - T.half - 18.2, chZS = T.cz + T.half + 18.2;
+    R(ctx, chX0, chZN, chX1, chZS, 'rgb(54,100,192)');
     oval(T.R, T.half); ctx.fillStyle = 'rgb(54,100,192)'; ctx.fill();
     oval(T.r, T.half); ctx.fillStyle = 'rgb(56,154,114)'; ctx.fill();
     // Clip natural football grass turf + south throwing-sector grass wedges cleanly inside the inner track oval
@@ -228,16 +244,23 @@ function paintWorld(ctx, level, rng, view) {
       ctx.strokeRect(T.cx - 20.16, pz1 - 16.5, 40.32, 16.5); ctx.strokeRect(T.cx - 9.16, pz1 - 5.5, 18.32, 5.5);
       ctx.beginPath(); ctx.arc(T.cx, pz0 + 11.0, 9.15, 0.64, Math.PI - 0.64); ctx.stroke();
       ctx.beginPath(); ctx.arc(T.cx, pz1 - 11.0, 9.15, Math.PI + 0.64, TAU - 0.64); ctx.stroke();
-      // South D-zone: two natural grass shot-put throwing wedges & concrete pads (0044 nadir photo!)
-      const wedge = (sx, sz, xIn, xOut) => {
-        ctx.beginPath(); ctx.moveTo(sx, sz); ctx.lineTo(xIn, sz + 1.5); ctx.lineTo(xIn, sz + 14.0); ctx.lineTo(xOut, sz + 9.5); ctx.closePath();
+      // South D-zone: two curved-arc grass shot-put sectors hugging the inner track curve, flanking the central runway (2026_0044 nadir photo!)
+      const zS = T.cz + T.half, rSec = T.r - 2.6;
+      const drawArcSector = (a0, a1, sx, sz) => {
+        ctx.beginPath();
+        ctx.moveTo(sx, sz);
+        ctx.arc(T.cx, zS, rSec, a0, a1);
+        ctx.closePath();
         ctx.fillStyle = 'rgb(102,148,60)'; ctx.fill();
+        ctx.strokeStyle = 'rgba(248,250,244,0.68)'; ctx.lineWidth = 0.2; ctx.stroke();
         ctx.fillStyle = 'rgb(156,158,154)'; ctx.beginPath(); ctx.arc(sx, sz, 1.35, 0, TAU); ctx.fill();
-        ctx.strokeStyle = 'rgba(248,250,244,0.72)'; ctx.lineWidth = 0.2; ctx.stroke();
+        ctx.strokeStyle = 'rgba(248,250,244,0.82)'; ctx.stroke();
       };
-      wedge(356.5, -83.5, 336.5, 353.0);
-      wedge(308.5, -83.5, 328.5, 312.0);
-      ctx.strokeStyle = 'rgba(248,250,244,0.68)'; ctx.lineWidth = 0.22;
+      drawArcSector(0.42, 1.42, 355.5, -83.8);                                                  // east curved shot-put wedge
+      drawArcSector(Math.PI - 1.42, Math.PI - 0.42, 309.5, -83.8);                              // west curved shot-put wedge
+      // Central green rubber runway between the two curved shot-put wedges
+      R(ctx, 329.8, -86.6, 335.2, -65.2, 'rgb(56,154,114)');
+      ctx.strokeStyle = 'rgba(248,250,244,0.74)'; ctx.lineWidth = 0.22;
       ctx.beginPath(); ctx.moveTo(330.5, -86.6); ctx.lineTo(330.5, -66.0); ctx.moveTo(334.5, -86.6); ctx.lineTo(334.5, -66.0); ctx.stroke();
       // North D-zone: concrete throwing circle inside the east-side throwing cage (cx=353.5, cz=-199.5) + sector lines
       ctx.fillStyle = 'rgb(156,158,154)'; ctx.beginPath(); ctx.arc(353.5, -199.5, 1.35, 0, TAU); ctx.fill();
@@ -247,7 +270,19 @@ function paintWorld(ctx, level, rng, view) {
     ctx.restore();
     if (level === 0) {
       ctx.strokeStyle = 'rgba(255,255,255,0.85)'; ctx.lineWidth = 0.28;
-      for (let l = 0; l <= 8; l++) { oval(T.r + 0.6 + l * 1.3, T.half); ctx.stroke(); }
+      for (let l = 0; l <= 8; l++) {
+        const rad = T.r + 0.6 + l * 1.3;
+        oval(rad, T.half); ctx.stroke();
+        // straightaway lane lines extending into both North & South 100 m chutes
+        const lx = T.cx - rad;
+        ctx.beginPath();
+        ctx.moveTo(lx, chZN + 0.4); ctx.lineTo(lx, T.cz - T.half);
+        ctx.moveTo(lx, T.cz + T.half); ctx.lineTo(lx, chZS - 0.4);
+        ctx.stroke();
+      }
+      // crisp white start/finish bars across west straightaway & chutes
+      ctx.fillStyle = 'rgba(255,255,255,0.88)';
+      for (const zMark of [chZN + 2.5, T.cz - T.half, T.cz + T.half, chZS - 2.5]) ctx.fillRect(chX0 + 0.6, zMark - 0.14, chX1 - chX0 - 1.2, 0.28);
     }
   })();
   /* east of the track (2026-09-28 nadir still & satellite): green rubber apron with two long-jump runways and 3D sand pits,
@@ -326,11 +361,29 @@ function paintWorld(ctx, level, rng, view) {
     ctx.beginPath(); ctx.arc(406.5, -186.0, 4.0, 0, Math.PI); ctx.stroke();
     ctx.beginPath(); ctx.arc(406.5, -161.0, 4.0, Math.PI, TAU); ctx.stroke();
   }
-  // 蓝青 track and courts
+  // 蓝青 track & courts (10_lanqing.jpg: lane lines, 4 infield basketball courts + 2 south basketball courts)
   ctx.beginPath(); ctx.arc(132.5, -335, 30, Math.PI, 0); ctx.lineTo(162.5, -286); ctx.arc(132.5, -286, 30, 0, Math.PI); ctx.closePath(); ctx.fillStyle = 'rgb(58,96,184)'; ctx.fill();
   R(ctx, 94, -392, 102, -256, 'rgb(58,96,184)');
   ctx.beginPath(); ctx.arc(132.5, -335, 22, Math.PI, 0); ctx.lineTo(154.5, -286); ctx.arc(132.5, -286, 22, 0, Math.PI); ctx.closePath(); ctx.fillStyle = 'rgb(76,170,150)'; ctx.fill();
+  if (level === 0) {
+    ctx.strokeStyle = 'rgba(255,255,255,0.78)'; ctx.lineWidth = 0.22;
+    for (let l = 0; l <= 6; l++) {
+      const rL = 22.4 + l * 1.2;
+      ctx.beginPath(); ctx.arc(132.5, -335, rL, Math.PI, 0); ctx.lineTo(132.5 + rL, -286); ctx.arc(132.5, -286, rL, 0, Math.PI); ctx.closePath(); ctx.stroke();
+    }
+    for (const [z0, z1] of [[-344, -312], [-309, -277]]) { bball(115.5, z0, 132.0, z1); bball(133.0, z0, 149.5, z1); }
+  }
   R(ctx, 100.8, -250.7, 162.6, -233.3, 'rgb(96,190,158)');
+  if (level === 0) {
+    // 2 east–west basketball courts on the south 蓝青 court strip
+    ctx.save();
+    for (const cx of [117.5, 146.5]) {
+      ctx.save(); ctx.translate(cx, -242.0); ctx.rotate(Math.PI / 2);
+      bball(-7.6, -13.5, 7.6, 13.5);
+      ctx.restore();
+    }
+    ctx.restore();
+  }
   // primary school track across the road (context)
   ctx.save(); ctx.translate(-385, 152); ctx.rotate(-0.09);
   ctx.beginPath(); ctx.arc(0, -32, 30, Math.PI, 0); ctx.lineTo(30, 32); ctx.arc(0, 32, 30, 0, Math.PI); ctx.closePath(); ctx.fillStyle = 'rgb(176,74,60)'; ctx.fill();
