@@ -100,11 +100,11 @@ function buildRoofs(G, rng) {
   (function () {
     const turfC = C([86, 134, 68]), deckC = C([116, 76, 62]), bk = C(shade(PAL.brick, -0.02)), cap = C(PAL.cap);
     const glFrame = C([62, 66, 70]), glPane = C([158, 178, 184]);
-    // 1) South observatory bar west half (-134.5..-96.0): planted green roof terrace + wooden deck + brick pergola beams + glass skylight strip
+    // 1) South observatory bar west half (-134.5..-96.0, DJI_0136 d136_05/06): sunken green roof terrace + wooden deck + 2 brick cross-beams + glass skylight strip
     G.misc.top(-134.5, -132.2, -96.0, -124.2, yK + 0.04, 1, 1, turfC);
     G.misc.top(-131.0, -129.6, -116.0, -127.0, yK + 0.08, 1, 1, deckC);
     G.misc.top(-116.0, -131.0, -101.0, -128.4, yK + 0.08, 1, 1, deckC);
-    for (let x = -134.5; x <= -96.0; x += 7.7) G.misc.box(x - 0.28, yK + 0.85, -132.4, x + 0.28, H4, -123.5, bk, cap, false);
+    for (const x of [-134.5, -121.7, -108.8, -96.0]) G.misc.box(x - 0.30, yK + 0.85, -132.4, x + 0.30, H4, -123.5, bk, cap, false);
     G.misc.box(-134.5, yK + 0.85, -124.2, -96.0, H4, -123.5, bk, cap, false);
     // narrow skylight corridor along the north rim of the observatory bar (-134.5..-96.0, z -134.0..-132.2)
     G.misc.box(-134.5, yK, -133.9, -96.0, yK + 0.55, -132.2, glFrame, glPane, false);
@@ -139,13 +139,15 @@ function buildRoofs(G, rng) {
   /* ===== sports halls (-3.2 m): sawtooth metal roofs, ridges running north–south ===== */
   (function () {
     const ry = 19 - 1.2, h = 1.45, off = 0.75;
-    const steep = C([92, 102, 118]), slope = C([112, 124, 140]), endC = C([208, 212, 214]);   // grey-blue standing-seam metal, as it looks in sun
+    const steep = C([56, 66, 80]), slope = C([138, 150, 164]), endC = C([208, 212, 214]), ridgeC = C([214, 218, 222]), gutterC = C([62, 68, 76]);
     const saw = (xa, xb, za, zb, w, pv) => {
       const n = Math.round((xb - xa) / w); w = (xb - xa) / n;
       for (let i = 0; i < n; i++) {
         const x0 = xa + i * w, x1 = x0 + w, xp = x0 + off, yp = ry + h;
-        G.misc.quad([x0, ry, za], [x0, ry, zb], [xp, yp, zb], [xp, yp, za], null, steep);          // short steep face, west
-        G.misc.quad([xp, yp, za], [xp, yp, zb], [x1, ry, zb], [x1, ry, za], null, slope);          // long face, east
+        G.misc.quad([x0, ry, za], [x0, ry, zb], [xp, yp, zb], [xp, yp, za], null, steep);          // short steep glazed face, west
+        G.misc.quad([xp, yp, za], [xp, yp, zb], [x1, ry, zb], [x1, ry, za], null, slope);          // long standing-seam face, east
+        G.misc.box(xp - 0.08, yp - 0.04, za, xp + 0.12, yp + 0.08, zb, ridgeC, ridgeC, false);     // crisp bright metal ridge cap (DJI_0138_04/06)
+        G.misc.box(x1 - 0.14, ry, za, x1 + 0.06, ry + 0.12, zb, gutterC, gutterC, false);          // dark valley gutter seam
         G.misc.tri([x0, ry, zb], [x1, ry, zb], [xp, yp, zb], null, endC);                           // gable, south
         G.misc.tri([x1, ry, za], [x0, ry, za], [xp, yp, za], null, endC);                           // gable, north
         if (pv && i > 0 && i < n - 1) {
@@ -157,11 +159,13 @@ function buildRoofs(G, rng) {
       }
     };
     saw(178.5, 208.5, -34.2, 4.3, 3.0, true);         // west hall: panels on the sawtooth (2026 still)
-    saw(231.5, 284, -34.2, 4.3, 3.28, false);         // east hall: bare metal
+    saw(231.5, 274.5, -34.2, 4.3, 3.07, false);       // east hall: 14 bare metal ridges leaving wide flat east roof terrace (DJI_0138_04/06!)
+    G.misc.top(274.5, -34.6, 291.8, 4.8, ry + 0.05, 1, 1, C([184, 184, 180]));                     // wide light-grey east flat roof deck on East Hall
     for (let k = 0; k < 12; k++) ac(172.2, -30.7 + k * 2.6, ry, 2.0, 1.5, 1.7);                     // condensers along the west hall's west margin
     for (let k = 0; k < 3; k++) ac(226 + k * 1.5, -33.4, ry);
     for (const z of [-23.2, -11.2, -0.2]) vent(227.6, z, ry, 0.9);
-    for (const z of [-27.2, -16.2, -5.2, 2.8]) vent(288, z, ry, 0.9);
+    for (const z of [-28.0, -18.5, -9.0, 0.5]) vent(277.5, z, ry, 0.95);                           // ventilation ducts lining the east roof terrace (DJI_0138_04)
+    for (const z of [-27.2, -16.2, -5.2, 2.8]) ac(286.5, z, ry, 1.8, 1.4, 1.2);
   })();
 
   /* ===== 蓝青学校 (next door, -3.5 m for H5, -2.8 m for H4) ===== */

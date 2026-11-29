@@ -124,9 +124,9 @@ function buildTrees(scene, rng, quality) {
   const T = [];                                   // [x, z, size, kind]
   const lawns = [[-172.6, -125.8, -156.2, -99.0], [-186.4, -125.4, -173.6, -104.8], [-164.4, -145.2, -156.6, -126.8], [-172.4, -143.8, -163.4, -126.8], [-195, -108.4, -187, -100.4],   // rapeseed, vegetable plot, pergolas (-2.8 m)
     [-156.4, -184.8, -149.6, -48.8], [-153, -126.8, -146.8, -99.0], [-172.6, -99.0, -146.8, -87.8],                                        // west campus road, 课间物语 terraces, under the tail
-    [-134, -168, -73, -133],                                                                                                               // 科艺楼 courtyard (exact trees placed below)
+    [-134, -168, -73, -133], [-137, -88, -73, -63],                                                                                        // 科艺楼 & 实验楼 courtyards (exact trees placed below)
     [143.2, -136.2, 176.6, -117.0], [100, -127.6, 229, -122.0], [210.6, -122.7, 216.4, -114.3],                                            // dormitory forecourt (incl. 女寝入口) and gate, road, kiosk
-    [-68, -27, -64, -16],                                                                                                                  // relief walls
+    [-138, -44, -44, -7],                                                                                                                  // 校史馆 white-stone garden plazas & relief-wall square courtyard (DJI_0141_02)
     [-15.5, -40, 17, 39.5], [-12, 58.7, 18, 91], [-52, 46, 42, 64], [159.5, -44, 315.5, 22.0], [112, -116, 132, -97],                      // lawns, South Gate, Gym stairs/terraces, Sundial square
     [296, -196, 366, -85], [232, -212, 271, -50], [270.8, -185, 286, -92], [270, -219, 285, -182], [380.5, -202, 398.2, -78], [398, -187.5, 415.0, -107], [414.5, -174.5, 430.2, -120.5], [342, -236, 361, -224],   // courts, stands, fitness pad + hut, 风雨跑道, big screen
     [113, -65.2, 170, -54.0], [126, -47.5, 153.5, -37.5],                                                                                  // the two bridges to the canteen
@@ -169,8 +169,11 @@ function buildTrees(scene, rng, quality) {
   for (const [x, z, sc] of [[57.0, -93.2, 0.52], [57.0, -86.6, 0.56], [56.9, -80.4, 0.48]]) T.push([x, z, sc, 0]);
   // tidy camphor avenue along the east edge of the central lawn, keeping the 教学楼 west corridor unobstructed (DJI_0133@18s & DJI_0139)
   for (let z = -36; z <= 36; z += 9.0) T.push([22.5, z, 0.58 + rg() * 0.08, 0]);
-  // 科艺楼 sunken courtyard ornamental trees (DJI_0132@55s & DJI_0044@116s)
-  for (const [x, z, sc] of [[-118.5, -142.5, 0.52], [-91.5, -144.0, 0.58], [-96.5, -151.5, 0.54]]) T.push([x, z, sc, 0]);
+  // 科艺楼 sunken courtyard ornamental trees (DJI_0136 d136_06: flanking the NW glass tower) & 实验楼 courtyard trees (d136_03)
+  for (const [x, z, sc] of [[-128.0, -148.5, 0.56], [-118.5, -150.0, 0.52], [-119.5, -76.0, 0.48], [-92.5, -76.0, 0.44]]) T.push([x, z, sc, 0]);
+  // Tidy ginkgo avenue along 实验楼 south lawn strip (DJI_0136 d136_02 & DJI_0141_05) + perimeter trees beside 校史馆 garden (DJI_0141_02)
+  for (let x = -132; x <= -80; x += 8.6) T.push([x, -49.2, 0.54 + rg() * 0.08, 0]);
+  for (const [x, z, sc] of [[-89.5, -1.5, 0.62], [-76.0, -8.5, 0.52], [-50.5, -16.0, 0.55], [-49.5, -28.0, 0.56]]) T.push([x, z, sc, 0]);
   // trees in the newly restored 6 m gap between the clock tower (-12..-4) and the 行政楼 (1.8..17.8)
   T.push([-33.8, -1.1, 0.85, 0]); T.push([-29.8, -0.9, 0.72, 0]);
   // 6 young ornamental trees in the South Plaza brick planters (DJI_0132@16s, photos/gate.jpg)

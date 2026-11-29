@@ -125,8 +125,9 @@ function paintWorld(ctx, level, rng, view) {
     strokeLine(ctx, [[36.5, 3.2], [98, 3.2], [104, -2.8], [121, -2.8]], 3, pave); strokeLine(ctx, [[36.5, 40.2], [99, 40.2], [104, 33.2], [121, 33.2]], 3, pave);
     // stone forecourt of the 行政楼 (-2.2 m)
     R(ctx, -58.6, 17.8, -30.5, 30.8, 'rgb(204,200,190)'); ctx.fillStyle = paveDark; for (let x = -58.6; x < -32; x += 4.4) ctx.fillRect(x + 2.2, 17.8, 2.2, 13);
-    // small garden beds between the road to the 东门 and the track
-    for (let k = 0; k < 6; k++) { R(ctx, 282 + k * 5.3, -56.2, 286.2 + k * 5.3, -48.6, 'rgb(122,98,76)'); R(ctx, 282.5 + k * 5.3, -55.7, 285.7 + k * 5.3, -49.1, 'rgb(96,140,74)'); }
+    // recessed stone-bordered parking bays on both sides of the road to 东门 (DJI_0136 d136_15.jpg)
+    for (let k = 0; k < 6; k++) { R(ctx, 282 + k * 5.3, -56.2, 286.2 + k * 5.3, -48.6, 'rgb(168,166,160)'); R(ctx, 282.4 + k * 5.3, -55.7, 285.8 + k * 5.3, -49.1, 'rgb(126,128,132)'); }
+    for (let k = 0; k < 5; k++) { R(ctx, 315 + k * 5.0, -38.8, 319.0 + k * 5.0, -32.2, 'rgb(168,166,160)'); R(ctx, 315.4 + k * 5.0, -38.4, 318.6 + k * 5.0, -32.6, 'rgb(126,128,132)'); }
     strokeLine(ctx, [[228, -46], [228, -232]], 6, 'rgb(128,130,134)');
     strokeLine(ctx, [[96.5, -120], [96.5, -238]], 5, 'rgb(128,130,134)');
   }
@@ -155,14 +156,33 @@ function paintWorld(ctx, level, rng, view) {
       R(ctx, x + 2.4, -117.8, x + 4.2, -104.2, 'rgb(192,188,180)');
     }
     strokeLine(ctx, [[-62, -114.8], [-51.8, -114.0], [-45, -119.5], [70, -119.5], [78.5, -121.2]], 3.6, 'rgb(162,160,154)');
-    // 科艺楼 sunken stone courtyard plaza & central lawn bed (5D5A4381.MP4 & DJI_0132@55s)
-    R(ctx, -132.0, -159.0, -74.0, -134.0, 'rgb(190,188,182)');
-    R(ctx, -114.5, -146.5, -91.5, -139.5, lawn);
-    // 教学楼 1–3 courtyards paved plazas & paths (DJI_0132@98s & DJI_0139@0.5s)
+    // 科艺楼 sunken stone courtyard plaza & central lawn bed (5D5A4381.MP4 & DJI_0136 d136_06)
+    R(ctx, -132.0, -159.0, -74.0, -134.0, 'rgb(194,192,186)');
+    R(ctx, -118.0, -152.5, -104.5, -144.5, lawn);
+    // 实验楼 structured stone courtyard plaza + 2 neat south lawn strips + west south entrance pad (DJI_0136 d136_02/03)
+    R(ctx, -136.2, -87.8, -74.0, -63.1, 'rgb(192,190,184)');
+    R(ctx, -133.0, -70.2, -111.5, -64.4, lawn); R(ctx, -98.5, -70.2, -77.0, -64.4, lawn);
+    R(ctx, -143.5, -53.1, -136.2, -46.8, 'rgb(206,204,198)');
+    // 校史馆 white-stone garden plazas, sweeping S-curved west stone path & geometric square relief-wall courtyard (DJI_0135_02, DJI_0141_02, DJI_0132_02)
+    const whiteS = 'rgb(214,212,206)', hedgeG = 'rgb(74,126,56)';
+    R(ctx, -108.5, -36.5, -88.0, -25.5, whiteS);                                                  // NE square stone terrace of 校史馆
+    R(ctx, -124.5, -13.0, -104.5, -6.8, whiteS);                                                  // south red-star porch forecourt
+    R(ctx, -135.5, -10.5, -88.0, -7.8, whiteS);                                                   // east–west south garden walk
+    R(ctx, -90.5, -44.5, -87.8, -7.8, whiteS);                                                    // north–south walk linking road to garden
+    strokeLine(ctx, [[-149.0, -45.5], [-146.0, -34.0], [-139.0, -28.0], [-128.0, -31.5], [-120.5, -33.0]], 2.6, whiteS); // sweeping S-curved west path (DJI_0135_02)
+    // Geometric white-stone square garden courtyard between 校史馆 (-88) and Clock Tower brick wing (-44) (DJI_0141_02!)
+    R(ctx, -87.8, -34.8, -44.2, -32.2, whiteS);                                                   // north straight stone walk
+    R(ctx, -87.8, -22.8, -81.0, -20.2, whiteS);                                                   // west axial entry into relief square
+    R(ctx, -81.0, -30.5, -51.0, -12.0, whiteS);                                                   // outer white stone frame of square courtyard
+    R(ctx, -78.2, -28.0, -53.8, -14.5, lawn);                                                     // crisp rectangular central lawn holding the 2 white relief monuments
+    R(ctx, -87.8, -32.2, -81.4, -23.2, hedgeG); R(ctx, -87.8, -19.8, -81.4, -12.0, hedgeG);      // neat clipped hedge beds flanking west walk
+    R(ctx, -81.0, -32.2, -51.0, -30.5, hedgeG);                                                   // clipped north hedge border
+    // 教学楼 1–3 courtyards paved plazas, T3–T4 campus road & T1–T2 sweeping diagonal promenade (DJI_0139_01)
     R(ctx, 54, -15.3, 104, 10.2, lawn); R(ctx, 54, 21.2, 104, 47.2, lawn);
-    R(ctx, 56, -13.5, 84, 7.5, pave); R(ctx, 56, -13.5, 67, -2.5, lawn);
+    R(ctx, 56, -13.5, 86, 7.8, pave); R(ctx, 56, -13.5, 67, -2.2, lawn);
     R(ctx, 56, 33.5, 84, 45.5, pave);
-    R(ctx, 43, -65.2, 115, -63.5, 'rgb(186,184,178)');                                          // north waterside ledge along 教学楼 4
+    strokeLine(ctx, [[54, 40.2], [72, 37.8], [92, 34.0], [104, 33.2]], 3.6, pave);
+    R(ctx, 33, -65.2, 115, -51.0, pave);                                                         // paved walk from 喷泉鱼池 straight through Library–T4 portal & open 1F arcade of T4
     R(ctx, -169.2, -105.0, -161.2, -99.0, pale);                                               // the capsule's pad
     R(ctx, -188.4, -127.1, -186.6, -72.8, brickP); R(ctx, -188.4, -127.1, -156, -125.4, brickP); R(ctx, -194, -105.4, -173.8, -104.0, brickP);
     R(ctx, -173.8, -127.1, -172.3, -99.2, pale);
