@@ -2022,17 +2022,22 @@ function buildSpecials(G, scene, dyn) {
     // 3 wide light-grey granite steps & covered porch landing leading into 启真教育超市
     G.misc.box(sxA, 0, zRec, sxB, 0.45, zFront + 0.05, granS, granT, true);
     for (let k = 0; k < 3; k++) G.misc.box(sxA, 0, zFront + 0.05 + k * 0.34, sxB, 0.45 - (k + 1) * 0.13, zFront + 0.39 + k * 0.34, granS, granT, true);
-    // Deeply recessed shopfront wall (zRec + 0.06): dark flank walls + centered double glass doorway w/ plastic strip curtains + dark-navy sign
-    const zgS = zRec + 0.08;
-    G.misc.box(sxA, 0.45, zRec, 157.8, 3.0, zgS, shopWall, shopWall, true);                             // left solid dark flank wall
-    G.misc.box(161.6, 0.45, zRec, sxB, 3.0, zgS, shopWall, shopWall, true);                             // right solid dark flank wall
-    G.misc.wall(157.8, zgS - 0.02, 161.6, zgS - 0.02, 0.45, 2.88, 0, 1, 0, 1, C([24, 30, 36]));         // recessed dark interior doorway
-    for (const x of [157.8, 159.7, 161.6]) G.misc.box(x - 0.06, 0.45, zgS - 0.05, x + 0.06, 2.88, zgS + 0.06, frame, frame, true);
-    G.misc.box(157.75, 2.82, zgS - 0.05, 161.65, 2.94, zgS + 0.06, frame, frame, false);
-    // translucent vertical plastic strip curtains in the supermarket doorway (zbr20260519_0716.MP4)
-    for (let x = 158.15; x <= 161.25; x += 0.52) G.misc.box(x, 0.55, zgS - 0.01, x + 0.34, 2.78, zgS + 0.02, stripC, stripC, false);
-    // Dark-navy 启真教育超市 signboard spanning cleanly above the doorway directly under the curved soffit (gold text in buildLettering)
-    G.misc.box(155.4, 2.96, zgS - 0.02, 164.0, 3.72, zgS + 0.12, signB, signB, false);
+    // Deeply recessed shopfront wall (zRec + 0.08): TWO doors — left exit door with 启真教育超市 signboard & strip curtains, right plain unadorned door
+    const zgS = zRec + 0.08, plainF = C([56, 60, 66]);
+    G.misc.box(sxA, 0.45, zRec, 154.4, 3.0, zgS, shopWall, shopWall, true);                             // narrow west flank wall beside west pier
+    G.misc.box(157.8, 0.45, zRec, 162.4, 3.72, zgS, shopWall, shopWall, true);                          // solid middle wall between the two doors
+    G.misc.box(165.2, 0.45, zRec, sxB, 3.72, zgS, shopWall, shopWall, true);                            // east flank wall beside east pier
+    G.misc.box(162.4, 2.86, zRec, 165.2, 3.72, zgS, shopWall, shopWall, true);                          // plain wall above the unadorned right door
+    // 1) Left doorway (x 154.4..157.8): 小卖部出口 with dark-framed glass doors, translucent plastic strip curtains & dark-navy golden 启真教育超市 signboard
+    G.misc.wall(154.4, zgS - 0.02, 157.8, zgS - 0.02, 0.45, 2.88, 0, 1, 0, 1, C([24, 30, 36]));
+    for (const x of [154.4, 156.1, 157.8]) G.misc.box(x - 0.055, 0.45, zgS - 0.05, x + 0.055, 2.88, zgS + 0.06, frame, frame, true);
+    G.misc.box(154.35, 2.82, zgS - 0.05, 157.85, 2.94, zgS + 0.06, frame, frame, false);
+    for (let x = 154.72; x <= 157.45; x += 0.48) G.misc.box(x, 0.55, zgS - 0.01, x + 0.30, 2.78, zgS + 0.02, stripC, stripC, false);
+    G.misc.box(153.6, 2.94, zgS - 0.02, 159.2, 3.62, zgS + 0.12, signB, signB, false);                  // dark-navy 启真教育超市 signboard on the far left
+    // 2) Right doorway (x 162.4..165.2): plain, unadorned secondary door (no signboard or extra trim)
+    G.misc.wall(162.4, zgS - 0.02, 165.2, zgS - 0.02, 0.45, 2.82, 0, 1, 0, 1, C([34, 40, 46]));
+    for (const x of [162.4, 163.8, 165.2]) G.misc.box(x - 0.045, 0.45, zgS - 0.04, x + 0.045, 2.82, zgS + 0.04, plainF, plainF, true);
+    G.misc.box(162.36, 2.78, zgS - 0.04, 165.24, 2.86, zgS + 0.04, plainF, plainF, false);
     /* Symmetric 女寝入口 (公寓楼 2 east bay 143.6..152.0) & 男寝入口 (公寓楼 1 west bay 168.0..176.4, zbr20260519_0716.MP4):
        identical deeply recessed 1F dark-glass entrance lobby behind brick piers + 4 neat rows of 5 recessed small square windows above */
     const zfRec = -136.52, zf = SHOP_Z + 0.04;
@@ -2877,8 +2882,8 @@ function buildLettering(scene, dyn) {
   });
   add('图书馆', 2.6, -51.5 + e, 9.4, -51.5 + e, 18.1, 19.9, { color: '#f4efe6', weight: 700, serif: true });
   add('科教中心', -69.25, -51.5 + e, -68.12, -51.5 + e, 13.0, 16.8, { color: '#f4efe6', vertical: true, weight: 700, serif: true });
-  // 启真教育超市 (小卖部) golden-yellow signboard recessed inside the terracotta segmental arch (zbr20260519_0716.MP4)
-  row([['启真教育超市', { color: '#f6c848', weight: 700 }]], 159.7, SHOP_Z - 2.02, 1, 0, 3.06, 0.54, 0);
+  // 启真教育超市 (小卖部) golden-yellow signboard on the far left above the left door inside the terracotta segmental arch (zbr20260519_0716.MP4)
+  row([['启真教育超市', { color: '#f6c848', weight: 700 }]], 156.4, SHOP_Z - 2.02, 1, 0, 3.04, 0.46, 0);
   // 体育中心 on BOTH west hall west face (north end) AND east hall east face (facing east grand stepped plaza, DJI_0138@14s/20s)
   add('体育中心', 168.4 - e, -34.8, 168.4 - e, -28.9, 14.4, 16.6, { color: '#f4efe6', weight: 700, serif: true });
   add('体育中心', 293.0 + e, -11.4, 293.0 + e, -18.4, 14.2, 16.4, { color: '#f4efe6', weight: 700, serif: true });
@@ -3796,7 +3801,7 @@ const POIS = [
   { id: 'history', name: '校史馆', pos: [-113, 10, -23], view: { t: [-113, 3, -25], d: 95, az: 0.2, el: 0.5 }, photo: 'oldhouse', pdate: '2023.12', desc: '钟楼西边花园里的一座 T 字形平房：灰砖墙、灰瓦屋顶、红色窗框，南面门廊的山花上有一颗红星。东侧草坪上立着一对石墙浮雕。' },
   { id: 'pond', name: '湖 · 水系', pos: [20, 2, -150], view: { t: [24, 0, -140], d: 190, az: 0.25, el: 0.5 }, photo: 'pond', pdate: '2023.12', desc: '校园中部的湖，湖里有三座方形石砌小岛，各种着四棵树。南岸是图书馆北面的条纹广场与亲水石阶，西岸是演播厅的木栈道；湖水向东过带白色石拱边的砖桥（东岸北侧临水立着一座穹顶小亭）连着莲池花园广场与亲水栈道，红灰条纹铺地中央立着一座赤道式石日晷与景观石，再顺着教学楼与体育馆之间的河道向南流出。' },
   { id: 'dorm', name: '公寓楼 1—6', pos: [162, 21, -171.6], view: { t: [170, 8, -181.6], d: 230, az: 0.45, el: 0.55 }, photo: 'dorm', pdate: '2023.12', desc: '带阳台的五层公寓楼成排布置，西排三栋西山墙上竖写着「公寓楼 2」「公寓楼 4」「公寓楼 6」。屋顶没有光伏板：一对蓝色热水管顺着楼顶通长敷设，楼梯间旁卧着三只蓝色储水罐。南端与食堂之间是一座砖砌的过街门洞，小卖部（启真教育超市）就在门洞西侧的平房里；女寝入口在公寓楼 2 东端（小卖部西侧），男寝入口在东端门洞北头。' },
-  { id: 'shop', name: '小卖部', pos: [160.4, 11, -138.2], view: { t: [158, 2.5, -133], d: 44, az: -0.15, el: 0.28 }, photo: 'shop', pdate: '2026.05', desc: '公寓楼门口的「启真教育超市」。最南一排公寓楼之间的连接体为一层平房，前檐是一道带冲孔陶土饰面的平缓弧形拱楣，拱下内凹成宽敞的门廊：三级浅灰花岗岩台阶引向居中的双开玻璃门（挂着防尘透明门帘），门楣上方悬着深蓝底金字「启真教育超市」招牌。紧挨着它西侧便是公寓楼 2 东端内凹的女寝入口，东边则是跨在校内道路上的低矮砖砌过街门洞，往东通向球场和田径场，雨棚顺着门洞一直连到食堂西墙。' },
+  { id: 'shop', name: '小卖部', pos: [160.4, 11, -138.2], view: { t: [158, 2.5, -133], d: 44, az: -0.15, el: 0.28 }, photo: 'shop', pdate: '2026.05', desc: '公寓楼门口的「启真教育超市」。最南一排公寓楼之间的连接体为一层平房，前檐是一道带冲孔陶土饰面的平缓弧形拱楣，拱下内凹成宽敞的门廊，三级浅灰花岗岩台阶引向东西两扇门：最左侧门洞挂着防尘透明门帘，上方悬着深蓝底金字「启真教育超市」招牌；右侧另有一扇朴实的无装饰入口门。紧挨着它东西两侧分别是公寓楼 1、2 端头对称内凹的男、女寝入口，东边则是跨在校内道路上的低矮砖砌过街门洞，往东通向球场和田径场，雨棚顺着门洞一直连到食堂西墙。' },
   { id: 'dormf', name: '女寝入口', sub: true, pos: [148.2, 4.2, -134.8], view: { t: [150, 2, -131], d: 46, az: 0.25, el: 0.42 }, photo: 'dormf', pdate: '2024.09', desc: '女生寝室入口，位于公寓楼 2 东端实砖楼梯间底层（上方整面红砖墙排布着四行小方窗），宽阔的深色玻璃门厅整体内缩在二层砖墙荫蔽之下、门前围着低矮绿篱，紧挨着启真教育超市拱门西侧。' },
   { id: 'dormm', name: '男寝入口', sub: true, pos: [172.0, 6.8, -134.0], view: { t: [170, 2, -131.6], d: 48, az: -0.4, el: 0.42 }, photo: 'dormm', pdate: '2024.09', desc: '男生寝室入口，位于公寓楼 1 西端实砖楼梯间底层、过街门洞北头，与女寝入口对称同型，同样是内缩的深色玻璃门厅，上方砖墙排布着小方窗。' },
   { id: 'canteen', name: '食堂', pos: [192, 17, -82.4], view: { t: [192, 6, -80.4], d: 140, az: 0.5, el: 0.55 }, photo: 'canteen', pdate: '2024.09', desc: '公寓楼与体育馆之间的三层建筑，西墙高处写着「餐厅」。西南角的入口在二层，与双层桥的上层桥面齐平；入口上方吊着一片灰色雨棚，再上面是带砖花格栏杆的敞廊；桥的下层通到一层。入口以北，一道锈红色雨棚贴着西墙一直连到公寓楼门洞。南半边屋顶架着光伏板，南沿是一长排白色空调外机；北半边三层是敞开的屋顶天台，有门从三楼餐厅走出天台，西北角与东侧均设有楼梯间门可再走进去下楼。' },

@@ -915,17 +915,22 @@ function buildSpecials(G, scene, dyn) {
     // 3 wide light-grey granite steps & covered porch landing leading into 启真教育超市
     G.misc.box(sxA, 0, zRec, sxB, 0.45, zFront + 0.05, granS, granT, true);
     for (let k = 0; k < 3; k++) G.misc.box(sxA, 0, zFront + 0.05 + k * 0.34, sxB, 0.45 - (k + 1) * 0.13, zFront + 0.39 + k * 0.34, granS, granT, true);
-    // Deeply recessed shopfront wall (zRec + 0.06): dark flank walls + centered double glass doorway w/ plastic strip curtains + dark-navy sign
-    const zgS = zRec + 0.08;
-    G.misc.box(sxA, 0.45, zRec, 157.8, 3.0, zgS, shopWall, shopWall, true);                             // left solid dark flank wall
-    G.misc.box(161.6, 0.45, zRec, sxB, 3.0, zgS, shopWall, shopWall, true);                             // right solid dark flank wall
-    G.misc.wall(157.8, zgS - 0.02, 161.6, zgS - 0.02, 0.45, 2.88, 0, 1, 0, 1, C([24, 30, 36]));         // recessed dark interior doorway
-    for (const x of [157.8, 159.7, 161.6]) G.misc.box(x - 0.06, 0.45, zgS - 0.05, x + 0.06, 2.88, zgS + 0.06, frame, frame, true);
-    G.misc.box(157.75, 2.82, zgS - 0.05, 161.65, 2.94, zgS + 0.06, frame, frame, false);
-    // translucent vertical plastic strip curtains in the supermarket doorway (zbr20260519_0716.MP4)
-    for (let x = 158.15; x <= 161.25; x += 0.52) G.misc.box(x, 0.55, zgS - 0.01, x + 0.34, 2.78, zgS + 0.02, stripC, stripC, false);
-    // Dark-navy 启真教育超市 signboard spanning cleanly above the doorway directly under the curved soffit (gold text in buildLettering)
-    G.misc.box(155.4, 2.96, zgS - 0.02, 164.0, 3.72, zgS + 0.12, signB, signB, false);
+    // Deeply recessed shopfront wall (zRec + 0.08): TWO doors — left exit door with 启真教育超市 signboard & strip curtains, right plain unadorned door
+    const zgS = zRec + 0.08, plainF = C([56, 60, 66]);
+    G.misc.box(sxA, 0.45, zRec, 154.4, 3.0, zgS, shopWall, shopWall, true);                             // narrow west flank wall beside west pier
+    G.misc.box(157.8, 0.45, zRec, 162.4, 3.72, zgS, shopWall, shopWall, true);                          // solid middle wall between the two doors
+    G.misc.box(165.2, 0.45, zRec, sxB, 3.72, zgS, shopWall, shopWall, true);                            // east flank wall beside east pier
+    G.misc.box(162.4, 2.86, zRec, 165.2, 3.72, zgS, shopWall, shopWall, true);                          // plain wall above the unadorned right door
+    // 1) Left doorway (x 154.4..157.8): 小卖部出口 with dark-framed glass doors, translucent plastic strip curtains & dark-navy golden 启真教育超市 signboard
+    G.misc.wall(154.4, zgS - 0.02, 157.8, zgS - 0.02, 0.45, 2.88, 0, 1, 0, 1, C([24, 30, 36]));
+    for (const x of [154.4, 156.1, 157.8]) G.misc.box(x - 0.055, 0.45, zgS - 0.05, x + 0.055, 2.88, zgS + 0.06, frame, frame, true);
+    G.misc.box(154.35, 2.82, zgS - 0.05, 157.85, 2.94, zgS + 0.06, frame, frame, false);
+    for (let x = 154.72; x <= 157.45; x += 0.48) G.misc.box(x, 0.55, zgS - 0.01, x + 0.30, 2.78, zgS + 0.02, stripC, stripC, false);
+    G.misc.box(153.6, 2.94, zgS - 0.02, 159.2, 3.62, zgS + 0.12, signB, signB, false);                  // dark-navy 启真教育超市 signboard on the far left
+    // 2) Right doorway (x 162.4..165.2): plain, unadorned secondary door (no signboard or extra trim)
+    G.misc.wall(162.4, zgS - 0.02, 165.2, zgS - 0.02, 0.45, 2.82, 0, 1, 0, 1, C([34, 40, 46]));
+    for (const x of [162.4, 163.8, 165.2]) G.misc.box(x - 0.045, 0.45, zgS - 0.04, x + 0.045, 2.82, zgS + 0.04, plainF, plainF, true);
+    G.misc.box(162.36, 2.78, zgS - 0.04, 165.24, 2.86, zgS + 0.04, plainF, plainF, false);
     /* Symmetric 女寝入口 (公寓楼 2 east bay 143.6..152.0) & 男寝入口 (公寓楼 1 west bay 168.0..176.4, zbr20260519_0716.MP4):
        identical deeply recessed 1F dark-glass entrance lobby behind brick piers + 4 neat rows of 5 recessed small square windows above */
     const zfRec = -136.52, zf = SHOP_Z + 0.04;
@@ -1770,8 +1775,8 @@ function buildLettering(scene, dyn) {
   });
   add('图书馆', 2.6, -51.5 + e, 9.4, -51.5 + e, 18.1, 19.9, { color: '#f4efe6', weight: 700, serif: true });
   add('科教中心', -69.25, -51.5 + e, -68.12, -51.5 + e, 13.0, 16.8, { color: '#f4efe6', vertical: true, weight: 700, serif: true });
-  // 启真教育超市 (小卖部) golden-yellow signboard recessed inside the terracotta segmental arch (zbr20260519_0716.MP4)
-  row([['启真教育超市', { color: '#f6c848', weight: 700 }]], 159.7, SHOP_Z - 2.02, 1, 0, 3.06, 0.54, 0);
+  // 启真教育超市 (小卖部) golden-yellow signboard on the far left above the left door inside the terracotta segmental arch (zbr20260519_0716.MP4)
+  row([['启真教育超市', { color: '#f6c848', weight: 700 }]], 156.4, SHOP_Z - 2.02, 1, 0, 3.04, 0.46, 0);
   // 体育中心 on BOTH west hall west face (north end) AND east hall east face (facing east grand stepped plaza, DJI_0138@14s/20s)
   add('体育中心', 168.4 - e, -34.8, 168.4 - e, -28.9, 14.4, 16.6, { color: '#f4efe6', weight: 700, serif: true });
   add('体育中心', 293.0 + e, -11.4, 293.0 + e, -18.4, 14.2, 16.4, { color: '#f4efe6', weight: 700, serif: true });
