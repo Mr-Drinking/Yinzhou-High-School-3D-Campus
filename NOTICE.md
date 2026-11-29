@@ -1,7 +1,10 @@
 # 权利说明
 
-- 本仓库的代码（`src/`、`build.py`、`tools/`）以 [MIT 许可](LICENSE) 发布。
-- `photos/` 里的实拍图截自鄞州中学电视台（WESEEIT）的航拍素材，以 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.zh-hans) 发布：可以自由转载和改编，但须署名「鄞州中学电视台（WESEEIT）」。
-- `vendor/three.r128.min.js` 是 [three.js](https://github.com/mrdoob/three.js) r128，MIT 许可，版权归其作者所有。
-- 河道、道路等地面要素参考了 © [OpenStreetMap](https://www.openstreetmap.org/copyright) 贡献者的数据（ODbL）。
+- **代码**（`src/`、`build.py`、`tools/` 中的源码与脚本）：Copyright © 2026 Shen Zehou，以 [GNU GPLv3](LICENSE) 许可发布。
+- **实拍图**（`photos/`）：截自鄞州中学电视台（WESEEIT）的航拍素材，以 [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hans) 许可发布——可自由转载和改编，但须署名「鄞州中学电视台（WESEEIT）」、不得用于商业用途，且衍生作品须以相同协议共享。
+- **文案与文档**（`docs/`、`README.md` 及页面中的介绍与导览文案）：Copyright © 2026 Shen Zehou，以 [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hans) 许可发布——可自由转载和改编，但须署名、不得用于商业用途，且衍生作品须以相同协议共享。
+- **构建产物**（`index.html` 与离线单文件 `dist/*.html`）：整合了上述代码、文案、实拍图与 three.js，属于混合产物；再分发或二次修改时须同时遵守各对应部分的许可协议与署名要求。
+- **第三方组件与数据**：
+  - `vendor/three.r128.min.js` 是 [three.js](https://github.com/mrdoob/three.js) r128，MIT 许可，版权归其作者所有。
+  - 河道、道路等地面要素参考了 © [OpenStreetMap](https://www.openstreetmap.org/copyright) 贡献者的数据（ODbL）。
 - 这是一个非官方的示意模型，与学校官方无关。

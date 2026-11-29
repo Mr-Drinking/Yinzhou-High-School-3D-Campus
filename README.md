@@ -39,4 +39,4 @@ python build.py
 
 ## 权利
 
-代码以 MIT 许可发布；`photos/` 里的电视台实拍图以 CC BY 4.0 发布。详见 [NOTICE.md](NOTICE.md)。
+代码以 [GNU GPLv3](LICENSE) 许可发布；`photos/` 里的电视台实拍图以及文档与页面文案以 [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hans) 发布。详见 [NOTICE.md](NOTICE.md)。
