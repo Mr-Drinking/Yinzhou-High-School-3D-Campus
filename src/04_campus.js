@@ -1,133 +1,135 @@
 /* ---------- the campus: every block measured from satellite imagery on a local metre grid ----------
-   origin = centre of the main lawn; +x east, +z south. */
+   origin = centre of the main lawn; +x east, +z south.
+   Building footprints are corrected northward by 0.17 × roof height to remove the Esri satellite lean. */
 function defineCampus() {
   /* 教学楼 1–4, numbered from the gate inward (T1..T4; T4 is the bar nearest the library): a comb of four bars joined
      by an east spine and a west gallery. Heights checked against the 2026 aerial still: 教学楼 4 is 20.6 m (five
-     floors), the rest 16.7 m (four floors). */
-  box(43, -58, 104, -48.5, H5, { id: 'T4' });                          // 教学楼 4: five floors
-  box(104, -58, 115, -48.5, H5, {});                                   // its east end
-  box(104, -48.5, 115, -47, H4, { wall: 'brick' });                    // east spine, four floors: a pier,
-  box(104, -47, 115, -31, H4, { base: 4.4 });                          //   the bridge over the campus road (cover photo 2 of the journal),
-  box(104, -31, 115, -4, H4, {});                                      //   and the rest; in it two walk-throughs at ground level,
-  box(104, -4, 115, 4, H4, { base: 4.2, sides: { e: 'fin', w: 'fin' } });   //   in line with the two southern courtyards (marked by a student)
-  box(104, 4, 115, 32, H4, {});
-  box(104, 32, 115, 40, H4, { base: 4.2, sides: { e: 'fin', w: 'fin' } });
-  box(104, 40, 115, 62, H4, {});
-  box(43, -48.5, 47, -47, H4, { wall: 'brick' });                      // west gallery, the same road passing under it
-  box(43, -47, 47, -31, H4, { base: 4.4 });
-  box(43, -31, 47, 3.5, H4, {});
-  box(43, 3.5, 47, 8.5, H4, { base: 4.2, sides: { e: 'fin', w: 'fin' } });    // doorway from the lawn into the courtyard (2024-08 still; canopy in buildSpecials)
-  box(43, 8.5, 47, 40.5, H4, {});
-  box(43, 40.5, 47, 45.5, H4, { base: 4.2, sides: { e: 'fin', w: 'fin' } });
-  box(43, 45.5, 47, 50, H4, {});
-  box(47, -23.5, 104, -12.5, H4, { id: 'T3' });                        // 教学楼 3, 2, 1: four floors
-  box(47, 13, 104, 24, H4, { id: 'T2' });
-  box(47, 50, 104, 62, H4, { id: 'T1' });
-  box(41, 50, 47, 62, 18.8, { wall: 'brick' });                        // stair tower the gate bridge lands on
-  box(47, -12.5, 54, 3, H4 + 1.5, { wall: 'brick', parapet: 0.7 });    // stair blocks stand a little above the bars
-  box(47, 24, 54, 40, H4 + 1.5, { wall: 'brick', parapet: 0.7 });
-  box(72, -11.5, 79, -3, 4.2, { wall: 'glass', roof: 'glass', parapet: 0.3 });
-  box(85, 33, 97, 39, 4.2, { wall: 'glass', roof: 'light', parapet: 0.3 });
+     floors, shifted -3.5 m & 11.5 m deep), the rest 16.7 m (four floors, shifted -2.8 m). */
+  box(43, -63.5, 104, -52.0, H5, { id: 'T4' });                        // 教学楼 4: five floors, flush with double-deck bridge & pond
+  box(104, -63.5, 115, -52.0, H5, {});                                 // its east end
+  box(104, -52.0, 115, -49.8, H4, { wall: 'brick' });                  // east spine, four floors: a pier,
+  box(104, -49.8, 115, -33.8, H4, { base: 4.4 });                      //   the bridge over the campus road (now aligned with the road bridge),
+  box(104, -33.8, 115, -6.8, H4, {});                                  //   and the rest; in it two walk-throughs at ground level,
+  box(104, -6.8, 115, 1.2, H4, { base: 4.2, sides: { e: 'fin', w: 'fin' } });   //   in line with the two southern courtyards (marked by a student)
+  box(104, 1.2, 115, 29.2, H4, {});
+  box(104, 29.2, 115, 37.2, H4, { base: 4.2, sides: { e: 'fin', w: 'fin' } });
+  box(104, 37.2, 115, 59.2, H4, {});
+  box(43, -52.0, 47, -49.8, H4, { wall: 'brick' });                    // west gallery, the same road passing under it
+  box(43, -49.8, 47, -33.8, H4, { base: 4.4 });
+  box(43, -33.8, 47, 0.7, H4, {});
+  box(43, 0.7, 47, 5.7, H4, { base: 4.2, sides: { e: 'fin', w: 'fin' } });      // doorway from the lawn into the courtyard (2024-08 still; canopy in buildSpecials)
+  box(43, 5.7, 47, 37.7, H4, {});
+  box(43, 37.7, 47, 42.7, H4, { base: 4.2, sides: { e: 'fin', w: 'fin' } });
+  box(43, 42.7, 47, 47.2, H4, {});
+  box(47, -26.3, 104, -15.3, H4, { id: 'T3' });                        // 教学楼 3, 2, 1: four floors
+  box(47, 10.2, 104, 21.2, H4, { id: 'T2' });
+  box(47, 47.2, 104, 59.2, H4, { id: 'T1' });
+  box(41, 47.2, 47, 59.2, 18.8, { wall: 'brick' });                    // stair tower the gate bridge lands on
+  box(47, -15.3, 54, 0.2, H4 + 1.5, { wall: 'brick', parapet: 0.7 });  // stair blocks stand a little above the bars
+  box(47, 21.2, 54, 37.2, H4 + 1.5, { wall: 'brick', parapet: 0.7 });
+  box(72, -14.3, 79, -5.8, 4.2, { wall: 'glass', roof: 'glass', parapet: 0.3 });
+  box(85, 30.2, 97, 36.2, 4.2, { wall: 'glass', roof: 'light', parapet: 0.3 });
   /* link between the library and the teaching comb, open at ground level */
-  box(33, -58, 43, -49, H5, { base: 7.8, wall: 'fin', sides: { e: 'fin', w: 'fin' }, roof: 'dark' });
+  box(33, -61.5, 43, -52.5, H5, { base: 7.8, wall: 'fin', sides: { e: 'fin', w: 'fin' }, roof: 'dark' });
 
-  /* 图书馆 (as filmed 2023-12): a south bar with a two-storey colonnade and four rows of windows above; behind it the
-     reading hall rises as a wedge (high at the west) whose west face is one big glass wall standing on a low turf terrace */
-  box(-47, -58, -31, -48, 8, { wall: 'brick', roof: 'none' });
-  box(-31, -58, 25, -48, 8, { wall: 'brick', sides: { s: 'col' }, roof: 'none' });
-  box(25, -58, 33, -48, 8, { wall: 'brick', roof: 'none' });
-  box(-47, -58, 33, -48, 20.9, { base: 8, vbase: 8, wall: 'slit', sides: { e: 'brick', w: 'brick' }, roof: 'dark', noBottom: true, parapet: 1.2 });
-  box(-47, -94, -31, -58, 20.9, { wall: 'slit', vbase: 8, roof: 'dark', parapet: 1.2 });
-  box(-31, -94, -22, -86, 20.9, { wall: 'slit', vbase: 8, roof: 'dark', parapet: 1.2 });
-  box(-31, -86, -22, -58, 12.8, { wall: 'slit', vbase: 8, roof: 'turf', parapet: 1.0 });
-  box(-22, -94, 33, -86, 20.9, { wall: 'slit', vbase: 8, roof: 'dark', parapet: 1.2 });
-  box(-22, -86, 33, -58, 20.9, { wall: 'slit', vbase: 8, sides: { w: 'cw' }, roof: 'dark', parapet: 1.2 });
-  box(33, -98, 55, -82.5, 8.4, { wall: 'brick', roof: 'green', parapet: 0.6 });      // two-storey annex with a planted roof
-  /* two-storey brick wing from the library past the clock tower to the 行政楼; its north end bridges the campus road on an arch */
-  box(-43.5, -40, -37.5, 4, 9.6, { wall: 'brick', fh: 9.6, roof: 'dark', parapet: 0.8 });          // passes the tower's west side and ends at the 行政楼
-  box(-43.5, -48, -37.5, -40, 9.6, { base: 5.8, wall: 'brick', fh: 9.6, roof: 'dark', parapet: 0.8, noBottom: true });
+  /* 图书馆 (as filmed 2023-12 & 2024-09, lean-corrected -3.5 m): south and north two-storey recessed entrance colonnades
+     (hollow below y=8; brick piers, recessed curtain walls, double doors and grand granite steps built in buildSpecials);
+     behind the south bar the reading hall rises as a wedge (high at the west) whose west face is one big glass wall. */
+  box(-47, -61.5, -31, -51.5, 8, { wall: 'brick', roof: 'none' });
+  box(-31, -61.5, 25, -55.3, 8, { wall: 'brick', roof: 'none' });      // recessed 3.8 m behind the south colonnade piers
+  box(25, -61.5, 33, -51.5, 8, { wall: 'brick', roof: 'none' });
+  box(-47, -61.5, 33, -51.5, 20.9, { base: 8, vbase: 8, wall: 'slit', sides: { e: 'brick', w: 'brick' }, roof: 'dark', parapet: 1.2 });
+  box(-47, -97.5, -31, -61.5, 20.9, { wall: 'slit', vbase: 8, roof: 'dark', parapet: 1.2 });
+  box(-31, -97.5, 25, -93.8, 20.9, { base: 8, vbase: 8, wall: 'slit', roof: 'dark', parapet: 1.2 });   // upper overhang over the north entrance colonnade
+  box(-31, -93.8, 25, -89.5, 20.9, { wall: 'slit', vbase: 8, sides: { n: 'brick' }, roof: 'dark', parapet: 1.2 });
+  box(25, -97.5, 33, -89.5, 20.9, { wall: 'slit', vbase: 8, roof: 'dark', parapet: 1.2 });
+  box(-31, -89.5, -22, -61.5, 12.8, { wall: 'slit', vbase: 8, roof: 'turf', parapet: 1.0 });
+  box(-22, -89.5, 33, -61.5, 20.9, { wall: 'slit', vbase: 8, sides: { w: 'cw' }, roof: 'dark', parapet: 1.2 });
+  box(33, -101.0, 55, -85.5, 8.4, { wall: 'brick', roof: 'green', parapet: 0.6 });      // two-storey annex with a planted roof
+  /* two-storey brick wing from the library (-51.5) past the clock tower (-12..-4) to the 行政楼 (1.8); its north end bridges the campus road on an arch */
+  box(-43.5, -43.5, -37.5, 1.8, 9.6, { wall: 'brick', fh: 9.6, roof: 'dark', parapet: 0.8 });
+  box(-43.5, -51.5, -37.5, -43.5, 9.6, { base: 5.8, wall: 'brick', fh: 9.6, roof: 'dark', parapet: 0.8, noBottom: true });
 
-  /* 科教中心 (the lettering on its south-east stair tower): two courtyard rings of FOUR storeys (16.7 m; counted on the
-     2023-12 orbit footage and measured on the 2024-09 fly-over), only the stair tower with the lettering stands higher.
-     (it is level with the library, to which a bridge at roof level joins it).
+  /* 科教中心 (the lettering on its south-east stair tower; lean-corrected -2.8 m, SE tower & link flush with library -51.5):
+     two courtyard rings of FOUR storeys (16.7 m), only the stair tower with the lettering stands higher (20.6 m).
      South ring = 实验楼, north ring = 科艺楼 with the observatory and the 演播厅 drum. On the west side the rings are
      closed by two low two-storey blocks; the middle bar runs on westward as an open undercroft over the campus road.
-     The 回廊 (marked by a student) is the passage under the northern low block, where the avenue from the pond comes through. */
-  box(-146, -60.3, -75, -50.3, H4, {});
-  box(-75, -60.3, -62, -48, H5, { wall: 'brick' });                               // stair tower with the lettering, level with the library roof
-  box(-62, -60, -47, -48, H5, { base: 15.8, wall: 'fin', roof: 'dark' });           // link to the library: one enclosed floor high up (walkways below: buildSpecials)
-  box(-74, -85, -62.6, -60.3, H4, { sides: { e: 'fin', w: 'fin' } });
-  box(-146.8, -96.2, -62.6, -85, H4, {});
-  box(-172.6, -96.2, -146.8, -85, H4, { base: 7.8 });                              // west tail on tall columns (built in buildSpecials)
-  box(-172.6, -96.2, -168.4, -85, 7.8, { wall: 'bplain', roof: 'none' });           // its solid west pier
-  box(-146.8, -85, -136.2, -60.3, KL, { sides: { e: 'fin', w: 'fin' }, equip: 3 });      // low block closing the 实验楼 court
-  box(-146.8, -120.3, -136.2, -115.4, KL, { sides: { e: 'fin', w: 'fin' } });              // low block between the two rings, in three parts:
-  box(-146.8, -115.4, -136.2, -108.9, KL, { base: 3.9, sides: { e: 'fin', w: 'fin' } });   //   the 回廊, where the avenue passes under its upper floor,
-  box(-146.8, -108.9, -136.2, -96.2, KL, { sides: { e: 'fin', w: 'fin' }, equip: 2 });     //   and 课间物语 on the ground floor south of it
-  box(-146.8, -131.2, -62.6, -120.3, H4, { roof: 'dark' });
-  box(-139.7, -164.5, -131.5, -131.2, H4, { sides: { e: 'fin', w: 'fin' } });
-  box(-74, -164.5, -62.5, -131.2, H4, { sides: { e: 'fin', w: 'fin' }, roof: 'atrium' });
-  box(-146, -175.5, -62.5, -164.5, H4, {});
-  box(-124, -164.5, -91, -150, 8.9, { roof: 'light' });
-  box(-91, -164.5, -74, -147, H3, { roof: 'dark', equip: 3 });
-  box(-131.5, -137, -126.5, -131.2, 20.3, { wall: 'glass', roof: 'light', parapet: 0.4 });     // glass stair tower in the courtyard
+     The 回廊 is the passage under the northern low block, where the avenue from the pond comes through. */
+  box(-146, -63.1, -75, -53.1, H4, {});
+  box(-75, -63.1, -62, -51.5, H5, { wall: 'brick' });                               // stair tower with the lettering, flush with the library south face
+  box(-62, -63.1, -47, -51.5, H5, { base: 15.8, wall: 'fin', roof: 'dark' });       // link to the library: one enclosed floor high up (walkways below: buildSpecials)
+  box(-74, -87.8, -62.6, -63.1, H4, { sides: { e: 'fin', w: 'fin' } });
+  box(-146.8, -99.0, -62.6, -87.8, H4, {});
+  box(-172.6, -99.0, -146.8, -87.8, H4, { base: 7.8 });                             // west tail on tall columns (built in buildSpecials)
+  box(-172.6, -99.0, -168.4, -87.8, 7.8, { wall: 'bplain', roof: 'none' });         // its solid west pier
+  box(-146.8, -87.8, -136.2, -63.1, KL, { sides: { e: 'fin', w: 'fin' }, equip: 3 });      // low block closing the 实验楼 court
+  box(-146.8, -123.1, -136.2, -118.2, KL, { sides: { e: 'fin', w: 'fin' } });              // low block between the two rings, in three parts:
+  box(-146.8, -118.2, -136.2, -111.7, KL, { base: 3.9, sides: { e: 'fin', w: 'fin' } });   //   the 回廊, where the avenue passes under its upper floor,
+  box(-146.8, -111.7, -136.2, -99.0, KL, { base: 3.9, sides: { e: 'fin', w: 'fin' }, equip: 2 }); // upper floor continuous over 课间物语
+  box(-145.9, -110.8, -136.2, -99.0, 3.9, { wall: 'bplain', roof: 'none' });               //   and 课间物语 ground floor recessed 0.9 m back under the overhang & 回廊 shade
+  box(-146.8, -99.9, -145.9, -99.0, 3.9, { wall: 'bplain', roof: 'none' });                //   SW corner brick pier framing the recessed café front
+  box(-146.8, -134.0, -62.6, -123.1, H4, { roof: 'dark' });
+  box(-139.7, -167.3, -131.5, -134.0, H4, { sides: { e: 'fin', w: 'fin' } });
+  box(-74, -167.3, -62.5, -134.0, H4, { sides: { e: 'fin', w: 'fin' }, roof: 'atrium' });
+  box(-146, -178.3, -62.5, -167.3, H4, {});
+  box(-124, -167.3, -91, -152.8, 8.9, { roof: 'light' });
+  box(-91, -167.3, -74, -149.8, H3, { roof: 'dark', equip: 3 });
+  box(-131.5, -139.8, -126.5, -134.0, 20.3, { wall: 'glass', roof: 'light', parapet: 0.4 });     // glass stair tower in the courtyard
 
-  /* clock tower: brick shaft, open roof deck behind a parapet with raised corners */
-  box(-37.5, -4, -29.5, 4, 11.7, { wall: 'bplain', roof: 'none' });
-  box(-37.5, -4, -29.5, 4, 37.7, { base: 11.7, vbase: 11.7, wall: 'tower', roof: 'none', noBottom: true });
-  box(-37.5, -4, -29.5, 4, 47.4, { base: 37.7, wall: 'bplain', roof: 'deck', parapet: 1.3, capCol: [222, 190, 176], noBottom: true });
+  /* clock tower (lean-corrected -8.0 m: now stands ~6 m north of the 行政楼, separated by trees as in reality) */
+  box(-37.5, -12, -29.5, -4, 11.7, { wall: 'bplain', roof: 'none' });
+  box(-37.5, -12, -29.5, -4, 37.7, { base: 11.7, vbase: 11.7, wall: 'tower', roof: 'none', noBottom: true });
+  box(-37.5, -12, -29.5, -4, 47.4, { base: 37.7, wall: 'bplain', roof: 'deck', parapet: 1.3, capCol: [222, 190, 176], noBottom: true });
 
-  /* 行政楼: the building between the clock tower and the gate, west of the lawn */
-  box(-90, 4, -30, 20, H3, { roof: 'dark', equip: 5, sides: { e: 'brick' } });      // its east end wall is plain brick with the lettering (2024 footage)
-  box(-96, 10, -90, 24, 15, { wall: 'brick' });
+  /* 行政楼 (lean-corrected -2.2 m): the building between the clock tower and the gate, west of the lawn */
+  box(-90, 1.8, -30, 17.8, H3, { roof: 'dark', equip: 5, sides: { e: 'brick' } });         // its east end wall is plain brick with the lettering (2024 footage)
+  box(-96, 7.8, -90, 21.8, 15, { wall: 'brick' });
 
-  /* gate bridge */
-  box(-45, 50, 41, 58.5, 14, { base: 10, wall: 'bridge', roof: 'salmon', parapet: 0.45 });
-  box(-49, 50, -45, 58.5, 14.6, { wall: 'brick' });
-  box(-18.8, 51.6, -14.8, 57, 10, { wall: 'bplain', roof: 'none' });
-  box(13.2, 51.6, 17.2, 57, 10, { wall: 'bplain', roof: 'none' });
+  /* gate bridge (-2.8 m): built with custom beveled west end, standing-seam metal roof, asymmetric piers & guardhouses in buildSpecials */
 
-  /* dormitories */
-  for (const [za, zb] of [[-204, -192.7], [-173, -162], [-141.7, -131.6]]) {
+  /* dormitories (lean-corrected -3.6 m; restores the real ~18 m gateway span to the canteen) */
+  for (const [za, zb] of [[-207.6, -196.3], [-176.6, -165.6], [-145.3, -135.2]]) {
     box(105, za, 152, zb, HD, { wall: 'dorm', roof: 'mid', heaters: 2, cap: 1 });
     box(168, za, 219.6, zb, HD, { wall: 'dorm', roof: 'mid', heaters: 1, cap: 1 });
   }
-  box(152, -198, 168, -141.7, 17.6, { wall: 'fin', sides: { n: 'brick', s: 'brick' }, equip: 6 });
+  box(152, -201.6, 168, -145.3, 17.6, { wall: 'fin', sides: { n: 'brick', s: 'brick' }, equip: 6 });
   /* in the south row the link is only one storey high: a low block flush with the dormitories' south face, with the 小卖部
      on its ground floor under a bracketed canopy. The brick gateway between it and the canteen is built in buildSpecials. */
-  box(152, -141.7, 168, SHOP_Z, 5.9, { wall: 'bplain', roof: 'dark', parapet: 0.7, equip: 2 });
-  box(174, -306, 210, -295, HD, { wall: 'dorm', roof: 'mid', heaters: 1, cap: 1 });
-  box(188, -271, 260, -261, HD, { wall: 'dorm', roof: 'mid', heaters: 2, cap: 1 });
-  box(174, -237, 289.5, -226.6, HD, { wall: 'dorm', roof: 'mid', heaters: 2, cap: 1 });
-  box(185, -295, 197, -287, 14, { wall: 'brick' });
-  box(203, -295, 207, -271, 17.6, { wall: 'glass', parapet: 0.5 });
-  box(188, -261, 197, -251.6, 17.6, { wall: 'brick' });
-  box(203, -261, 210, -237, 17.6, { wall: 'glass', parapet: 0.5 });
+  box(152, -145.3, 168, SHOP_Z, 5.9, { wall: 'bplain', roof: 'dark', parapet: 0.7, equip: 2 });
+  box(174, -309.6, 210, -298.6, HD, { wall: 'dorm', roof: 'mid', heaters: 1, cap: 1 });
+  box(188, -274.6, 260, -264.6, HD, { wall: 'dorm', roof: 'mid', heaters: 2, cap: 1 });
+  box(174, -240.6, 289.5, -230.2, HD, { wall: 'dorm', roof: 'mid', heaters: 2, cap: 1 });
+  box(185, -298.6, 197, -290.6, 14, { wall: 'brick' });
+  box(203, -298.6, 207, -274.6, 17.6, { wall: 'glass', parapet: 0.5 });
+  box(188, -264.6, 197, -255.2, 17.6, { wall: 'brick' });
+  box(203, -264.6, 210, -240.6, 17.6, { wall: 'glass', parapet: 0.5 });
 
-  /* canteen */
-  box(168, -84, 212, -53, 14.2, { fh: 4.37, sides: { n: 'glass' }, cap: 1 });         // panels and condensers: buildRoofs
-  box(168, -105, 212, -84, 9.84, { fh: 4.37, roof: 'light', parapet: 0.5 });          // roof terrace; its open frame: buildRoofs
-  box(212, -105, 219, -53, 14.2, { wall: 'brick', fh: 4.37, equip: 8, cap: 1 });
-  box(168, -116, 211, -105, 9, { fh: 3.95, roof: 'dark', equip: 3 });
+  /* canteen (lean-corrected -2.4 m; north annex north edge at -117.5; NW 3F stairwell headhouse on the roof terrace) */
+  box(168, -86.4, 212, -55.4, 14.2, { fh: 4.37, sides: { n: 'glass' }, cap: 1 });          // panels and condensers: buildRoofs
+  box(168, -107.4, 212, -86.4, 9.84, { fh: 4.37, roof: 'light', parapet: 0.5 });           // 3F roof terrace; doors, balustrade & canopies: buildSpecials
+  box(174.6, -107.4, 181.6, -101.6, 14.2, { base: 9.84, wall: 'brick', roof: 'dark', parapet: 0.6, cap: 1 }); // NW brick stairwell headhouse on the 3F terrace (2024 & 2026 aerials)
+  box(212, -107.4, 219, -55.4, 14.2, { wall: 'brick', fh: 4.37, equip: 8, cap: 1 });
+  box(168, -117.5, 211, -107.4, 9, { fh: 3.95, roof: 'dark', equip: 3 });
 
-  /* gymnasium halls with their podium terraces */
-  box(168.4, -33, 211.5, 9.5, 19, { wall: 'gym', roof: 'dark', parapet: 1.2, cap: 1 });        // sawtooth roofs: buildRoofs
-  box(223.8, -33, 293, 9.5, 19, { wall: 'gym', roof: 'dark', parapet: 1.2, cap: 1 });
-  box(211.5, -33, 223.8, 9.5, 9, { wall: 'glass', roof: 'light', parapet: 0.5 });
-  box(293, -33, 309, 9.5, 8, { wall: 'brick', roof: 'light' });
-  box(160, -38, 168.4, 9.5, 6, { wall: 'brick', roof: 'light', parapet: 0.9 });
-  box(160, 9.5, 293, 14, 6, { wall: 'brick', roof: 'light', parapet: 0.9 });
+  /* gymnasium halls (lean-corrected -3.2 m; 2023-12 DJI_0137/0138 & 2026-09 8K aerials):
+     cantilevered upper halls (y 7.4..19) with beveled terracotta undersides, recessed 1F glazed plinths,
+     open central courtyard + skybridge, east grand stepped granite plaza with 3 sunken stair slots,
+     and south/west elevated riverside promenades + sweeping exterior stairs (detailed in buildSpecials) */
+  box(168.4, -36.2, 211.5, 6.3, 19, { base: 7.4, vbase: 0, wall: 'gym', sides: { e: 'cw' }, roof: 'dark', parapet: 1.2, cap: 1, noBottom: true });
+  box(171.2, -33.8, 211.5, 4.1, 4.6, { wall: 'glass', roof: 'none' });
+  box(223.8, -36.2, 293, 6.3, 19, { base: 7.4, vbase: 0, wall: 'gym', roof: 'dark', parapet: 1.2, cap: 1, noBottom: true });
+  box(223.8, -33.8, 286.2, 4.1, 4.6, { wall: 'glass', roof: 'none' });
 
-  /* 蓝青学校 next door (same brick family) */
-  box(-15.5, -199, 72.5, -188.5, H5, { ctx: 1, cap: 1 });
-  box(-15.5, -244, -5, -199, H5, { ctx: 1, cap: 1 });
-  box(-5, -244, 72.5, -233.5, H5, { ctx: 1, cap: 1 });
-  box(58, -233.5, 72.5, -199, H5, { ctx: 1, cap: 1 });
-  box(3.5, -281, 92, -270, H5, { ctx: 1, cap: 1 });
-  box(3.5, -270, 22, -247, H5, { ctx: 1, cap: 1 });
-  box(50, -270, 64, -244, H5, { roof: 'dark', ctx: 1, cap: 1 });
-  box(57, -297, 65, -281, H4, { roof: 'dark', ctx: 1, cap: 1 });
-  box(57, -382, 92, -297, H4, { ctx: 1, cap: 1 });
+  /* 蓝青学校 next door (same brick family, lean-corrected -3.5 m / -2.8 m) */
+  box(-15.5, -202.5, 72.5, -192.0, H5, { ctx: 1, cap: 1 });
+  box(-15.5, -247.5, -5, -202.5, H5, { ctx: 1, cap: 1 });
+  box(-5, -247.5, 72.5, -237.0, H5, { ctx: 1, cap: 1 });
+  box(58, -237.0, 72.5, -202.5, H5, { ctx: 1, cap: 1 });
+  box(3.5, -284.5, 92, -273.5, H5, { ctx: 1, cap: 1 });
+  box(3.5, -273.5, 22, -250.5, H5, { ctx: 1, cap: 1 });
+  box(50, -273.5, 64, -247.5, H5, { roof: 'dark', ctx: 1, cap: 1 });
+  box(57, -299.8, 65, -284.5, H4, { roof: 'dark', ctx: 1, cap: 1 });
+  box(57, -384.8, 92, -299.8, H4, { ctx: 1, cap: 1 });
 }
 
 /* things that are not plain boxes */
@@ -171,9 +173,9 @@ function buildSpecials(G, scene, dyn) {
   /* a low fence drawn as a thin two-sided band */
   const fence = (pts, y0, y1, col) => { for (let i = 0; i < pts.length - 1; i++) { const a = pts[i], b = pts[i + 1]; G.misc.wall(a[0], a[1], b[0], b[1], y0, y1, 0, 1, 0, 1, col); G.misc.wall(b[0], b[1], a[0], a[1], y0, y1, 0, 1, 0, 1, col); } };
 
-  /* --- clock tower: raised corner piers, railing and loudspeakers on the roof deck, arched door facing the lawn --- */
+  /* --- clock tower (-8.0 m): raised corner piers, railing and loudspeakers on the roof deck, arched door facing the lawn --- */
   (function () {
-    const X0 = -37.5, X1 = -29.5, Z0 = -4, Z1 = 4, top = 47.4, deck = 46.1, pier = 2.1, ph = 1.5;
+    const X0 = -37.5, X1 = -29.5, Z0 = -12, Z1 = -4, ZC = -8, top = 47.4, deck = 46.1, pier = 2.1, ph = 1.5;
     const capC = C([222, 190, 176]), rail = C([150, 156, 160]), black = C([30, 30, 32]);
     for (const [x, z] of [[X0, Z0], [X1 - pier, Z0], [X0, Z1 - pier], [X1 - pier, Z1 - pier]]) {
       G.bplain.walls(x, z, x + pier, z + pier, top, top + ph, 4, 4);
@@ -188,14 +190,14 @@ function buildSpecials(G, scene, dyn) {
     // arched glazed door with a pale frame and steps, on the east face
     const fx = X1, frame = C([150, 160, 166]), glassC = C([46, 58, 66]), stoneC = C([188, 184, 176]);
     const door = (x, w, y0, yc, col) => {
-      G.misc.quad([x, y0, w], [x, y0, -w], [x, yc, -w], [x, yc, w], null, col);
+      G.misc.quad([x, y0, ZC + w], [x, y0, ZC - w], [x, yc, ZC - w], [x, yc, ZC + w], null, col);
       for (let k = 0; k < 10; k++) {
         const a0 = Math.PI * k / 10, a1 = Math.PI * (k + 1) / 10;
-        G.misc.tri([x, yc, 0], [x, yc + w * Math.sin(a1), w * Math.cos(a1)], [x, yc + w * Math.sin(a0), w * Math.cos(a0)], null, col);
+        G.misc.tri([x, yc, ZC], [x, yc + w * Math.sin(a1), ZC + w * Math.cos(a1)], [x, yc + w * Math.sin(a0), ZC + w * Math.cos(a0)], null, col);
       }
     };
     door(fx + 0.03, 1.45, 0.35, 3.3, frame); door(fx + 0.06, 1.2, 0.35, 3.3, glassC);
-    G.misc.box(fx, 0, -1.9, fx + 1.5, 0.35, 1.9, stoneC, stoneC, true);
+    G.misc.box(fx, 0, ZC - 1.9, fx + 1.5, 0.35, ZC + 1.9, stoneC, stoneC, true);
   })();
   const clockC = makeCanvas(256, 256), emblemC = makeCanvas(256, 256);
   drawClock(clockC, new Date()); drawEmblem(emblemC);
@@ -207,18 +209,18 @@ function buildSpecials(G, scene, dyn) {
   const dq = (mat, ax, az, bx, bz) => {
     const g = new Geo(); g.wall(ax, az, bx, bz, yc0, yc1, 0, 1, 0, 1); const m = g.mesh(mat, { cast: false }); scene.add(m); return m;
   };
-  dq(dyn.clockMat, -29.5 + e, 3, -29.5 + e, -3); dq(dyn.clockMat, -37.5 - e, -3, -37.5 - e, 3);
-  dq(embMat, -36.5, 4 + e, -30.5, 4 + e); dq(embMat, -30.5, -4 - e, -36.5, -4 - e);
+  dq(dyn.clockMat, -29.5 + e, -5, -29.5 + e, -11); dq(dyn.clockMat, -37.5 - e, -11, -37.5 - e, -5);
+  dq(embMat, -36.5, -4 + e, -30.5, -4 + e); dq(embMat, -30.5, -12 - e, -36.5, -12 - e);
 
-  /* --- library reading hall: a wedge rising from the main roof, high at the west where its face is all glass;
-         one white roof plane in five panels; sloping slate glazing on the turf terrace; big fans along the front --- */
+  /* --- library (-3.5 m): reading hall wedge; BOTH south (front) and north (back) recessed colonnades with tall brick piers,
+         glazed curtain walls, framed double glass entrance doors, dark granite mats and wide granite steps (2023-12 & 2024-09 footage) --- */
   (function () {
-    const x0 = -22, x1 = 21, z0 = -85, z1 = -60, yb = 19.7, yw = 30.6, ye = 22.4;
+    const x0 = -22, x1 = 21, z0 = -88.5, z1 = -63.5, yb = 19.7, yw = 30.6, ye = 22.4;
     const ys = x => yw + (ye - yw) * (x - x0) / (x1 - x0);
     G.bplain.quad([x0, yb, z1], [x1, yb, z1], [x1, ye, z1], [x0, yw, z1], [x0 / 4, yb / 4, x1 / 4, yb / 4, x1 / 4, ye / 4, x0 / 4, yw / 4]);
     G.bplain.quad([x1, yb, z0], [x0, yb, z0], [x0, yw, z0], [x1, ye, z0], [x1 / 4, yb / 4, x0 / 4, yb / 4, x0 / 4, yw / 4, x1 / 4, ye / 4]);
     G.bplain.wall(x1, z1, x1, z0, yb, ye, 0, (z1 - z0) / 4, yb / 4, ye / 4);
-    G.cw.wall(x0, z0, x0, z1, 20.9, yw, (z0 + 86) / 6, (z1 + 86) / 6, 20.9 / 6, yw / 6);
+    G.cw.wall(x0, z0, x0, z1, 20.9, yw, (z0 + 89.5) / 6, (z1 + 89.5) / 6, 20.9 / 6, yw / 6);
     const roofW = C([238, 238, 234]), seam = C([160, 162, 160]), rim = C([206, 206, 202]);
     G.misc.quad([x0, yw, z1], [x1, ye, z1], [x1, ye, z0], [x0, yw, z0], null, roofW);
     for (let k = 1; k < 5; k++) {
@@ -230,19 +232,72 @@ function buildSpecials(G, scene, dyn) {
         G.misc.quad([xa, ys(xa) + 0.06, zb], [xb, ys(xb) + 0.06, zb], [xb, ys(xb) + 0.06, zm], [xa, ys(xa) + 0.06, zm], null, glassD);
       }
     }
-    // the north face also stands on a two-storey glazed colonnade, like the entrance side
-    G.col.wall(33, -94.07, -31, -94.07, 0, 8, 0, 8, 0, 1);
     G.misc.quad([x0, yw, z1 + 0.35], [x1, ye, z1 + 0.35], [x1, ye, z1], [x0, yw, z1], null, rim);
     G.misc.quad([x0, yw, z0], [x1, ye, z0], [x1, ye, z0 - 0.35], [x0, yw, z0 - 0.35], null, rim);
     const slate = C([92, 110, 136]), sy0 = 11.8, sy1 = 15.6;
-    G.misc.quad([-31, sy1, -62], [-26.5, sy0, -62], [-26.5, sy0, -84], [-31, sy1, -84], null, slate);
-    G.misc.tri([-31, sy0, -62], [-26.5, sy0, -62], [-31, sy1, -62], null, slate);
-    G.misc.tri([-26.5, sy0, -84], [-31, sy0, -84], [-31, sy1, -84], null, slate);
+    G.misc.quad([-31, sy1, -65.5], [-26.5, sy0, -65.5], [-26.5, sy0, -87.5], [-31, sy1, -87.5], null, slate);
+    G.misc.tri([-31, sy0, -65.5], [-26.5, sy0, -65.5], [-31, sy1, -65.5], null, slate);
+    G.misc.tri([-26.5, sy0, -87.5], [-31, sy0, -87.5], [-31, sy1, -87.5], null, slate);
+
+    /* front (south) and back (north) recessed colonnades, glass double doors and grand granite steps */
+    const yP = 1.05, granS = C([184, 182, 176]), granT = C([216, 214, 208]), matC = C([54, 56, 62]);
+    const glDark = C([34, 46, 56]), mull = C([62, 66, 72]), frameL = C([188, 194, 198]), handle = C([228, 232, 234]), lob = C([24, 22, 24]);
+    const piers = [-19.8, -8.6, 2.6, 13.8];
+    const colonnade = (zFace, zGlass, out, zLand, zStepEnd) => {
+      const zMin = Math.min(zGlass, zLand), zMax = Math.max(zGlass, zLand);
+      G.misc.box(-31, 0, zMin, 25, yP, zMax, granS, granT, true);                                      // raised granite portico deck
+      for (let k = 0; k < 7; k++) {
+        const za = lerp(zLand, zStepEnd, k / 7), zb = lerp(zLand, zStepEnd, (k + 1) / 7), y = lerp(yP, 0, (k + 1) / 7);
+        G.misc.box(-31, 0, Math.min(za, zb), 25, Math.max(0.08, y), Math.max(za, zb), granS, granT, true);
+      }
+      // dark charcoal entrance apron in the central bay (DJI_0133.MP4@5s, photos/pond.jpg)
+      const m0 = Math.min(zGlass, zFace + out * 0.4), m1 = Math.max(zGlass, zFace + out * 0.4);
+      G.misc.top(-8.1, m0, 2.1, m1, yP + 0.02, 1, 1, matC);
+      // 4 freestanding brick piers along the outer line (5 wide bays) + planters at their feet
+      for (const px of piers) {
+        const zA = out > 0 ? zFace - 1.15 : zFace, zB = out > 0 ? zFace : zFace + 1.15;
+        G.bplain.walls(px - 0.52, zA, px + 0.52, zB, yP, 8.0, 4, 4);
+        G.misc.cyl(px, zFace + out * 0.45, 0.42, 0.34, yP, yP + 0.55, 8, C([138, 108, 86]), C([62, 104, 54]));
+        G.misc.cyl(px, zFace + out * 0.45, 0.65, 0.22, yP + 0.55, yP + 1.45, 7, C([72, 122, 58]), C([72, 122, 58]));
+      }
+      // recessed two-storey dark glass curtain wall with steel mullions
+      const zg = zGlass + out * 0.06;
+      if (out > 0) G.misc.wall(-31, zg, 25, zg, yP, 8.0, 0, 1, 0, 1, glDark);
+      else G.misc.wall(25, zg, -31, zg, yP, 8.0, 0, 1, 0, 1, glDark);
+      for (let x = -31; x <= 25.01; x += 2.24) G.misc.box(x - 0.04, yP, zg - 0.04, x + 0.04, 8.0, zg + 0.04, mull, mull, true);
+      for (const ym of [yP + 2.65, yP + 4.85, 7.85]) G.misc.box(-31, ym - 0.05, zg - 0.04, 25, ym + 0.05, zg + 0.04, mull, mull, false);
+      // framed glass double entrance doors: 3 pairs in the central bay + side doors in the outer bays
+      const dblDoor = (xa, xb, openPair) => {
+        const xm = (xa + xb) / 2, yd = yP + 2.55, zd = zg + out * 0.06;
+        if (out > 0) G.misc.wall(xa, zd, xb, zd, yP, yd, 0, 1, 0, 1, openPair ? lob : C([26, 36, 46]));
+        else G.misc.wall(xb, zd, xa, zd, yP, yd, 0, 1, 0, 1, openPair ? lob : C([26, 36, 46]));
+        for (const x of [xa, xm, xb]) G.misc.box(x - 0.05, yP, zd - 0.05, x + 0.05, yd, zd + 0.05, frameL, frameL, true);
+        G.misc.box(xa - 0.05, yd - 0.06, zd - 0.05, xb + 0.05, yd + 0.06, zd + 0.05, frameL, frameL, false);
+        if (!openPair) {
+          G.misc.box(xa + 0.06, yP + 1.12, zd - 0.04, xb - 0.06, yP + 1.24, zd + 0.04, C([184, 186, 178]), null, false);
+          for (const dx of [-0.14, 0.14]) G.misc.box(xm + dx - 0.025, yP + 0.9, zd + out * 0.03, xm + dx + 0.025, yP + 1.55, zd + out * 0.09, handle, handle, true);
+        } else {
+          // doors swung outward slightly (as in DJI_0133.MP4@5s)
+          for (const [hx, sg] of [[xa, 1], [xb, -1]]) {
+            const p0 = [hx, yP, zd], p1 = [hx + sg * 0.25, yP, zd + out * 0.95];
+            G.misc.wall(p0[0], p0[2], p1[0], p1[2], yP, yd, 0, 1, 0, 1, frameL);
+            G.misc.wall(p1[0], p1[2], p0[0], p0[2], yP, yd, 0, 1, 0, 1, frameL);
+          }
+        }
+      };
+      dblDoor(-6.8, -4.2, false); dblDoor(-4.0, -1.4, false); dblDoor(-1.2, 1.4, true);                 // main triple double-doors in the central bay
+      dblDoor(-27.2, -24.6, false); dblDoor(17.8, 20.4, false);                                        // secondary doors in east & west bays
+    };
+    colonnade(-51.5, -55.3, 1, -47.6, -44.8);                                                          // front (south) entrance facing central lawn
+    colonnade(-97.5, -93.8, -1, -101.2, -104.0);                                                       // back (north) entrance facing the pond
+    // north side 2nd-floor recessed brick balcony beam on west bays (visible in 2026 aerial)
+    G.bplain.walls(-31, -97.6, -8.6, -96.9, 4.3, 5.4, 4, 4);
+    G.misc.top(-31, -97.6, -8.6, -96.9, 5.4, 1, 1, C(PAL.cap));
   })();
 
-  /* --- observatory on the 科艺楼 roof: a golden geodesic ball sitting on a low drum --- */
+  /* --- observatory on the 科艺楼 roof (-2.8 m): a golden geodesic ball sitting on a low drum --- */
   (function () {
-    const cx = -79, cz = -125.2, ry = H4 - 1.1, r = 3.8;
+    const cx = -79, cz = -128.0, ry = H4 - 1.1, r = 3.8;
     G.misc.cyl(cx, cz, 3.1, 3.1, ry, ry + 0.7, 18, C([206, 204, 198]));
     const geo = new THREE.IcosahedronGeometry(r, 2);
     const dome = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: C([206, 170, 98]), metalness: 0.7, roughness: 0.34, flatShading: true }));
@@ -251,21 +306,21 @@ function buildSpecials(G, scene, dyn) {
     seams.position.copy(dome.position); seams.scale.setScalar(1.002); scene.add(seams);
   })();
 
-  /* --- under the bridge between the 科教中心 and the library (2023-12 footage): a three-storey void with tall brick columns
+  /* --- under the bridge between the 科教中心 and the library (-3.5 m, 2023-12 footage): a three-storey void with tall brick columns
          on its south side and two glass-railed walkways crossing it at the upper floors --- */
   (function () {
     const deck = C([196, 190, 180]), rail = C([150, 186, 190]);
-    for (const x of [-57.4, -52.4]) G.bplain.walls(x, -49.3, x + 0.9, -48.4, 0, 15.8, 4, 4);
+    for (const x of [-57.4, -52.4]) G.bplain.walls(x, -52.8, x + 0.9, -51.9, 0, 15.8, 4, 4);
     for (const y of [7.9, 11.8]) {
-      G.misc.box(-62, y - 0.35, -58.6, -47, y, -55.4, deck, deck, false);
-      G.misc.wall(-62, -55.4, -47, -55.4, y, y + 1.1, 0, 1, 0, 1, rail); G.misc.wall(-47, -55.4, -62, -55.4, y, y + 1.1, 0, 1, 0, 1, rail);
+      G.misc.box(-62, y - 0.35, -62.1, -47, y, -58.9, deck, deck, false);
+      G.misc.wall(-62, -58.9, -47, -58.9, y, y + 1.1, 0, 1, 0, 1, rail); G.misc.wall(-47, -58.9, -62, -58.9, y, y + 1.1, 0, 1, 0, 1, rail);
     }
   })();
 
-  /* --- 演播厅 (lettering on the building): a half-drum of perforated brick facing the pond; below it a crescent of
+  /* --- 演播厅 (-2.8 m, lettering on the building): a half-drum of perforated brick facing the pond; below it a crescent of
          dark stone steps, then the timber deck (painted on the ground) with a stone kerb, bollards and lamps at the water --- */
   (function () {
-    const cx = -62.5, cz = -152.3, r = 12.6, h = 12.6, seg = 28, A0 = -Math.PI / 2, A1 = Math.PI / 2;
+    const cx = -62.5, cz = -155.1, r = 12.6, h = 12.6, seg = 28, A0 = -Math.PI / 2, A1 = Math.PI / 2;
     const P = (Rr, t) => [cx + Rr * Math.cos(t), cz + Rr * Math.sin(t)];
     for (let k = 0; k < seg; k++) {
       const t0 = lerp(A0, A1, k / seg), t1 = lerp(A0, A1, (k + 1) / seg), a = P(r, t1), b = P(r, t0), u1 = (k + 1) / seg * 10, u0 = k / seg * 10;
@@ -297,9 +352,9 @@ function buildSpecials(G, scene, dyn) {
     for (const t of [-0.8, 0.35]) { const q = P(23.2, t); G.misc.cyl(q[0], q[1], 0.07, 0.07, 0, 3.6, 5, iron); G.misc.cyl(q[0], q[1], 0.3, 0.3, 3.6, 4.1, 8, lampC, lampC); }
   })();
 
-  /* --- the arch under the brick wing where the campus road passes (spandrels on both faces + pale soffit) --- */
+  /* --- the arch under the brick wing where the campus road passes (-3.5 m, spandrels on both faces + pale soffit) --- */
   (function () {
-    const xa = -43.5, xb = -37.5, za = -48, zb = -40, yTop = 5.8, n = 12, soffit = C([222, 218, 210]);
+    const xa = -43.5, xb = -37.5, za = -51.5, zb = -43.5, yTop = 5.8, n = 12, soffit = C([222, 218, 210]);
     const yA = z => 3.9 + 1.9 * Math.sin(Math.PI * (z - za) / (zb - za));
     for (let k = 0; k < n; k++) {
       const z0 = za + (zb - za) * k / n, z1 = za + (zb - za) * (k + 1) / n, y0 = yA(z0), y1 = yA(z1);
@@ -309,7 +364,7 @@ function buildSpecials(G, scene, dyn) {
     }
   })();
 
-  /* --- 校史馆 (school history museum): the grey-brick, grey-tiled T-shaped house in the west garden; red windows, a porch whose gable carries a red star --- */
+  /* --- 校史馆 (-1.0 m): the grey-brick, grey-tiled T-shaped house in the west garden; red windows, a porch whose gable carries a red star --- */
   (function () {
     const tile = C([100, 106, 114]), stoneC = C([176, 176, 172]), red = C([196, 34, 30]);
     const hip = (x0, z0, x1, z1, ye, yr) => {
@@ -325,10 +380,10 @@ function buildSpecials(G, scene, dyn) {
         G.misc.tri([x0, ye, z1], [x1, ye, z1], b, null, tile); G.misc.tri([x1, ye, z0], [x0, ye, z0], a, null, tile);
       }
     };
-    G.old.walls(-121, -41, -108, -24.5, 0, 4.2, 3.2, 4.2); hip(-121, -41, -108, -23, 4.2, 7.4);
-    G.old.walls(-135, -24.5, -92, -12, 0, 4.2, 3.2, 4.2); hip(-135, -24.5, -92, -12, 4.2, 7.8);
+    G.old.walls(-121, -42, -108, -25.5, 0, 4.2, 3.2, 4.2); hip(-121, -42, -108, -24, 4.2, 7.4);
+    G.old.walls(-135, -25.5, -92, -13, 0, 4.2, 3.2, 4.2); hip(-135, -25.5, -92, -13, 4.2, 7.8);
     // porch on the south side: gabled, the pediment faces the garden with a red star; red door
-    const px0 = -117.4, px1 = -111.6, pz0 = -12, pz1 = -8.2, pe = 3.7, pr = 5.6, xc = (px0 + px1) / 2;
+    const px0 = -117.4, px1 = -111.6, pz0 = -13, pz1 = -9.2, pe = 3.7, pr = 5.6, xc = (px0 + px1) / 2;
     G.old.walls(px0, pz0, px1, pz1, 0, pe, 3.2, 4.2);
     G.misc.quad([px0 - 0.35, pe, pz0], [px0 - 0.35, pe, pz1 + 0.4], [xc, pr, pz1 + 0.4], [xc, pr, pz0], null, tile);
     G.misc.quad([px1 + 0.35, pe, pz1 + 0.4], [px1 + 0.35, pe, pz0], [xc, pr, pz0], [xc, pr, pz1 + 0.4], null, tile);
@@ -342,61 +397,71 @@ function buildSpecials(G, scene, dyn) {
     }
     G.misc.quad([xc - 0.75, 0.3, pz1 + 0.04], [xc + 0.75, 0.3, pz1 + 0.04], [xc + 0.75, 2.5, pz1 + 0.04], [xc - 0.75, 2.5, pz1 + 0.04], null, C([170, 30, 28]));
     G.misc.box(px0 - 0.8, 0, pz1, px1 + 0.8, 0.3, pz1 + 1.6, stoneC, stoneC, true);
-    G.misc.box(-136, 0, -12, -91, 0.25, -10.6, stoneC, stoneC, true);
+    G.misc.box(-136, 0, -13, -91, 0.25, -11.6, stoneC, stoneC, true);
   })();
 
-  /* --- 课间物语, the 回廊 and the west garden. Sources: the 2024-09 fly-over (plan and heights), the 2026 MV (the terrace, the
-         capsule, the fields), and a student's markings: 课间物语 is the shop with the glass vestibule on the ground floor of the
-         low block; the terrace in the corner beside it is its own; the 回廊 is the passage through the block just north of it --- */
+  /* --- 课间物语, the 回廊 and the west garden (-2.8 m). Sources: 2024-09 fly-over, 2026 MV, student markings:
+         课间物语's white-framed glass door opens UNDER the shade of the 回廊 corridor / rust canopy (not protruding outside);
+         the curved timber café terrace sits immediately south of the passage, against the tail of the middle bar --- */
   (function () {
     const white = C([238, 238, 234]), dark = C([44, 46, 52]), rust = C([156, 90, 68]), glass = C([52, 62, 70]), tan = C([216, 198, 162]);
     const timber = C([190, 134, 84]), tile = C([178, 128, 104]), paveC = C([198, 194, 186]);
     /* the tail of the middle bar stands two storeys clear of the ground on pairs of tall brick columns; the campus road runs
        through the wide bay next to the main building. A rust-brown edge beam carries the floors above. */
-    for (const x of [-163.2, -157.2, -149.4]) for (const z of [-95.7, -86.4]) G.bplain.walls(x, z, x + 0.9, z + 0.9, 0, 7.8, 4, 4);
-    G.misc.box(-172.6, 7.0, -96.4, -146.8, 7.8, -96.2, rust, rust, false); G.misc.box(-172.6, 7.0, -85, -146.8, 7.8, -84.8, rust, rust, false);
+    for (const x of [-163.2, -157.2, -149.4]) for (const z of [-98.5, -89.2]) G.bplain.walls(x, z, x + 0.9, z + 0.9, 0, 7.8, 4, 4);
+    G.misc.box(-172.6, 7.0, -99.2, -146.8, 7.8, -99.0, rust, rust, false); G.misc.box(-172.6, 7.0, -87.8, -146.8, 7.8, -87.6, rust, rust, false);
     /* white capsule in the bay beside the solid west pier: a cylinder lying north–south, its round door face to the north */
-    const cx = -165.8, cy = 2.05, r = 1.85, zf = -97.4, zb = -92.2;
+    const cx = -165.8, cy = 2.05, r = 1.85, zf = -100.2, zb = -95.0;
     G.misc.tube([cx, cy, zf], [cx, cy, zb], r, 20, white, true);
     G.misc.tube([cx, cy, zf - 0.06], [cx, cy, zf], r * 0.9, 20, C([246, 246, 242]), true);
     G.misc.wall(cx + 0.36, zf - 0.08, cx - 0.36, zf - 0.08, 0.75, 2.75, 0, 1, 0, 1, dark);
     for (const [dx, dy] of [[-1.05, 2.7], [1.05, 2.7], [-1.05, 1.2], [1.05, 1.2]]) G.misc.wall(cx + dx + 0.22, zf - 0.08, cx + dx - 0.22, zf - 0.08, dy, dy + 0.4, 0, 1, 0, 1, dark);
     for (const z of [zf + 0.9, zb - 0.9]) G.misc.box(cx - 1.25, 0, z - 0.18, cx + 1.25, 0.55, z + 0.18, C([124, 126, 130]), null, true);
-    G.misc.box(-169.2, 0, -102.2, -161.2, 0.08, -96.2, paveC, paveC, true);
-    G.misc.box(-162.2, 0.08, -100.9, -162.1, 1.0, -100.8, dark, dark, true); G.misc.box(-162.5, 1.0, -100.95, -161.8, 1.45, -100.75, dark, dark, false);   // the little notice board
-    /* west face of the low block: the 回廊 passage under a rust canopy, the glass vestibule of 课间物语 beside it, shop glazing behind the terrace */
-    const fx = -146.8;
-    G.misc.box(fx - 3.0, 3.7, -115.4, fx, 4.05, -108.9, rust, C([126, 74, 58]), false);
-    G.misc.box(-136.2, 3.4, -115.4, -135.95, 3.9, -108.9, rust, rust, false);                                  // lintel on the avenue side
-    for (const z of [-115.4, -109.35]) for (const x of [fx, -136.65]) G.bplain.walls(x, z, x + 0.45, z + 0.45, 0, 3.9, 4, 4);   // jamb piers of the 回廊
-    const vx = fx - 2.5, vz0 = -108.7, vz1 = -106.5;
-    G.misc.box(vx, 0.18, vz0, fx, 2.7, vz1, glass, white, true);
-    G.misc.box(vx - 0.04, 2.7, vz0 - 0.04, fx, 3.0, vz1 + 0.04, white, white, false);
-    for (const [x, z] of [[vx - 0.04, vz0 - 0.04], [vx - 0.04, vz1 - 0.04], [fx - 0.1, vz0 - 0.04], [fx - 0.1, vz1 - 0.04]]) G.misc.box(x, 0.18, z, x + 0.08, 2.7, z + 0.08, white, white, true);
-    G.misc.box(vx - 0.04, 0.18, (vz0 + vz1) / 2 - 0.03, vx, 2.7, (vz0 + vz1) / 2 + 0.03, white, white, true);
-    G.misc.box(vx - 0.1, 3.0, vz0 - 0.1, vx - 0.02, 3.66, vz1 + 0.1, C([70, 46, 40]), C([70, 46, 40]), false);                       // sign board over the vestibule
-    G.misc.wall(fx - 0.06, -106.5, fx - 0.06, -97.2, 0.3, 3.1, 0, 1, 0, 1, glass);
-    for (let z = -106.5; z <= -97.19; z += 2.325) G.misc.box(fx - 0.13, 0.3, z - 0.05, fx - 0.06, 3.1, z + 0.05, white, white, true);
-    G.misc.box(fx - 0.13, 3.1, -106.5, fx - 0.06, 3.22, -97.2, white, white, false);
+    G.misc.box(-169.2, 0, -105.0, -161.2, 0.08, -99.0, paveC, paveC, true);
+    G.misc.box(-162.2, 0.08, -103.7, -162.1, 1.0, -103.6, dark, dark, true); G.misc.box(-162.5, 1.0, -103.75, -161.8, 1.45, -103.55, dark, dark, false);   // the little notice board
+    /* west face & shaded 回廊 of the low block: rust canopy over the passage; 课间物语's white-framed glass door & shopfront
+       are recessed 0.9 m back inside the building footprint beneath the 2F overhang and shaded 回廊 (zero protrusion or pier overlap) */
+    const fx = -146.8, rx = -145.9, zN = -118.2, zS = -111.7, rz = -110.8;
+    G.misc.box(fx - 2.6, 3.58, zN - 0.15, fx + 0.02, 3.92, zS + 0.15, rust, C([126, 74, 58]), false);            // rust canopy shading the 回廊 west mouth
+    for (const z of [zN + 0.2, zS - 0.2]) G.misc.cyl(fx - 2.35, z, 0.075, 0.075, 0, 3.58, 6, white, white);      // slender canopy posts
+    G.misc.box(-136.2, 3.4, zN, -135.95, 3.9, zS, rust, rust, false);                                            // lintel on the avenue side
+    G.bplain.walls(fx, zN, fx + 0.45, zN + 0.45, 0, 3.9, 4, 4);                                                  // north-west jamb pier of the 回廊
+    for (const z of [zN, zS - 0.45]) G.bplain.walls(-136.65, z, -136.2, z + 0.45, 0, 3.9, 4, 4);                 // east jamb piers on the avenue side
+    // pale stone threshold floor under the recessed overhang along both the 回廊 side and the terrace side
+    G.misc.box(fx, 0, zS, -139.6, 0.1, rz, paveC, paveC, true);
+    G.misc.box(fx, 0, rz, rx, 0.1, -99.9, paveC, paveC, true);
+    // north-facing recessed glass door & shopfront inside the shaded 回廊 (z = rz - 0.06, x = rx..-139.8)
+    const gx0 = rx, gx1 = -139.8, gz = rz - 0.06;
+    G.misc.wall(gx1, gz, gx0, gz, 0.1, 2.85, 0, 1, 0, 1, glass);                                                 // recessed entrance glazing facing north into 回廊
+    for (const x of [gx0, -144.4, -142.85, -141.3, gx1]) G.misc.box(x - 0.045, 0.1, gz - 0.05, x + 0.045, 2.85, gz + 0.06, white, white, true);
+    G.misc.box(gx0 - 0.05, 2.85, gz - 0.06, gx1 + 0.05, 2.98, gz + 0.06, white, white, false);                   // white transom bar
+    for (const dx of [-0.14, 0.14]) G.misc.box(-143.62 + dx - 0.02, 0.9, gz - 0.11, -143.62 + dx + 0.02, 1.55, gz - 0.05, white, white, true);   // double door handles
+    // dark sign board cleanly tucked inside the recess above the glass door (clear of every brick pier)
+    G.misc.box(-145.7, 2.98, gz - 0.08, -141.5, 3.64, gz + 0.04, C([66, 44, 38]), C([66, 44, 38]), false);
+    // west-facing recessed café glazing tucked 0.9 m back beneath the 2F overhang behind the south terrace
+    const wx = rx - 0.06;
+    G.misc.wall(wx, rz, wx, -100.0, 0.14, 2.85, 0, 1, 0, 1, glass);
+    for (let z = rz; z <= -99.99; z += 1.8) G.misc.box(wx - 0.05, 0.14, z - 0.045, wx + 0.05, 2.85, z + 0.045, white, white, true);
+    G.misc.box(wx - 0.06, 2.85, rz, wx + 0.05, 2.98, -100.0, white, white, false);
+    G.misc.box(wx - 0.06, 0.1, rz, wx + 0.05, 0.2, -100.0, white, white, false);
     /* the two terraces with their curved timber kerbs; the southern one, in the corner against the tail of the middle bar, is the café terrace:
        umbrellas over timber tables, a dark wall lettered HELLO at its south end, white letters "I ♥ YZZX" on the kerb */
-    const S = [[-152, -96.5], [fx, -96.5], [fx, -106.5], [-149.4, -107.8]].concat(arc(-149.4, -105.2, 2.6, -Math.PI / 2, -Math.PI, 7).slice(1));
+    const S = [[-152, -99.3], [rx, -99.3], [rx, -110.9], [-149.4, -110.9]].concat(arc(-149.4, -108.3, 2.6, -Math.PI / 2, -Math.PI, 7).slice(1));
     slab(S, 0, 0.2, timber, tile);
-    const N = arc(-148.8, -117.6, 2, Math.PI, Math.PI / 2, 5).concat([[fx, -115.6], [fx, -123.2]], arc(-148.8, -121.2, 2, -Math.PI / 2, -Math.PI, 5));
+    const N = arc(-148.8, -120.4, 2, Math.PI, Math.PI / 2, 5).concat([[fx, -118.4], [fx, -126.0]], arc(-148.8, -124.0, 2, -Math.PI / 2, -Math.PI, 5));
     slab(N, 0, 0.2, timber, tile);
-    umbrella(-149.5, -103.2, 1.7, tan); umbrella(-149.5, -99.6, 1.7, tan); umbrella(-148.9, -119.4, 1.6, tan);
+    umbrella(-149.5, -106.0, 1.7, tan); umbrella(-149.5, -102.4, 1.7, tan); umbrella(-148.9, -122.2, 1.6, tan);
     const tbl = C([150, 104, 70]);
-    for (const [x, z] of [[-149.5, -103.2], [-149.5, -99.6], [-148.9, -119.4]]) {
+    for (const [x, z] of [[-149.5, -106.0], [-149.5, -102.4], [-148.9, -122.2]]) {
       G.misc.box(x - 0.75, 0.9, z - 0.4, x + 0.75, 0.98, z + 0.4, tbl, tbl, false);
       for (const dz of [-0.75, 0.75]) G.misc.box(x - 0.7, 0.52, z + dz - 0.15, x + 0.7, 0.6, z + dz + 0.15, tbl, tbl, false);
       for (const dx of [-0.6, 0.6]) G.misc.box(x + dx - 0.04, 0.2, z - 0.8, x + dx + 0.04, 0.9, z + 0.8, C([60, 60, 64]), null, true);
     }
-    G.misc.box(-151.7, 0.2, -96.75, -147.4, 2.9, -96.5, C([62, 64, 70]), C([62, 64, 70]), true);
-    for (const x of [-147.75, -151.35]) for (let k = 0; k < 6; k++) G.misc.wall(x + 0.3 - (k % 2) * 0.33, -96.77, x + 0.03 - (k % 2) * 0.33, -96.77, 1.25 + (k >> 1) * 0.42, 1.6 + (k >> 1) * 0.42, 0, 1, 0, 1, white);
-    G.misc.cyl(-151.2, -104.2, 0.06, 0.06, 0.2, 3.4, 5, C([70, 72, 76])); G.misc.cyl(-151.2, -104.2, 0.34, 0.34, 3.4, 3.55, 10, white, white);
-    for (const [x, z] of [[-150.9, -98.2], [-151.2, -101.4]]) { G.misc.cyl(x, z, 0.26, 0.22, 0.2, 0.7, 8, white, C([70, 110, 60])); }
-    /* fields west of the road (2026 spring): rapeseed in flower, the fenced vegetable plot, brick paths (painted on the ground),
-       a pergola at the north end of the rapeseed and another beyond the plot */
+    G.misc.box(-151.7, 0.2, -99.55, -147.4, 2.9, -99.3, C([62, 64, 70]), C([62, 64, 70]), true);
+    for (const x of [-147.75, -151.35]) for (let k = 0; k < 6; k++) G.misc.wall(x + 0.3 - (k % 2) * 0.33, -99.57, x + 0.03 - (k % 2) * 0.33, -99.57, 1.25 + (k >> 1) * 0.42, 1.6 + (k >> 1) * 0.42, 0, 1, 0, 1, white);
+    G.misc.cyl(-151.2, -107.0, 0.06, 0.06, 0.2, 3.4, 5, C([70, 72, 76])); G.misc.cyl(-151.2, -107.0, 0.34, 0.34, 3.4, 3.55, 10, white, white);
+    for (const [x, z] of [[-150.9, -101.0], [-151.2, -104.2]]) { G.misc.cyl(x, z, 0.26, 0.22, 0.2, 0.7, 8, white, C([70, 110, 60])); }
+    /* fields west of the road (2026 spring, shifted -2.8 m with the tail/terraces): rapeseed, fenced vegetable plot, pergolas */
     const rr = mulberry32(2026);
     const rape = (x0, z0, x1, z1) => {
       const nx = Math.max(1, Math.round((x1 - x0) / 1.3)), nz = Math.max(1, Math.round((z1 - z0) / 1.3));
@@ -406,36 +471,116 @@ function buildSpecials(G, scene, dyn) {
         G.misc.box(xa + 0.08, 0.4, za + 0.08, xb - 0.08, h, zb - 0.08, C(mix([120, 158, 60], [196, 190, 56], t)), C(mix([170, 180, 56], [236, 214, 44], Math.min(1, t * 1.5))), true);
       }
     };
-    rape(-171.4, -121.6, -158.8, -102.9); rape(-163.4, -141.4, -157.6, -125.2); rape(-171.4, -132.8, -163.4, -125.2);
+    rape(-171.4, -124.4, -158.8, -105.7); rape(-163.4, -144.2, -157.6, -128.0); rape(-171.4, -135.6, -163.4, -128.0);
     const pick = C([74, 52, 44]);
-    fence([[-185.4, -121.8], [-174.4, -121.8], [-174.4, -102.8], [-185.4, -102.8], [-185.4, -121.8]], 0, 0.95, pick);
-    for (let x = -184.6; x < -174.6; x += 1.5) G.misc.box(x, 0, -121.2, x + 0.75, 0.14, -103.4, C([118, 96, 74]), C([104, 132, 76]), true);         // planted ridges
-    fence([[-171.5, -122], [-158.7, -122]], 0, 0.8, pick); fence([[-171.5, -125], [-163.4, -125]], 0, 0.8, pick);
-    pergola(-169.6, -139.6, -165.2, -134.6); pergola(-193.2, -103.8, -188.6, -99.2);
-    for (let k = 0; k < 9; k++) G.misc.box(-182.4 + k * 1.0, 0, -93.5 + k * 1.15, -181.7 + k * 1.0, 0.06, -93.0 + k * 1.15, paveC, paveC, true);       // stepping stones across the south-west lawn
+    fence([[-185.4, -124.6], [-174.4, -124.6], [-174.4, -105.6], [-185.4, -105.6], [-185.4, -124.6]], 0, 0.95, pick);
+    for (let x = -184.6; x < -174.6; x += 1.5) G.misc.box(x, 0, -124.0, x + 0.75, 0.14, -106.2, C([118, 96, 74]), C([104, 132, 76]), true);         // planted ridges
+    fence([[-171.5, -124.8], [-158.7, -124.8]], 0, 0.8, pick); fence([[-171.5, -127.8], [-163.4, -127.8]], 0, 0.8, pick);
+    pergola(-169.6, -142.4, -165.2, -137.4); pergola(-193.2, -106.6, -188.6, -102.0);
+    for (let k = 0; k < 9; k++) G.misc.box(-182.4 + k * 1.0, 0, -96.3 + k * 1.15, -181.7 + k * 1.0, 0.06, -95.8 + k * 1.15, paveC, paveC, true);       // stepping stones across the south-west lawn
   })();
 
-  /* --- canteen west front (cover photo DSC01715 of the school journal): the entrance is on the first floor at the south end
-         of the west face, level with the upper deck of the footbridge: a dark recess between brick piers; a grey canopy hangs
-         on four rods at the second-floor line, and above it is an open loggia with a brick-lattice balustrade --- */
+  /* --- stairs along the route from the library to 课间物语 & pond lakeside stepped terrace (2024-09 & 2023-12 footage):
+         1) lakeside white-granite steps along the pond south shore descending to the stone quay;
+         2) stepped transition terrace on the west side of the library north plaza leading down into the 林荫路 toward 回廊/课间物语;
+         3) granite entrance steps flanking the east end of the avenue into 实验楼 & 科艺楼 --- */
   (function () {
-    const grey = C([150, 152, 156]), dark = C([58, 46, 42]), lattice = C([196, 132, 112]), za = -62.4, zb = -53.7, f1 = 4.37, f2 = 8.74;
+    const granS = C([184, 182, 176]), granT = C([218, 216, 210]), darkS = C([148, 144, 138]), hedge = C([76, 128, 60]);
+    // 1) lakeside stone quay & square platforms stepping into the water, with 5 real 3D granite steps up to the promenade
+    const yQ = -0.55;
+    G.misc.box(-46, -1.7, -127.5, 76, yQ, -124.2, granS, granT, true);                                 // continuous stone quay along water's edge
+    for (const x of [11, 23, 35, 47]) G.misc.box(x, -1.7, -131.2, x + 6.5, yQ + 0.04, -127.4, granS, granT, true);
+    for (let k = 0; k < 5; k++) {
+      const za = lerp(-124.2, -121.6, k / 5), zb = lerp(-124.2, -121.6, (k + 1) / 5), y = lerp(yQ, 0.02, (k + 1) / 5);
+      G.misc.box(-44, yQ - 0.1, za, 74, y, zb, granS, granT, true);
+    }
+    // green planting terrace bands embedded along the lakeside steps (photos/pond.jpg)
+    for (const [xa, xb] of [[-41, -24], [-14, -5], [24, 38], [46, 60]]) G.misc.box(xa, -0.32, -123.6, xb, -0.02, -122.4, granS, hedge, true);
+    // 2) transition steps on the route from the library north plaza westward down into the 林荫路 toward 课间物语
+    //    (low raised terrace along the NW library corner with crisp east–west granite flights & cheek walls)
+    G.misc.box(-48.5, 0, -118.2, -45.2, 0.65, -104.0, granS, granT, true);
+    for (let k = 0; k < 5; k++) {
+      const xa = lerp(-51.8, -48.5, k / 5), xb = lerp(-51.8, -48.5, (k + 1) / 5), y = lerp(0.06, 0.65, (k + 1) / 5);
+      G.misc.box(xa, 0, -117.6, xb, y, -109.6, darkS, granT, true);                                    // main steps on the Library → 课间物语 walk
+    }
+    // low granite cheek walls framing the steps
+    for (const z of [-118.0, -109.6]) G.misc.box(-51.9, 0, z, -48.4, 0.72, z + 0.4, granS, granT, true);
+    // stepping down north from the raised NW terrace to the lakeside promenade
+    for (let k = 0; k < 4; k++) {
+      const za = lerp(-120.4, -118.2, k / 4), zb = lerp(-120.4, -118.2, (k + 1) / 4), y = lerp(0.06, 0.65, (k + 1) / 4);
+      G.misc.box(-48.5, 0, za, -45.2, y, zb, darkS, granT, true);
+    }
+    // 3) flanking entrance steps into 实验楼 (south) and 科艺楼 (north) at the east end of the avenue (v46_175 & v136_18)
+    for (let k = 0; k < 4; k++) {
+      const y = (k + 1) * 0.16;
+      G.misc.box(-69.5, 0, -102.2 + k * 0.55, -63.0, y, -101.65 + k * 0.55, darkS, granT, true);       // 实验楼 north steps
+      G.misc.box(-69.5, 0, -120.6 - k * 0.55, -63.0, y, -120.05 - k * 0.55, darkS, granT, true);       // 科艺楼 south steps
+    }
+  })();
+
+  /* --- canteen west front & 3rd-floor rooftop terrace (cover photo DSC01715 + 2024-09 & 2026-09 aerials, -2.4 m):
+         west front: 2F entrance at bridge level under a grey rod-hung canopy, 3F loggia with brick lattice above;
+         3F rooftop terrace (y = 9.84): tiled floor, glazed 3F south dining-hall doors with blue awning, NW brick stairwell
+         headhouse door (walk in to go down the stairs), NE east-wing glazed stairwell entrance, brick-lattice terrace parapet --- */
+  (function () {
+    const grey = C([150, 152, 156]), dark = C([58, 46, 42]), lattice = C([196, 132, 112]), za = -64.8, zb = -56.1, f1 = 4.37, f2 = 8.74;
     const piers = (y0, y1) => { for (const z of [za, (za + zb) / 2 - 0.25, zb - 0.5]) G.bplain.walls(167.6, z, 168.02, z + 0.5, y0, y1, 4, 4); };
     G.misc.wall(167.93, za, 167.93, zb, f1 + 0.05, f2 - 0.45, 0, 1, 0, 1, dark); piers(f1, f2 - 0.45);
     G.misc.box(164.5, f2 - 0.3, za - 0.4, 168, f2 - 0.05, zb + 0.4, grey, C([176, 178, 180]), false);
     for (const z of [za + 0.3, za + 3.1, zb - 3.1, zb - 0.3]) G.misc.tube([164.8, f2 - 0.05, z], [167.95, f2 + 2.6, z], 0.035, 4, white, false);
     G.misc.wall(167.93, za, 167.93, zb, f2 + 0.1, f2 + 3.5, 0, 1, 0, 1, dark);
     G.misc.wall(167.9, za, 167.9, zb, f2 + 0.1, f2 + 1.2, 0, 1, 0, 1, lattice); piers(f2 + 0.1, f2 + 3.5);
-    G.misc.wall(167.93, -60.2, 167.93, -54.6, 0.2, 3.3, 0, 1, 0, 1, dark);                       // ground floor: door of the lower walk, under the deck
+    G.misc.wall(167.93, -62.6, 167.93, -57.0, 0.2, 3.3, 0, 1, 0, 1, dark);                             // ground floor: door of the lower walk, under the deck
+
+    // 3rd-floor rooftop terrace (x: 168..212, z: -107.4..-86.4, y = 9.84)
+    const yT = 9.84, glC = C([38, 52, 64]), frC = C([210, 214, 216]), stepC = C([192, 188, 180]), blueC = C([62, 102, 168]), bkC = C(PAL.brick);
+    // tiled terrace floor pattern
+    for (let ix = 0; ix < 11; ix++) for (let iz = 0; iz < 5; iz++) {
+      const xa = lerp(168.8, 211.4, ix / 11), xb = lerp(168.8, 211.4, (ix + 1) / 11);
+      const z0 = lerp(-106.6, -86.6, iz / 5), z1 = lerp(-106.6, -86.6, (iz + 1) / 5);
+      if (xa < 181.8 && xb > 174.4 && z0 < -101.4) continue;                                           // under NW stairwell headhouse
+      G.misc.top(xa, z0, xb, z1, yT + 0.02, 1, 1, (ix + iz) & 1 ? C([184, 180, 174]) : C([172, 168, 162]));
+    }
+    // 3F south dining-hall glazed wall doors leading out onto the terrace (z = -86.4, facing north)
+    const terraceDoor = (xa, xb, zWall, outZ) => {
+      const xm = (xa + xb) / 2, yd = yT + 2.45, zd = zWall + outZ * 0.07;
+      if (outZ < 0) G.misc.wall(xb, zd, xa, zd, yT, yd, 0, 1, 0, 1, glC); else G.misc.wall(xa, zd, xb, zd, yT, yd, 0, 1, 0, 1, glC);
+      for (const x of [xa, xm, xb]) G.misc.box(x - 0.05, yT, zd - 0.06, x + 0.05, yd, zd + 0.06, frC, frC, true);
+      G.misc.box(xa - 0.06, yd - 0.06, zd - 0.06, xb + 0.06, yd + 0.06, zd + 0.06, frC, frC, false);
+      for (const dx of [-0.14, 0.14]) G.misc.box(xm + dx - 0.025, yT + 0.85, zd + outZ * 0.05, xm + dx + 0.025, yT + 1.45, zd + outZ * 0.1, white, white, true);
+      G.misc.box(xa - 0.25, yT, Math.min(zWall, zWall + outZ * 0.9), xb + 0.25, yT + 0.14, Math.max(zWall, zWall + outZ * 0.9), stepC, stepC, true);
+    };
+    terraceDoor(171.0, 173.8, -86.4, -1); terraceDoor(193.0, 195.8, -86.4, -1);                        // two 3F exit doors out to the terrace
+    // NW brick stairwell headhouse door (z = -101.6, facing south onto the terrace: walk in to go down the stairs)
+    terraceDoor(176.7, 179.5, -101.6, 1);
+    G.misc.box(176.2, yT + 2.55, -101.6, 180.0, yT + 2.75, -100.6, grey, grey, false);                 // small lintel over the stairwell door
+    // NE east-wing glazed stairwell entrance opening onto the terrace (x = 212, z: -106.2..-101.0, facing west; v46_36s)
+    G.misc.wall(211.92, -106.0, 211.92, -101.2, yT, yT + 3.1, 0, 1, 0, 1, glC);
+    for (let z = -106.0; z <= -101.19; z += 1.2) G.misc.box(211.86, yT, z - 0.04, 211.96, yT + 3.1, z + 0.04, frC, frC, true);
+    G.misc.box(211.86, yT + 2.45, -106.0, 211.96, yT + 2.55, -101.2, frC, frC, false);
+    G.misc.box(211.0, yT, -105.0, 212.0, yT + 0.14, -102.2, stepC, stepC, true);
+    // brick-lattice balustrade along the west and north edges of the 3F terrace
+    for (const [za2, zb2] of [[-106.7, -97.3], [-96.6, -86.6]]) {
+      G.misc.box(168.02, yT, za2, 168.42, yT + 1.05, zb2, lattice, C(PAL.cap), true);
+    }
+    for (const [xa2, xb2] of [[168.7, 174.6], [181.6, 197.0], [197.7, 211.3]]) {
+      G.misc.box(xa2, yT, -107.38, xb2, yT + 1.05, -106.98, bkC, C(PAL.cap), true);
+    }
+    // small blue arched awnings on the terrace (visible in crop59_canteen.jpg & v46_33s_dorm_canteen.jpg)
+    const awning = (xa, xb, za2, zb2) => {
+      const xm = (xa + xb) / 2, yA = yT + 2.35, yB = yT + 2.95;
+      G.canopy.quad([xa, yA, zb2], [xm, yB, zb2], [xm, yB, za2], [xa, yA, za2], null, blueC);
+      G.canopy.quad([xm, yB, zb2], [xb, yA, zb2], [xb, yA, za2], [xm, yB, za2], null, blueC);
+      for (const x of [xa + 0.1, xb - 0.1]) for (const z of [za2 + 0.1, zb2 - 0.1]) G.misc.cyl(x, z, 0.05, 0.05, yT, yA, 5, grey);
+    };
+    awning(170.2, 174.4, -88.2, -86.4); awning(199.2, 203.4, -107.0, -104.8); awning(203.8, 208.0, -107.0, -104.8);
   })();
 
-  /* --- the double-deck footbridge from 教学楼 4 to the canteen (same photo; position from satellite imagery). The upper deck,
-         paved in grey squares between glass balustrades, runs level with the canteen's first-floor entrance; the lower walk at
-         bank level lies between brick side walls pierced by white-trimmed arches. Two stair wells with glass rails open in the
-         upper deck. The deck is set against the canteen; the model's 教学楼 4 stands about 3.5 m too far south of it (roofs
-         traced from leaning satellite imagery), so the deck overhangs its north face. --- */
+  /* --- the double-deck footbridge from 教学楼 4 to the canteen (cover photo DSC01715 + lean-corrected alignment):
+         with both 教学楼 4 (-63.5..-52.0) and canteen (-86.4..-55.4) corrected for satellite lean, the 8.5 m bridge
+         (z -63.9..-55.4) meets the canteen's SW corner flush AND aligns cleanly with 教学楼 4's north face (-63.5) --- */
   (function () {
-    const X0 = 115, X1 = 168, Z0 = -61.6, Z1 = -53.1, yD = 4.4, tD = 0.45, top = yD + 0.32, T = 0.4;
+    const X0 = 115, X1 = 168, Z0 = -63.9, Z1 = -55.4, yD = 4.4, tD = 0.45, top = yD + 0.32, T = 0.4;
     const pvA = C([190, 190, 186]), pvB = C([174, 175, 172]), stoneE = C([150, 146, 140]), glassC = C([150, 186, 190]), trim = C([228, 224, 214]), dark = C([40, 38, 40]), soff = C([120, 112, 108]);
     const nx = 35, nz = 6, wells = [[12, 15, 4, 5, 1], [18, 22, 0, 1, -1]];           // stair wells in deck cells: [i0, i1, j0, j1, direction of descent]
     const cx = i => lerp(X0, X1, i / nx), cz = j => lerp(Z0 + T, Z1 - T, j / nz);
@@ -493,28 +638,23 @@ function buildSpecials(G, scene, dyn) {
       rail([[X0, (z + zi) / 2], [X1, (z + zi) / 2]], top);
     };
     sideWall(Z0, -1, X0 - 1, 149); sideWall(Z1, 1, 131, 149);
-    /* at 教学楼 4: the door under a glass canopy; a brick end wall closes the part of the deck that overhangs the building */
-    G.misc.wall(115.04, -53.9, 115.04, -57.2, yD, yD + 2.7, 0, 1, 0, 1, dark);
-    G.misc.box(115, yD + 3.5, -57.9, 118.4, yD + 3.6, -53.3, glassC, glassC, false);
-    for (const z of [-57.6, -55.6, -53.6]) G.misc.tube([118.2, yD + 3.6, z], [115.05, yD + 5.2, z], 0.03, 4, white, false);
-    G.bplain.walls(X0, Z0, X0 + T, -58, -1.9, top, 4, 4); G.misc.top(X0, Z0, X0 + T, -58, top, 1, 1, C(PAL.cap));
-    rail([[X0 + T / 2, Z0 + T / 2], [X0 + T / 2, -58]], top);
+    /* at 教学楼 4: the 2F door under a glass canopy; flush with 教学楼 4's east end wall */
+    G.misc.wall(115.04, -57.9, 115.04, -61.2, yD, yD + 2.7, 0, 1, 0, 1, dark);
+    G.misc.box(115, yD + 3.5, -61.9, 118.4, yD + 3.6, -57.3, glassC, glassC, false);
+    for (const z of [-61.6, -59.6, -57.6]) G.misc.tube([118.2, yD + 3.6, z], [115.05, yD + 5.2, z], 0.03, 4, white, false);
     for (const [x, z] of [[120, Z0 + 1.1], [128, Z1 - 1.1], [141, Z0 + 1.1], [152, Z1 - 1.1], [158, Z0 + 1.1], [164, Z1 - 1.1]]) {
       G.misc.cyl(x, z, 0.36, 0.3, yD, yD + 0.55, 8, C([150, 108, 88]), C([70, 100, 58]));
       G.misc.cyl(x, z, 0.5, 0.12, yD + 0.55, yD + 1.45, 7, C([78, 124, 62]), C([78, 124, 62]));
     }
   })();
 
-  /* --- dormitory gate and 小卖部. Sources: the 2024-09 and 2026-09 fly-overs; a student marked the shop on the 2026 frame.
-         Between the dormitories and the canteen the campus road passes under a low brick gateway: a wide segmental arch
-         with a rust-brown fascia topped by white steel brackets, a side passage north of it and a narrow one south of it.
-         The same canopy runs west along the low block that closes the dormitory row, where the 小卖部 is, and south along
-         the canteen's west face. (The gap is about 19 m in reality; the model's blocks, traced from satellite roofs, leave
-         15.6 m, so the gateway is slightly compressed.) --- */
+  /* --- dormitory gate and 小卖部 (lean-corrected: SHOP_Z = -135.2, canteen N annex = -117.5 -> realistic 17.7 m span).
+         女寝入口 shifted slightly west to the east end of 公寓楼 2 (x 147.8..150.6); 小卖部 fills the low block;
+         男寝入口 at the east end under the north bay of the gateway. --- */
   (function () {
     const rust = C([156, 90, 68]), rustD = C([126, 74, 58]), glass = C([50, 62, 72]), frame = C([214, 216, 212]), soffit = C([208, 202, 192]), doorC = C([36, 34, 36]);
-    const X0 = 167.4, X1 = 175.4, ZN = SHOP_Z, ZS = -116, top = 5.9, roof = 5.2, T = 0.45, cap = C(PAL.cap);
-    const zP = [ZN, -131.0, -127.9, -127.1, -118.6, -117.8, ZS];        // end pier | side passage | pier | arch | pier | narrow passage
+    const X0 = 167.4, X1 = 175.4, ZN = SHOP_Z, ZS = -117.5, top = 5.9, roof = 5.2, T = 0.45, cap = C(PAL.cap);
+    const zP = [ZN, -134.5, -130.7, -129.8, -119.8, -118.9, ZS];        // end pier | side passage (3.8m) | pier | wide arch (10m) | pier | narrow passage (1.4m)
     const zA = zP[3], zB = zP[4], spring = 3.0, rise = 1.0, band = 4.55, lintel = 3.1;
     const yArch = z => spring + rise * Math.sin(Math.PI * (z - zA) / (zB - zA));
     for (const k of [0, 2, 4]) for (const x of [X0, X1 - 0.9]) G.bplain.walls(x, zP[k], x + 0.9, zP[k + 1], 0, top, 4, 4);
@@ -543,112 +683,446 @@ function buildSpecials(G, scene, dyn) {
     }
     G.roofDark.top(X0 + T, ZN, X1 - T, ZS, roof, 16);
     G.misc.bottom(X0 + T, ZN, X1 - T, ZS, 4.62, soffit);
-    G.bplain.walls(173.2, -129.4, 174.9, -119.6, roof, roof + 0.9, 4, 4); G.misc.top(173.4, -129.2, 174.7, -119.8, roof + 0.7, 1, 1, C([64, 66, 72]));       // brick upstand along the east side of the roof
-    /* the low block that closes the dormitory row: glazed shopfront with a pale sign band, the canopy and its brackets */
+    G.bplain.walls(173.2, -132.4, 174.9, -121.0, roof, roof + 0.9, 4, 4); G.misc.top(173.4, -132.2, 174.7, -121.2, roof + 0.7, 1, 1, C([64, 66, 72]));       // brick upstand along the east side of the roof
+    /* the low block that closes the dormitory row: glazed shopfront of 小卖部 across the low block, the canopy and its brackets */
     const zf = SHOP_Z + 0.06;
-    G.misc.wall(156, zf, 166.9, zf, 0.25, 2.95, 0, 1, 0, 1, glass);
-    for (let x = 156; x <= 166.91; x += 2.18) G.misc.box(x - 0.05, 0.25, zf, x + 0.05, 2.95, zf + 0.06, frame, frame, true);
-    G.misc.box(156, 1.02, zf, 166.9, 1.1, zf + 0.05, frame, frame, false);
-    G.misc.wall(156.6, zf + 0.02, 166.3, zf + 0.02, 2.98, 3.42, 0, 1, 0, 1, C([228, 224, 212]));
-    /* dormitory entrances (marked by a student): the women's at the west end of the block, the men's at the east end, a door
-       of the east dormitory reached under the north bay of the gateway */
+    G.misc.wall(153.2, zf, 166.8, zf, 0.25, 2.95, 0, 1, 0, 1, glass);
+    for (let x = 153.2; x <= 166.81; x += 2.2667) G.misc.box(x - 0.05, 0.25, zf, x + 0.05, 2.95, zf + 0.06, frame, frame, true);
+    G.misc.box(153.2, 1.02, zf, 166.8, 1.1, zf + 0.05, frame, frame, false);
+    G.misc.wall(153.8, zf + 0.02, 166.2, zf + 0.02, 2.98, 3.42, 0, 1, 0, 1, C([228, 224, 212]));
+    /* dormitory entrances: 女寝入口 shifted slightly left to the east end of 公寓楼 2 (x 147.8..150.6); 男寝入口 under the gateway's north bay */
     const door = (xa, xb) => {
       G.misc.wall(xa, zf, xb, zf, 0, 2.7, 0, 1, 0, 1, doorC);
       for (const x of [xa - 0.1, xb]) G.misc.box(x, 0, zf, x + 0.1, 2.8, zf + 0.08, frame, frame, true);
       G.misc.box(xa - 0.1, 2.7, zf, xb + 0.1, 2.8, zf + 0.08, frame, frame, false);
       G.misc.box(xa - 0.4, 0, zf, xb + 0.4, 0.15, zf + 1.2, C([188, 184, 176]), C([198, 194, 186]), true);
     };
-    door(152.6, 155.2); door(169.7, 173.1);
+    door(147.8, 150.6); door(169.7, 173.1);
+    G.misc.box(147.4, 2.82, SHOP_Z, 151.0, 2.96, SHOP_Z + 0.95, C([150, 152, 156]), C([176, 178, 180]), false);      // slim canopy over 女寝入口 below 2F balcony
     G.misc.box(152, 3.5, SHOP_Z, X0, 4.15, SHOP_Z + 1.5, rust, rustD, false);
     brackets(152.5, SHOP_Z + 0.02, X0 - 0.4, SHOP_Z + 0.02, 0, 1, 4.15, 1.15, 1.25, 0.5);
     // the canopy carries on south along the west face of the canteen as far as its entrance; a brick lattice panel next to the gateway
-    G.misc.box(166.55, 3.5, ZS, 168, 4.15, -66.4, rust, rustD, false);
-    brackets(167.98, ZS + 0.4, 167.98, -66.8, -1, 0, 4.15, 1.15, 1.25, 0.5);
-    G.perf.wall(167.94, -115.5, 167.94, -108.3, 0.4, 3.3, 0, 1.8, 0.1, 0.825);
+    G.misc.box(166.55, 3.5, ZS, 168, 4.15, -68.8, rust, rustD, false);
+    brackets(167.98, ZS + 0.4, 167.98, -69.2, -1, 0, 4.15, 1.15, 1.25, 0.5);
+    G.perf.wall(167.94, -117.0, 167.94, -109.8, 0.4, 3.3, 0, 1.8, 0.1, 0.825);
     // lamp post with two heads on the paving south of the road
     const iron = C([70, 72, 78]), lampC = C([240, 240, 234]);
-    G.misc.cyl(163, -119.9, 0.08, 0.08, 0, 4.6, 6, iron);
-    for (const dx of [-0.55, 0.55]) { G.misc.box(163 + Math.min(0, dx), 4.5, -119.95, 163 + Math.max(0, dx), 4.58, -119.85, iron, iron, false); G.misc.cyl(163 + dx, -119.9, 0.24, 0.24, 4.3, 4.5, 8, lampC, lampC); }
+    G.misc.cyl(163, -121.4, 0.08, 0.08, 0, 4.6, 6, iron);
+    for (const dx of [-0.55, 0.55]) { G.misc.box(163 + Math.min(0, dx), 4.5, -121.45, 163 + Math.max(0, dx), 4.58, -121.35, iron, iron, false); G.misc.cyl(163 + dx, -121.4, 0.24, 0.24, 4.3, 4.5, 8, lampC, lampC); }
     /* small prefab kiosk east of the gateway, off the corner of the canteen */
-    G.misc.box(211.6, 0, -120.2, 215.4, 2.9, -113.8, C([224, 142, 100]), C([92, 118, 168]), true);
+    G.misc.box(211.6, 0, -121.7, 215.4, 2.9, -115.3, C([224, 142, 100]), C([92, 118, 168]), true);
   })();
 
-  /* --- on the lawns (2024–2026 footage): the stone sundial near the library, the pair of relief walls east of the 校史馆 --- */
+  /* --- lotus-pond garden square (DJI_0132@76s & DJI_20260928095458_0062@12s): stone equatorial sundial on a stepped
+         square pedestal beside the lawn bed & white landscape boulder + manicured hedges; relief walls east of 校史馆 --- */
   (function () {
-    const stone = C([206, 202, 192]), bronze = C([58, 50, 44]), sx = -6, sz = -33;
-    G.misc.box(sx - 0.8, 0, sz - 0.8, sx + 0.8, 0.9, sz + 0.8, stone, stone, true);
-    G.misc.tube([sx, 1.95, sz + 0.087], [sx, 2.05, sz - 0.087], 1.2, 20, stone, true);          // dial in the equatorial plane
-    G.misc.tube([sx, 1.5, sz + 0.87], [sx, 2.5, sz - 0.87], 0.04, 5, bronze, false);              // gnomon towards the pole
+    const stone = C([216, 214, 206]), stoneD = C([184, 182, 174]), bronze = C([58, 50, 44]), hedge = C([62, 108, 50]);
+    const sx = 123.8, sz = -108.5;                                                               // exact position verified in 0062@12s & 0132@76s
+    G.misc.box(sx - 1.1, 0, sz - 1.1, sx + 1.1, 0.28, sz + 1.1, stoneD, stone, true);            // lower stepped plinth
+    G.misc.box(sx - 0.75, 0.28, sz - 0.75, sx + 0.75, 1.15, sz + 0.75, stone, stone, true);      // square pedestal
+    G.misc.tube([sx, 2.2, sz + 0.1], [sx, 2.32, sz - 0.1], 1.15, 20, stone, true);               // equatorial stone dial tilted at ~30°N latitude
+    G.misc.tube([sx, 1.75, sz + 0.85], [sx, 2.75, sz - 0.85], 0.04, 5, bronze, false);           // polar gnomon needle
+    // sculpted white garden boulder in the adjacent square lawn bed & trimmed rectangular boxwood hedges (0132@76s)
+    G.misc.box(115.6, 0.04, -104.2, 120.2, 1.15, -101.8, C([226, 222, 212]), C([234, 230, 220]), true);
+    G.misc.box(116.4, 1.15, -103.8, 119.5, 1.65, -102.2, C([232, 228, 218]), C([240, 236, 228]), true);
+    G.misc.box(125.2, 0, -109.2, 130.6, 0.65, -104.2, hedge, C([72, 120, 56]), true);            // square hedge east of sundial
+    G.misc.box(125.2, 0, -114.6, 130.6, 0.55, -112.2, hedge, C([72, 120, 56]), true);            // narrow hedge bar north-east of sundial
     for (const zc of [-24, -18.8]) {
       G.misc.box(-66.3, 0, zc - 1.6, -65.7, 3.6, zc + 1.6, stone, stone, true);
       G.misc.box(-65.7, 1.2, zc - 0.9, -65.58, 2.7, zc + 0.9, bronze, bronze, true);
     }
   })();
 
-  /* --- gate: fence line under the bridge, guard house, name plate --- */
+  /* --- South Gate (-2.8 m, DSC00298..0301, DJI_0132, DJI_0140, photos/gate.jpg):
+         sleek terracotta-panel clad overhead beam (y 7.6..10.2) with a beveled diagonal west abutment and champagne-gold
+         standing-seam double-slope roof; asymmetric supports (wide east-center sign pier with circular school emblem &
+         vertical Chinese/English lettering + slender west-center cylindrical terracotta column + east pier against T1);
+         west brick slit-window guardhouse, east dark-navy sentry tent + pedestrian turnstile canopy + SE guard pavilion,
+         continuous silver vertical-picket security fence/sliding gates, and 6 brick-edged plaza tree planters --- */
   (function () {
-    const steel = C([132, 136, 142]);
-    for (let x = -14.4; x < 13; x += 0.9) G.misc.box(x, 0, 57.6, x + 0.12, 1.5, 57.75, steel, null, true);
-    G.misc.box(-14.6, 1.4, 57.6, 13, 1.5, 57.75, steel, null, true); G.misc.box(-14.6, 0.25, 57.6, 13, 0.35, 57.75, steel, null, true);
-    for (const [a, b] of [[-45, -18.8], [17.2, 41]]) { for (let x = a + 0.6; x < b; x += 1.1) G.misc.box(x, 0, 57.6, x + 0.1, 2.1, 57.72, steel, null, true); G.misc.box(a, 2.0, 57.6, b, 2.12, 57.72, steel, null, true); }
-    G.misc.box(37, 0, 62, 43, 3.2, 68, C(shade(PAL.brick, -0.05)), C(PAL.roof), true);
-    // blue canopy tent
-    G.misc.box(25, 2.3, 58.6, 31, 2.5, 64, C([36, 74, 160]), null, false);
-    for (const [x, z] of [[25.1, 58.7], [30.8, 58.7], [25.1, 63.8], [30.8, 63.8]]) G.misc.box(x, 0, z, x + 0.1, 2.3, z + 0.1, steel, null, true);
-    G.misc.quad([25, 2.5, 64], [31, 2.5, 64], [28, 3.5, 61.3], [28, 3.5, 61.3], null, C([44, 86, 178]));
-    G.misc.quad([31, 2.5, 58.6], [25, 2.5, 58.6], [28, 3.5, 61.3], [28, 3.5, 61.3], null, C([44, 86, 178]));
-    G.misc.quad([31, 2.5, 64], [31, 2.5, 58.6], [28, 3.5, 61.3], [28, 3.5, 61.3], null, C([40, 80, 170]));
-    G.misc.quad([25, 2.5, 58.6], [25, 2.5, 64], [28, 3.5, 61.3], [28, 3.5, 61.3], null, C([40, 80, 170]));
+    const terra = C([166, 102, 78]), terraD = C([138, 82, 62]), seamC = C([116, 68, 52]), soffit = C([144, 86, 66]);
+    const roofG = C([224, 198, 162]), roofR = C([192, 166, 134]), steel = C([158, 164, 170]), steelD = C([116, 122, 128]);
+    const navy = C([38, 60, 108]), navyL = C([50, 76, 130]), darkG = C([34, 42, 48]), plinth = C([92, 90, 88]);
+    const zN = 47.2, zS = 55.7, zM = (zN + zS) / 2, yB = 7.6, yT = 10.2, yR = 10.85, xE = 41.0, xWN = -45.5, xWS = -51.2;
+
+    // 1) Overhead cantilevered gate bridge with diagonal/beveled west end matching 日丽东路
+    G.misc.quad([xWS, yB, zS], [xE, yB, zS], [xE, yT, zS], [xWS, yT, zS], null, terra);                           // south fascia
+    G.misc.quad([xE, yB, zN], [xWN, yB, zN], [xWN, yT, zN], [xE, yT, zN], null, terra);                           // north fascia
+    G.misc.quad([xWN, yB, zN], [xWS, yB, zS], [xWS, yT, zS], [xWN, yT, zN], null, terraD);                        // diagonal west fascia
+    G.misc.quad([xWN, yB, zN], [xE, yB, zN], [xE, yB, zS], [xWS, yB, zS], null, soffit);                          // underside soffit
+    // terracotta cladding horizontal & vertical joint reveals along the beam (DSC00299)
+    G.misc.box(xWS, yB + 1.25, zS - 0.04, xE, yB + 1.32, zS + 0.04, seamC, seamC, false);
+    G.misc.box(xWN, yB + 1.25, zN - 0.04, xE, yB + 1.32, zN + 0.04, seamC, seamC, false);
+    G.misc.box(xWS, yT - 0.14, zS - 0.05, xE, yT + 0.06, zS + 0.08, terraD, terraD, false);                       // top drip trim
+    G.misc.box(xWN, yT - 0.14, zN - 0.08, xE, yT + 0.06, zN + 0.05, terraD, terraD, false);
+    for (let x = -44; x <= 40; x += 2.6) {
+      G.misc.box(x - 0.025, yB, zS - 0.02, x + 0.025, yT, zS + 0.035, seamC, null, false);
+      G.misc.box(x - 0.025, yB, zN - 0.035, x + 0.025, yT, zN + 0.02, seamC, null, false);
+    }
+    // champagne-gold standing-seam double-slope metal roof (DJI_0132@16s)
+    const xWM = (xWN + xWS) / 2;
+    G.misc.quad([xWS + 0.3, yT, zS - 0.3], [xE, yT, zS - 0.3], [xE, yR, zM], [xWM + 0.3, yR, zM], null, roofG);
+    G.misc.quad([xE, yT, zN + 0.3], [xWN + 0.3, yT, zN + 0.3], [xWM + 0.3, yR, zM], [xE, yR, zM], null, roofG);
+    G.misc.tri([xWN + 0.3, yT, zN + 0.3], [xWS + 0.3, yT, zS - 0.3], [xWM + 0.3, yR, zM], null, roofR);
+    G.misc.box(xWM + 0.3, yR - 0.04, zM - 0.1, xE, yR + 0.08, zM + 0.1, roofR, roofR, false);
+    for (let x = -44; x <= 40; x += 1.8) {
+      G.misc.tube([x, yT + 0.04, zS - 0.35], [x, yR + 0.03, zM], 0.03, 4, roofR, false);
+      G.misc.tube([x, yT + 0.04, zN + 0.35], [x, yR + 0.03, zM], 0.03, 4, roofR, false);
+    }
+    // diagonal terracotta west end abutment descending to the ground
+    G.misc.quad([xWN, 0, zN], [xWS, 0, zS], [xWS, yB, zS], [xWN, yB, zN], null, terraD);
+    G.misc.quad([xWS + 2.8, 0, zS], [xWN + 2.8, 0, zN], [xWN + 2.8, yB, zN], [xWS + 2.8, yB, zS], null, terra);
+    G.misc.quad([xWS, 0, zS], [xWS + 2.8, 0, zS], [xWS + 2.8, yB, zS], [xWS, yB, zS], null, terra);
+    G.misc.quad([xWN + 2.8, 0, zN], [xWN, 0, zN], [xWN, yB, zN], [xWN + 2.8, yB, zN], null, terra);
+
+    // 2) Asymmetric structural supports (DSC00299, DSC00301, DJI_0132)
+    // Wide east-center monolithic sign pier (x: 13.0..17.8, z: 48.8..54.5, y: 0..7.6)
+    G.misc.box(12.95, 0, 48.75, 17.85, 0.24, 54.55, plinth, plinth, true);
+    G.misc.box(13.0, 0.24, 48.8, 17.8, yB, 54.5, terra, terra, true);
+    for (let y = 1.1; y < yB - 0.2; y += 0.92) G.misc.box(12.97, y, 48.77, 17.83, y + 0.04, 54.53, seamC, null, false);
+    // Circular silver/white School Emblem high on the sign pier's south face (DSC00299)
+    const geC = makeCanvas(256, 256); drawGateEmblem(geC);
+    const geT = toTex(geC, { repeat: false }), geG = new Geo();
+    geG.wall(14.55, 54.58, 16.25, 54.58, 6.25, 7.95, 0, 1, 0, 1);
+    const geM = geG.mesh(new THREE.MeshBasicMaterial({ map: geT, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 }), { cast: false, receive: false });
+    geM.renderOrder = 2; scene.add(geM);
+    // Slender west-center cylindrical terracotta column (x = -18.4, z = 51.6, r = 0.88 m) — NO lettering!
+    G.misc.cyl(-18.4, 51.6, 0.96, 0.96, 0, 0.24, 18, plinth, plinth);
+    G.misc.cyl(-18.4, 51.6, 0.88, 0.88, 0.24, yB, 20, terraD, terraD);
+    // East end pier abutting 教学楼 1 stair tower
+    G.misc.box(38.2, 0, 48.8, 41.0, yB, 54.5, terraD, terraD, true);
+
+    // 3) West brick guardhouse tucked under the west span (DSC00301 far left)
+    G.bplain.walls(-44.5, 49.0, -34.2, 54.4, 0, 3.85, 4, 4);
+    G.misc.top(-44.5, 49.0, -34.2, 54.4, 3.85, 1, 1, C(PAL.roof));
+    for (let x = -43.4; x <= -38.0; x += 1.05) G.misc.wall(x, 54.44, x + 0.42, 54.44, 0.7, 3.1, 0, 1, 0, 1, darkG); // tall narrow vertical slit windows
+    G.misc.wall(-36.8, 54.44, -35.0, 54.44, 0, 2.55, 0, 1, 0, 1, darkG);                                          // guardhouse entry door
+
+    // 4) East security sentry tent, pedestrian turnstile canopy & SE driveway guard pavilion (DSC00299, DJI_0132)
+    G.misc.box(17.9, 0, 51.8, 20.8, 2.55, 54.4, navy, navyL, true);                                               // dark-navy sentry booth next to sign pier
+    G.misc.wall(18.7, 54.43, 20.0, 54.43, 1.05, 1.95, 0, 1, 0, 1, C([170, 154, 126]));                            // small window on sentry tent
+    // arched dark-navy pedestrian entry canopy over student turnstile lanes (x: 24.4..33.4)
+    for (let k = 0; k < 6; k++) {
+      const a0 = k / 6, a1 = (k + 1) / 6, z0c = lerp(50.4, 54.4, a0), z1c = lerp(50.4, 54.4, a1);
+      const y0c = 2.45 + 0.52 * Math.sin(Math.PI * a0), y1c = 2.45 + 0.52 * Math.sin(Math.PI * a1);
+      G.canopy.quad([24.4, y0c, z0c], [33.4, y0c, z0c], [33.4, y1c, z1c], [24.4, y1c, z1c], null, navyL);
+    }
+    for (const x of [24.5, 28.9, 33.3]) for (const z of [50.5, 54.3]) G.misc.cyl(x, z, 0.05, 0.05, 0, 2.45, 5, steelD);
+    for (let x = 25.4; x <= 32.6; x += 1.4) G.misc.box(x - 0.14, 0, 51.6, x + 0.14, 1.02, 52.8, steel, steel, true); // face-recognition turnstile bollards
+    // SE driveway guardhouse beside 教学楼 1
+    G.bplain.walls(35.8, 57.6, 41.4, 63.2, 0, 3.3, 4, 4);
+    G.misc.box(35.4, 3.25, 57.2, 41.8, 3.55, 63.6, C([96, 98, 104]), C(PAL.roof), false);
+    G.misc.wall(35.76, 58.6, 35.76, 62.2, 0.8, 2.7, 0, 1, 0, 1, darkG);
+
+    // 5) Continuous silver vertical-picket security fence & electric sliding gates (z = 51.8, DSC00299/301)
+    const picketRun = (xa, xb, h) => {
+      for (let x = xa + 0.25; x < xb - 0.15; x += 0.42) G.misc.box(x - 0.03, 0.08, 51.75, x + 0.03, h, 51.85, steel, null, true);
+      for (const y of [0.16, h * 0.52, h - 0.06]) G.misc.box(xa, y, 51.73, xb, y + 0.08, 51.87, steel, steel, false);
+      for (const x of [xa, xb]) G.misc.box(x - 0.08, 0, 51.68, x + 0.08, h + 0.12, 51.92, steelD, steelD, true);
+    };
+    picketRun(-34.2, -19.3, 2.35);                                                                                // west section
+    picketRun(-17.5, -2.2, 2.35); picketRun(-2.2, 13.0, 2.35);                                                    // central sliding gates
+    picketRun(20.8, 24.4, 2.35); picketRun(33.4, 38.2, 2.35);                                                     // east pedestrian wings
+
+    // 6) 6 brick-edged square tree planters lining the South Plaza walkways (DJI_0132@16s, photos/gate.jpg)
+    const soil = C([78, 106, 56]);
+    for (const x of [-20.5, 22.5]) for (const z of [66, 77, 88]) {
+      G.misc.box(x - 1.25, 0, z - 1.25, x + 1.25, 0.48, z + 1.25, C(PAL.brick), soil, true);
+      G.misc.top(x - 1.0, z - 1.0, x + 1.0, z + 1.0, 0.5, 1, 1, soil);
+    }
   })();
 
-  /* --- stadium grandstands (as filmed): tiers on a brick building with arched openings at the back, under a row of
-         white membrane vaults hung from white masts; the middle west stand stands taller --- */
-  const stand = (xF, xB, z0, z1, o) => {
-    o = Object.assign({ yE: 9.8, rise: 1.2, bay: 5.2, back: 9.2, arcade: true }, o || {});
-    const dir = Math.sign(xB - xF), n = 6, yF = 1.5, yB = Math.min(6.3, o.back - 2.9), seat = C([222, 200, 188]), riser = C([196, 176, 166]);
-    const face = (xa, xb, y0, y1) => dir > 0 ? G.bplain.wall(xa, z0, xa, z1, y0, y1, 0, (z1 - z0) / 4, y0 / 4, y1 / 4) : G.bplain.wall(xa, z1, xa, z0, y0, y1, 0, (z1 - z0) / 4, y0 / 4, y1 / 4);
-    face(xF, 0, 0, yF);
-    for (let k = 0; k < n; k++) {
-      const xa = xF + (xB - xF) * k / n, xb = xF + (xB - xF) * (k + 1) / n, y = yF + (yB - yF) * k / n, y2 = yF + (yB - yF) * (k + 1) / n;
-      G.misc.top(Math.min(xa, xb), z0, Math.max(xa, xb), z1, y, 1, 1, seat);
-      if (dir > 0) G.misc.wall(xb, z0, xb, z1, y, y2, 0, 1, 0, 1, riser); else G.misc.wall(xb, z1, xb, z0, y, y2, 0, 1, 0, 1, riser);
-    }
-    // the stand building behind the top tier: brick, its outer face opened by one tall arch per bay
-    const xo = xB + dir * 1.6, xw0 = Math.min(xB, xo), xw1 = Math.max(xB, xo), H = o.back;
-    G.misc.top(xw0, z0, xw1, z1, H, 1, 1, C(PAL.cap));
-    if (dir < 0) G[o.arcade ? 'arcade' : 'bplain'].wall(xo, z0, xo, z1, 0, H, 0, (z1 - z0) / (o.arcade ? 5.2 : 4), 0, o.arcade ? 1 : H / 4);
-    else G[o.arcade ? 'arcade' : 'bplain'].wall(xo, z1, xo, z0, 0, H, 0, (z1 - z0) / (o.arcade ? 5.2 : 4), 0, o.arcade ? 1 : H / 4);
-    G.bplain.wall(xw1, z0, xw0, z0, 0, H, 0, 0.4, 0, H / 4);
-    G.bplain.wall(xw0, z1, xw1, z1, 0, H, 0, 0.4, 0, H / 4);
-    if (dir < 0) G.bplain.wall(xB, z1, xB, z0, yB, H, 0, (z1 - z0) / 4, yB / 4, H / 4);
-    else G.bplain.wall(xB, z0, xB, z1, yB, H, 0, (z1 - z0) / 4, yB / 4, H / 4);
-    for (const z of [z0, z1]) {
-      const s = z === z0 ? -1 : 1, zz = z + s * 0.01;
-      const a = [xF, 0, zz], b = [xB, 0, zz], c = [xB, yB + 1.1, zz], d = [xF, yF + 1.1, zz];
-      if ((dir > 0) === (s > 0)) G.bplain.quad(a, b, c, d, [0, 0, 3, 0, 3, 1.8, 0, 0.6]); else G.bplain.quad(b, a, d, c, [0, 0, 3, 0, 3, 0.6, 0, 1.8]);
-    }
-    // canopy: one white membrane vault per bay, springing from a low valley line, slightly raised at the back
-    const steel = C([226, 228, 230]), m = Math.max(2, Math.round((z1 - z0) / o.bay)), cx0 = xB + dir * 0.4, cx1 = xF - dir * 2.8, seg = 8;
-    for (let k = 0; k < m; k++) {
-      const za = z0 + (z1 - z0) * k / m, zb = z0 + (z1 - z0) * (k + 1) / m;
-      for (let j = 0; j < seg; j++) {
-        const t0 = j / seg, t1 = (j + 1) / seg, y0 = o.yE + o.rise * Math.sin(Math.PI * t0), y1 = o.yE + o.rise * Math.sin(Math.PI * t1);
-        const zA = lerp(za, zb, t0), zB = lerp(za, zb, t1);
-        G.canopy.quad([cx0, y0 + 0.9, zA], [cx1, y0, zA], [cx1, y1, zB], [cx0, y1 + 0.9, zB], null, white);
-      }
-      // mast at each valley, with a stay to the front edge
-      G.misc.tube([xB, H, za], [xB, o.yE + o.rise + 2.6, za], 0.14, 6, steel, false);
-      G.misc.tube([xB, o.yE + o.rise + 2.6, za], [cx1, o.yE + 0.05, za], 0.04, 4, steel, false);
-    }
-    G.misc.tube([xB, H, z1], [xB, o.yE + o.rise + 2.6, z1], 0.14, 6, steel, false);
-    G.misc.tube([cx1, o.yE, z0], [cx1, o.yE, z1], 0.1, 6, steel, false);
-  };
-  stand(284.2, 273.4, -182, -157); stand(284.2, 273.4, -151, -125, { yE: 11.2, rise: 1.7, back: 10.4 }); stand(284.2, 273.4, -120, -95);
-  /* --- east side of the field (2026-09-28 nadir still): the 风雨跑道, a straight of running lanes under a long white membrane
-         canopy of twenty vaults (it is not a stand); in front of it the rostrum with the three flagpoles behind it; the
-         long-jump runways and their pits are painted on the ground. The big screen stands outside the north bend. --- */
+  /* --- Gymnasium / 体育中心 (-3.2 m, DJI_0137, DJI_0138, 8K 0059, photos/gym.jpg, photos/teach.jpg):
+         1) 45° beveled terracotta-brick undersides below both cantilevered halls (y 4.6..7.4);
+         2) continuous elevated granite podium promenade (y = 4.6 m) wrapping west, south, central courtyard & east landing;
+         3) East Grand Stepped Granite Plaza (x 294.5..313.5, 16 wide steps) cut by 3 brick-walled sunken staircases
+            (including the dramatic NE angled retaining wall descending into the recessed 1F east entrance);
+         4) South Riverside Promenade with SW & SE sweeping exterior ramp-staircases and a small waterfront brick landing;
+         5) Central Open Courtyard between West & East Halls: 2 sunken landscaped lightwells, diagonal elevated skybridge,
+            courtyard stairs, and West Hall's 3F glass curtain wall lobby;
+         6) North exterior staircase (rising along East Hall north face) + recessed 1F glazed lobbies & double doors,
+            and West terrace with NW wide exterior granite steps descending to the campus road --- */
   (function () {
-    const steel = C([226, 228, 230]), x0 = 389.5, x1 = 401.5, z0 = -199, z1 = -67, bays = 20, yE = 5.0, rise = 1.25, seg = 8, lift = 0.5;
+    const terra = C(shade(PAL.brick, -0.02)), terraD = C(shade(PAL.brick, -0.1)), capC = C(PAL.cap);
+    const granT = C([216, 214, 208]), granM = C([198, 196, 190]), granS = C([166, 164, 158]), darkP = C([94, 96, 100]);
+    const glDark = C([34, 48, 58]), railG = C([158, 190, 194]), steel = C([202, 206, 210]), frame = C([214, 218, 220]);
+    const yP = 4.6, yH = 7.4;
+
+    // 1) Beveled trapezoidal terracotta undersides (connecting 1F plinth y=4.6 to cantilevered hall y=7.4)
+    const bevel = (xi0, zi0, xi1, zi1, xo0, zo0, xo1, zo1) => {
+      G.misc.quad([xi0, yP, zi1], [xi1, yP, zi1], [xo1, yH, zo1], [xo0, yH, zo1], null, terra);                   // south chamfer
+      G.misc.quad([xi1, yP, zi0], [xi0, yP, zi0], [xo0, yH, zo0], [xo1, yH, zo0], null, terra);                   // north chamfer
+      if (xo1 > xi1 + 0.05) G.misc.quad([xi1, yP, zi1], [xi1, yP, zi0], [xo1, yH, zo0], [xo1, yH, zo1], null, terraD); // east chamfer
+      if (xi0 > xo0 + 0.05) G.misc.quad([xi0, yP, zi0], [xi0, yP, zi1], [xo0, yH, zo1], [xo0, yH, zo0], null, terraD); // west chamfer
+    };
+    bevel(171.2, -33.8, 211.5, 4.1, 168.4, -36.2, 211.5, 6.3);                                                    // West Hall cantilevered hull
+    bevel(223.8, -33.8, 286.2, 4.1, 223.8, -36.2, 293.0, 6.3);                                                    // East Hall cantilevered hull
+
+    // Helper: glazed glass railing along a polyline at height y0
+    const gRail = (pts, y0, h) => {
+      h = h || 1.05;
+      for (let i = 0; i < pts.length - 1; i++) {
+        const a = pts[i], b = pts[i + 1];
+        G.misc.wall(a[0], a[1], b[0], b[1], y0, y0 + h, 0, 1, 0, 1, railG);
+        G.misc.wall(b[0], b[1], a[0], a[1], y0, y0 + h, 0, 1, 0, 1, railG);
+        G.misc.tube([a[0], y0 + h + 0.03, a[1]], [b[0], y0 + h + 0.03, b[1]], 0.035, 4, steel, false);
+      }
+    };
+    // Helper: recessed glass entrance doors along north/east 1F plinths
+    const gymDoors = (xa, xb, z, outZ) => {
+      const yd = 3.2, zd = z + outZ * 0.08;
+      if (outZ < 0) G.misc.wall(xb, zd, xa, zd, 0, yd, 0, 1, 0, 1, glDark); else G.misc.wall(xa, zd, xb, zd, 0, yd, 0, 1, 0, 1, glDark);
+      const n = Math.max(2, Math.round((xb - xa) / 2.0));
+      for (let k = 0; k <= n; k++) { const x = lerp(xa, xb, k / n); G.misc.box(x - 0.045, 0, zd - 0.05, x + 0.045, yd, zd + 0.05, frame, frame, true); }
+      G.misc.box(xa - 0.05, yd - 0.06, zd - 0.06, xb + 0.05, yd + 0.06, zd + 0.06, frame, frame, false);
+    };
+    gymDoors(178, 204, -33.8, -1); gymDoors(230, 260, -33.8, -1); gymDoors(272, 285, -33.8, -1);                  // north 1F shaded lobby entrances
+    // 2F podium-level glazed doors opening from the East Hall onto the east grand landing
+    G.misc.wall(286.3, 1.5, 286.3, -24.0, yP, yP + 3.0, 0, 1, 0, 1, glDark);
+    for (let z = -24.0; z <= 1.51; z += 2.55) G.misc.box(286.24, yP, z - 0.05, 286.36, yP + 3.0, z + 0.05, frame, frame, true);
+
+    // 2) Continuous elevated granite podium decks (y = 4.6 m): West promenade, South riverside promenade, East upper landing
+    // West terrace (x 160.5..171.2, z -36.2..12.2): solid brick riverside base + dark service lane + pale granite outer border
+    G.bplain.walls(160.5, -36.2, 171.2, 12.2, 0, yP, 4, 4);
+    G.misc.top(160.5, -36.2, 171.2, 12.2, yP, 1, 1, granT);
+    G.misc.top(163.5, -33.5, 168.5, 6.0, yP + 0.02, 1, 1, darkP);                                                 // dark paved strip seen in DJI_0132@85s
+    G.bplain.walls(160.5, -36.2, 161.0, 12.2, yP, yP + 0.85, 4, 4); G.misc.top(160.5, -36.2, 161.0, 12.2, yP + 0.85, 1, 1, capC);
+    // NW wide exterior granite stairs descending from west podium (y=4.6) northward to campus road (y=0)
+    for (let k = 0; k < 12; k++) {
+      const zb = lerp(-36.2, -41.4, k / 12), za = lerp(-36.2, -41.4, (k + 1) / 12), y = lerp(yP, 0, (k + 1) / 12);
+      G.misc.box(160.8, 0, za, 168.4, Math.max(0.15, y), zb, granS, (k & 1) ? granT : granM, true);
+    }
+    G.bplain.walls(160.5, -41.4, 160.95, -36.2, 0, yP + 0.4, 4, 4);
+
+    // South riverside promenade (x 171.2..294.5, z 4.1..12.2, y = 4.6 m)
+    G.bplain.walls(171.2, 4.1, 294.5, 12.2, 0, yP, 4, 4);
+    G.misc.top(171.2, 4.1, 294.5, 12.2, yP, 1, 1, granT);
+    G.bplain.walls(160.5, 11.75, 294.5, 12.2, yP, yP + 0.9, 4, 4); G.misc.top(160.5, 11.75, 294.5, 12.2, yP + 0.9, 1, 1, capC);
+    gRail([[161.0, 11.7], [294.5, 11.7]], yP + 0.9, 0.35);
+    // SW sweeping exterior ramp-staircase along south promenade (x 166..206, descending westward, photos/teach.jpg)
+    const rampStair = (xHi, xLo, z0, z1, n) => {
+      const dir = Math.sign(xLo - xHi);
+      for (let k = 0; k < n; k++) {
+        const xa = lerp(xHi, xLo, k / n), xb = lerp(xHi, xLo, (k + 1) / n), y = lerp(yP, 0, (k + 1) / n);
+        G.misc.box(Math.min(xa, xb), 0, z0, Math.max(xa, xb), Math.max(0.15, y), z1, granS, (k & 1) ? granT : granM, true);
+        // angled brick parapet wall along the south outer edge of the ramp/staircase
+        G.misc.box(Math.min(xa, xb), Math.max(0, y), z1 - 0.38, Math.max(xa, xb), Math.max(0.45, y + 0.92), z1, terra, capC, true);
+      }
+      // top landing notch into south promenade
+      G.misc.box(Math.min(xHi, xHi - dir * 2.5), yP - 0.1, z0 - 0.3, Math.max(xHi, xHi - dir * 2.5), yP + 0.02, z1, granS, granT, true);
+    };
+    rampStair(206.0, 166.0, 12.2, 15.8, 20);                                                                      // SW sweeping stair/ramp (photos/teach.jpg)
+    rampStair(246.0, 294.5, 12.2, 15.8, 22);                                                                      // SE sweeping stair/ramp (DJI_0138@20s/27s)
+    // small riverside brick-stepped viewing landing at the canal edge (DJI_0138@20.6s left)
+    for (let k = 0; k < 5; k++) G.misc.box(236.5, 0, 12.2 + k * 0.85, 243.5, 1.8 - k * 0.34, 13.05 + k * 0.85, terraD, terra, true);
+
+    // 3) Central Open Courtyard, 2 Sunken Lightwells, Diagonal Skybridge & West Hall 3F Glass Lobby (DJI_0138@30.1s, DJI_0132@85s)
+    // North courtyard portal bridge (y=4.6, open ground pass-through below) & south courtyard deck
+    G.misc.box(211.5, yP - 0.55, -36.2, 223.8, yP, -29.2, terraD, granT, false);
+    G.bplain.walls(211.5, -36.2, 213.4, -33.2, 0, yP, 4, 4); G.bplain.walls(221.9, -36.2, 223.8, -33.2, 0, yP, 4, 4);
+    G.bplain.walls(211.5, -36.2, 223.8, -35.75, yP, yP + 1.0, 4, 4);
+    G.misc.box(211.5, yP - 0.55, 0.2, 223.8, yP, 4.1, terraD, granT, false);
+    // Diagonal elevated skybridge spanning the central courtyard between West & East Halls (DJI_0138@30.1s)
+    const bdA = [211.5, -13.0], bdB = [223.8, -16.8], bdC = [223.8, -10.8], bdD = [211.5, -7.0];
+    G.misc.quad([bdD[0], yP, bdD[1]], [bdC[0], yP, bdC[1]], [bdB[0], yP, bdB[1]], [bdA[0], yP, bdA[1]], null, granT);
+    G.misc.quad([bdA[0], yP - 0.5, bdA[1]], [bdB[0], yP - 0.5, bdB[1]], [bdC[0], yP - 0.5, bdC[1]], [bdD[0], yP - 0.5, bdD[1]], null, terraD);
+    G.misc.wall(bdA[0], bdA[1], bdB[0], bdB[1], yP - 0.5, yP, 0, 1, 0, 1, terra); G.misc.wall(bdC[0], bdC[1], bdD[0], bdD[1], yP - 0.5, yP, 0, 1, 0, 1, terra);
+    gRail([bdA, bdB], yP, 1.05); gRail([bdD, bdC], yP, 1.05);
+    // Sunken landscaped courtyard gravel floor & brick planter rims inside both lightwells + courtyard stair down from north deck
+    G.misc.top(212.5, -28.8, 222.8, -17.0, 0.08, 1, 1, C([120, 118, 110]));
+    G.misc.top(212.5, -6.8, 222.8, -0.2, 0.08, 1, 1, C([120, 118, 110]));
+    G.misc.box(214.2, 0.08, -26.5, 221.0, 0.52, -19.2, terraD, C([82, 116, 62]), true);
+    G.misc.box(214.2, 0.08, -5.6, 221.0, 0.52, -1.2, terraD, C([82, 116, 62]), true);
+    gRail([[212.0, -29.2], [223.3, -29.2]], yP, 1.05); gRail([[212.0, 0.2], [223.3, 0.2]], yP, 1.05);
+    for (let k = 0; k < 10; k++) {                                                                                // courtyard stairs descending north to ground
+      const za = lerp(-29.2, -23.5, k / 10), zb = lerp(-29.2, -23.5, (k + 1) / 10), y = lerp(yP, 0.08, (k + 1) / 10);
+      G.misc.box(212.0, 0, za, 214.0, Math.max(0.15, y), zb, granS, granM, true);
+    }
+    // White structural columns framing the West Hall's 3F glass curtain wall lobby (DJI_0138@20.6s/26.9s)
+    for (const z of [-28.5, -20.5, -12.5, -4.5]) G.misc.cyl(212.1, z, 0.34, 0.34, 0, 16.5, 8, C([222, 224, 226]));
+
+    // 4) EAST GRAND STEPPED GRANITE PLAZA & 3 SUNKEN BRICK STAIR SLOTS (x 286.2..314.0, z -36.2..12.2, DJI_0137 & crop59_gym)
+    // Upper east landing deck beneath cantilevered overhang (x 286.2..294.5, y = 4.6)
+    G.misc.box(286.2, 0, -26.2, 294.5, yP, 12.2, granS, granT, true);
+    // Broad grand cascade of 16 granite steps descending eastward from x=294.5 (y=4.6) to x=313.5 (y=0)
+    const nE = 16;
+    for (let k = 0; k < nE; k++) {
+      const xa = lerp(294.5, 313.5, k / nE), xb = lerp(294.5, 313.5, (k + 1) / nE), y = lerp(yP, 0, (k + 1) / nE);
+      const col = (k % 4 === 0) ? granM : granT;
+      // Split across the 3 sunken stair slots so the slots carve cleanly into the stone steps!
+      // Slot A (north long sunken ramp/stair to 1F): z -36.2..-26.8 (carved all the way down)
+      // Slot B (middle brick-parapet cutout): x 296.5..303.8, z -18.2..-13.2
+      // Slot C (south brick-parapet cutout): x 299.5..307.2, z -5.6..-0.6
+      const zSpans = [[-26.8, -18.2], [-13.2, -5.6], [-0.6, 12.2]];
+      if (xa < 296.4 || xb > 304.0) zSpans.push([-18.2, -13.2]);
+      if (xa < 299.4 || xb > 307.4) zSpans.push([-5.6, -0.6]);
+      for (const [za, zb] of zSpans) G.misc.box(xa, 0, za, xb, Math.max(0.14, y), zb, granS, col, true);
+    }
+    // Slot A: North dramatic brick retaining wing wall + recessed sunken stair flight descending to 1F NE door (DJI_0137@0.5s!)
+    // Outer north brick retaining wall stepping down from (286.2, y=4.6) along z=-36.2 to (312.5, y=0.6)
+    for (let k = 0; k < 14; k++) {
+      const xa = lerp(286.2, 313.5, k / 14), xb = lerp(286.2, 313.5, (k + 1) / 14), y = lerp(yP + 0.9, 0.5, (k + 1) / 14);
+      G.misc.box(xa, 0, -36.2, xb, y, -35.5, terra, capC, true);                                                  // north outer brick retaining wall
+      G.misc.box(xa, 0, -27.2, xb, Math.max(0.6, y + 0.15), -26.5, terra, capC, true);                            // inner brick cheek wall separating Slot A from main cascade
+    }
+    // Sunken stair flight inside Slot A stepping DOWN westward from the east plaza (x=312) into the recessed 1F door (x=287.5)
+    G.misc.top(286.2, -35.5, 313.5, -27.2, 0.06, 1, 1, granM);
+    for (let k = 0; k < 8; k++) {
+      const xa = lerp(296.0, 309.5, k / 8), xb = lerp(296.0, 309.5, (k + 1) / 8), y = lerp(0.12, 1.9, (k + 1) / 8);
+      G.misc.box(xa, 0, -35.3, xb, y, -31.2, granS, granT, true);                                                 // north half flight rising toward east road
+    }
+    G.misc.wall(286.3, -27.5, 286.3, -34.2, 0, 3.6, 0, 1, 0, 1, glDark);                                          // recessed 1F NE entrance door at foot of Slot A
+    G.misc.box(286.24, 3.55, -34.4, 286.4, 3.7, -27.3, frame, frame, false);
+
+    // Slot B & Slot C: brick-parapet framed sunken stairwells recessed cleanly into the grand east cascade (DJI_0137@0.5s!)
+    const sunkenSlot = (x0, x1, z0, z1) => {
+      const yTop = yP * (1 - (x0 - 294.5) / (313.5 - 294.5)), yBot = Math.max(0.2, yP * (1 - (x1 - 294.5) / (313.5 - 294.5)));
+      G.misc.box(x0 - 0.38, 0, z0 - 0.32, x0, yTop + 0.95, z1 + 0.32, terra, capC, true);                         // west brick headwall
+      G.misc.box(x0, 0, z0 - 0.32, x1, yTop + 0.85, z0, terra, capC, true);                                       // north cheek parapet
+      G.misc.box(x0, 0, z1, x1, yTop + 0.85, z1 + 0.32, terra, capC, true);                                       // south cheek parapet
+      for (let k = 0; k < 7; k++) {
+        const xa = lerp(x0, x1, k / 7), xb = lerp(x0, x1, (k + 1) / 7), y = lerp(yBot + 0.1, yTop - 0.35, 1 - (k + 1) / 7);
+        G.misc.box(xa, 0, z0, xb, Math.max(0.14, y), z1, granS, granM, true);
+      }
+    };
+    sunkenSlot(296.5, 303.8, -18.2, -13.2);                                                                       // middle sunken stair cutout
+    sunkenSlot(299.5, 307.2, -5.6, -0.6);                                                                         // south sunken stair cutout
+
+    // 5) North exterior staircase rising westward along East Hall north facade (x 263..285, z -36.3..-33.8, crop59_gym)
+    for (let k = 0; k < 14; k++) {
+      const xb = lerp(285.0, 263.0, k / 14), xa = lerp(285.0, 263.0, (k + 1) / 14), y = lerp(0, yP, (k + 1) / 14);
+      G.misc.box(xa, 0, -36.0, xb, Math.max(0.15, y), -33.85, granS, (k & 1) ? granT : granM, true);
+      G.misc.box(xa, Math.max(0, y), -36.32, xb, y + 0.95, -35.96, terra, capC, true);                            // red-brick stair parapet facing north road
+    }
+    G.misc.box(258.5, 0, -36.2, 263.0, yP, -33.8, terraD, granT, true);                                           // upper north stair landing
+  })();
+
+  /* --- stadium west grandstand / 主席台 (DJI_0055, DJI_0062, DJI_0138@36.4s):
+         ALL THREE SECTIONS ARE CONNECTED CONTINUOUSLY:
+         - North wing (-184..-158), Center 主席台 (-152..-125, taller), South wing (-119..-93), linked by two
+           6 m brick bridge/pass-through galleries (-158..-152 and -125..-119) with ground walk-throughs and
+           slanted white connecting membrane canopies linking the center canopy down to both wings;
+         - 3 wide white membrane vaults per section (9 total + 2 slanted links) with tall steel masts & stays;
+         - Back (west) facade accurately matches 0062 & 0138 (NO generic arcade arches!):
+             * Center 主席台 back: 3 wide low segmental brick arches at ground + 9 tall narrow vertical slit windows above;
+             * North & south wing backs: solid brick with lower row of narrow vertical slit windows + outer-end doorways --- */
+  (function () {
+    const xF = 284.2, xB = 273.4, xo = 271.4, steel = C([226, 228, 230]), capC = C(PAL.cap);
+    const seat = C([226, 208, 196]), riser = C([194, 176, 166]), dark = C([38, 34, 34]), glC = C([36, 46, 56]);
+    const soff = C([140, 128, 122]), banner = C([178, 36, 34]), cloth = C([166, 28, 32]);
+
+    const buildSection = (z0, z1, o) => {
+      const H = o.back, yF = o.yF, yB = o.yB;
+      // front brick podium wall facing the track (+x)
+      G.bplain.wall(xF, z1, xF, z0, 0, yF, 0, (z1 - z0) / 4, 0, yF / 4);
+      G.misc.top(xF - 0.32, z0, xF, z1, yF + 0.04, 1, 1, capC);
+      if (o.banner) G.misc.wall(xF + 0.04, z1 - 3.5, xF + 0.04, z0 + 3.5, yF - 0.72, yF - 0.14, 0, 1, 0, 1, banner);
+      // tiered seating or wider ceremonial rostrum terraces
+      const n = o.tiers;
+      for (let k = 0; k < n; k++) {
+        const xa = xF + (xB - xF) * k / n, xb = xF + (xB - xF) * (k + 1) / n;
+        const y = yF + (yB - yF) * k / n, y2 = yF + (yB - yF) * (k + 1) / n;
+        G.misc.top(xb, z0, xa, z1, y, 1, 1, seat);
+        G.misc.wall(xb, z1, xb, z0, y, y2, 0, 1, 0, 1, riser);
+      }
+      if (o.rostrum) {
+        // ceremonial crimson-draped leadership table on center 主席台 (DJI_0055@12s)
+        const ym = lerp(yF, yB, 0.35);
+        G.misc.box(279.6, ym, -143.5, 280.9, ym + 0.85, -133.5, cloth, cloth, true);
+        // recessed dark VIP room openings along rear concourse wall behind the 主席台
+        for (const [za, zb] of [[-148.5, -144.0], [-141.5, -135.5], [-133.0, -128.5]]) G.misc.wall(xB + 0.04, zb, xB + 0.04, za, yB, yB + 2.9, 0, 1, 0, 1, glC);
+      }
+      // rear brick building behind top tier (x: xo..xB, y: 0..H)
+      G.misc.top(xo, z0, xB, z1, H, 1, 1, capC);
+      G.bplain.wall(xB, z1, xB, z0, yB, H, 0, (z1 - z0) / 4, yB / 4, H / 4);                                     // east wall facing track
+      G.bplain.wall(xB, z0, xo, z0, 0, H, 0, 0.5, 0, H / 4); G.bplain.wall(xo, z1, xB, z1, 0, H, 0, 0.5, 0, H / 4);
+      // cheek side walls enclosing the seating tiers
+      for (const z of [z0, z1]) {
+        const s = z === z0 ? -1 : 1, zz = z + s * 0.01;
+        const a = [xF, 0, zz], b = [xB, 0, zz], c = [xB, yB + 1.0, zz], d = [xF, yF + 0.9, zz];
+        if (s > 0) G.bplain.quad(b, a, d, c, [0, 0, 3, 0, 3, 0.6, 0, 1.8]); else G.bplain.quad(a, b, c, d, [0, 0, 3, 0, 3, 1.8, 0, 0.6]);
+      }
+
+      // ACCURATE BACK (WEST) FACADE at x = xo (facing -x toward basketball courts; DJI_0062 & DJI_0138@36.4s)
+      if (o.rostrum) {
+        // Center 主席台: 3 wide low segmental brick arches at ground (y 0..4.0) + 9 tall narrow vertical slit windows above (y 5.0..8.1)
+        const piers = [[z0, z0 + 1.35], [-143.7, -142.3], [-134.7, -133.3], [z1 - 1.35, z1]];
+        const arches = [[z0 + 1.35, -143.7], [-142.3, -134.7], [-133.3, z1 - 1.35]];
+        for (const [za, zb] of piers) G.bplain.wall(xo, za, xo, zb, 0, H, za / 4, zb / 4, 0, H / 4);
+        for (const [za, zb] of arches) {
+          const segA = 10, yA = u => 2.55 + 1.45 * Math.sin(Math.PI * u);
+          for (let j = 0; j < segA; j++) {
+            const u0 = j / segA, u1 = (j + 1) / segA, zA = lerp(za, zb, u0), zB = lerp(za, zb, u1), ya = yA(u0), yb = yA(u1);
+            G.bplain.quad([xo, ya, zA], [xo, yb, zB], [xo, H, zB], [xo, H, zA], [zA / 4, ya / 4, zB / 4, yb / 4, zB / 4, H / 4, zA / 4, H / 4]);
+            G.misc.quad([xo, ya, zA], [xB - 0.1, ya, zA], [xB - 0.1, yb, zB], [xo, yb, zB], null, soff);
+          }
+          // dark recessed arched undercroft shadow wall behind each arch
+          G.misc.wall(xB - 0.15, za, xB - 0.15, zb, 0, 4.1, 0, 1, 0, 1, dark);
+          G.misc.wall(xo, za, xB - 0.15, za, 0, 2.6, 0, 1, 0, 1, soff); G.misc.wall(xB - 0.15, zb, xo, zb, 0, 2.6, 0, 1, 0, 1, soff);
+        }
+        // 9 tall vertical slit windows on the 2nd floor of the center back facade (3 above each arch)
+        for (let k = 0; k < 9; k++) {
+          const zc = lerp(z0 + 2.4, z1 - 2.4, k / 8);
+          G.misc.wall(xo - 0.04, zc - 0.42, xo - 0.04, zc + 0.42, 5.0, 8.15, 0, 1, 0, 1, glC);
+        }
+      } else {
+        // North & South wing backs: solid red brick wall with lower row of narrow vertical slit windows + outer-end door (NO arches!)
+        G.bplain.wall(xo, z0, xo, z1, 0, H, 0, (z1 - z0) / 4, 0, H / 4);
+        const zDoor = o.endDoor === 'n' ? z0 + 2.2 : z1 - 2.2;
+        G.misc.wall(xo - 0.04, zDoor - 0.95, xo - 0.04, zDoor + 0.95, 0, 2.85, 0, 1, 0, 1, dark);
+        const s0 = o.endDoor === 'n' ? z0 + 5.0 : z0 + 1.8, s1 = o.endDoor === 'n' ? z1 - 1.8 : z1 - 5.0;
+        for (let k = 0; k < 10; k++) {
+          const zc = lerp(s0, s1, k / 9);
+          G.misc.wall(xo - 0.04, zc - 0.28, xo - 0.04, zc + 0.28, 0.95, 3.35, 0, 1, 0, 1, glC);
+        }
+      }
+
+      // 3 wide white membrane vaults per section (as in DJI_0055@12s: 3 + 3 + 3!)
+      const m = 3, cx0 = xB - 0.4, cx1 = xF + 2.6, seg = 8;
+      for (let k = 0; k < m; k++) {
+        const za = lerp(z0, z1, k / m), zb = lerp(z0, z1, (k + 1) / m);
+        for (let j = 0; j < seg; j++) {
+          const t0 = j / seg, t1 = (j + 1) / seg, y0 = o.yE + o.rise * Math.sin(Math.PI * t0), y1 = o.yE + o.rise * Math.sin(Math.PI * t1);
+          const zA = lerp(za, zb, t0), zB = lerp(za, zb, t1);
+          G.canopy.quad([cx0, y0 + 0.85, zA], [cx1, y0, zA], [cx1, y1, zB], [cx0, y1 + 0.85, zB], null, white);
+        }
+        G.misc.tube([xB, H, za], [xB, o.yE + o.rise + 2.6, za], 0.13, 6, steel, false);
+        G.misc.tube([xB, o.yE + o.rise + 2.6, za], [cx1, o.yE + 0.05, za], 0.04, 4, steel, false);
+      }
+      G.misc.tube([xB, H, z1], [xB, o.yE + o.rise + 2.6, z1], 0.13, 6, steel, false);
+      G.misc.tube([xB, o.yE + o.rise + 2.6, z1], [cx1, o.yE + 0.05, z1], 0.04, 4, steel, false);
+      G.misc.tube([cx1, o.yE, z0], [cx1, o.yE, z1], 0.09, 6, steel, false);
+    };
+
+    // Connecting brick bridge / ground pass-through + slanted connecting white membrane canopy between center & wings
+    const buildLink = (z0, z1, yWing, yCenter, centerAtZ1) => {
+      const zm = (z0 + z1) / 2, yDeck = 3.7, yTop = 6.3, xEast = 282.8, cx0 = xB - 0.4, cx1 = xF + 2.6;
+      // flanking brick jamb piers leaving a 4.0 m wide open walk-through passage at ground level (y 0..3.7)
+      G.bplain.walls(xo, z0, xEast, zm - 2.0, 0, yTop, 4, 4);
+      G.bplain.walls(xo, zm + 2.0, xEast, z1, 0, yTop, 4, 4);
+      // solid brick bridge span above the pass-through (y 3.7..6.3) connecting both buildings continuously
+      G.bplain.walls(xo, zm - 2.0, xEast, zm + 2.0, yDeck, yTop, 4, 4);
+      G.misc.bottom(xo, zm - 2.0, xEast, zm + 2.0, yDeck, soff);
+      G.misc.top(xo, z0, xEast, z1, yTop, 1, 1, capC);
+      G.misc.top(xo, zm - 2.0, xF, zm + 2.0, 0.05, 1, 1, C([192, 190, 184]));                                    // paved walk-through floor
+      // dark balcony / stairwell window in the upper bridge face on both east & west
+      G.misc.wall(xEast + 0.04, zm + 1.4, xEast + 0.04, zm - 1.4, yDeck + 0.4, yTop - 0.5, 0, 1, 0, 1, dark);
+      G.misc.wall(xo - 0.04, zm - 1.2, xo - 0.04, zm + 1.2, yDeck + 0.5, yTop - 0.6, 0, 1, 0, 1, glC);
+      // slanted white tensioned membrane bridge canopy seamlessly joining the taller center roof to the wing roof (DJI_0055/0062)
+      const ya = centerAtZ1 ? yWing : yCenter, yb = centerAtZ1 ? yCenter : yWing;
+      G.canopy.quad([cx0, ya + 0.85, z0], [cx1, ya, z0], [cx1, yb, z1], [cx0, yb + 0.85, z1], null, white);
+    };
+
+    buildSection(-184, -158, { yE: 8.4, rise: 1.35, back: 7.8, yF: 1.55, yB: 5.5, tiers: 7, banner: true, endDoor: 'n' });
+    buildLink(-158, -152, 8.4, 10.6, true);
+    buildSection(-152, -125, { yE: 10.6, rise: 1.75, back: 10.0, yF: 2.2, yB: 4.9, tiers: 3, rostrum: true });
+    buildLink(-125, -119, 8.4, 10.6, false);
+    buildSection(-119, -93, { yE: 8.4, rise: 1.35, back: 7.8, yF: 1.55, yB: 5.5, tiers: 7, banner: true, endDoor: 's' });
+  })();
+  /* --- east side of the field (2026-09-28 nadir still & satellite): the 风雨跑道 (20 vaults, x 386.5..397.5, z -200..-80,
+         leaving clean green tree clearance before 金达南路); in front of it the rostrum with three flagpoles; big screen at north bend --- */
+  (function () {
+    const steel = C([226, 228, 230]), x0 = 386.5, x1 = 397.5, z0 = -200, z1 = -80, bays = 20, yE = 5.0, rise = 1.2, seg = 8, lift = 0.48;
     for (let k = 0; k < bays; k++) {
       const za = lerp(z0, z1, k / bays), zb = lerp(z0, z1, (k + 1) / bays);
       for (let j = 0; j < seg; j++) {
@@ -663,10 +1137,10 @@ function buildSpecials(G, scene, dyn) {
     }
     G.misc.tube([x0, yE, z0], [x0, yE, z1], 0.07, 5, steel, false); G.misc.tube([x1, yE + lift, z0], [x1, yE + lift, z1], 0.07, 5, steel, false);
     const stoneS = C([214, 214, 210]), stoneT = C([234, 234, 230]);
-    G.misc.box(384.6, 0, -136.4, 388, 0.9, -130.8, stoneS, stoneT, true);                                  // rostrum
-    G.misc.box(384.1, 0, -135.2, 384.6, 0.45, -132, stoneS, stoneT, true);
-    [[-136.2, 12.2], [-134.0, 13.6], [-131.9, 12.2]].forEach(([z, h], i) => {
-      const x = 388.7;
+    G.misc.box(382.2, 0, -142.8, 385.3, 0.9, -137.2, stoneS, stoneT, true);                                 // rostrum
+    G.misc.box(381.7, 0, -141.6, 382.2, 0.45, -138.4, stoneS, stoneT, true);
+    [[-142.4, 12.2], [-140.2, 13.6], [-138.0, 12.2]].forEach(([z, h], i) => {
+      const x = 385.8;
       G.misc.tube([x, 0, z], [x, h, z], 0.1, 6, steel, true);
       G.canopy.quad([x, h - 1.3, z], [x, h - 1.3, z + 1.6], [x, h - 0.1, z + 1.6], [x, h - 0.1, z], null, i === 1 ? C([222, 40, 36]) : C([236, 236, 232]));
     });
@@ -674,26 +1148,164 @@ function buildSpecials(G, scene, dyn) {
     G.misc.box(sx0, base, sz - 0.6, sx1, top, sz, C([40, 42, 46]), C([60, 62, 66]), false);
     G.misc.quad([sx0 + 0.3, base + 0.3, sz + 0.02], [sx1 - 0.3, base + 0.3, sz + 0.02], [sx1 - 0.3, top - 0.3, sz + 0.02], [sx0 + 0.3, top - 0.3, sz + 0.02], null, C([22, 34, 66]));
     for (const x of [sx0 + 1.6, sx1 - 1.6]) G.misc.box(x - 0.3, 0, sz - 0.5, x + 0.3, base, sz - 0.1, steel, null, true);
+    // 3D long-jump sand pits (沙坑) at the north & south ends of the east long-jump runways (2026-09 8K aerial)
+    const kerb = C([226, 224, 218]), sandA = C([218, 196, 150]), sandB = C([204, 180, 134]), boardW = C([242, 242, 238]);
+    const sandPit = (xA, xB, zA, zB, boardZ) => {
+      const t = 0.24, yK = 0.14;
+      G.misc.box(xA, 0, zA, xB, yK, zA + t, kerb, kerb, true);                                   // north rim
+      G.misc.box(xA, 0, zB - t, xB, yK, zB, kerb, kerb, true);                                   // south rim
+      G.misc.box(xA, 0, zA + t, xA + t, yK, zB - t, kerb, kerb, true);                           // west rim
+      G.misc.box(xB - t, 0, zA + t, xB, yK, zB - t, kerb, kerb, true);                           // east rim
+      G.misc.box(xA + t, 0, zA + t, xB - t, 0.07, zB - t, sandB, sandA, true);                   // recessed golden sand bed
+      // subtle raked sand ridges across the pit
+      for (let z = zA + 0.8; z < zB - 0.7; z += 1.1) G.misc.box(xA + t + 0.15, 0.07, z, xB - t - 0.15, 0.1, z + 0.32, sandB, sandA, true);
+      // white take-off board on the blue runway just before the pit
+      G.misc.box(xA + 0.5, 0, boardZ - 0.16, xB - 0.5, 0.05, boardZ + 0.16, boardW, boardW, true);
+    };
+    sandPit(381.8, 385.5, -200.5, -192.5, -191.2);                                               // north long-jump sand pit
+    sandPit(381.8, 385.5, -87.5, -79.5, -88.8);                                                  // south long-jump sand pit
   })();
 
-  /* --- 教学楼 walk-throughs (2024-08 still): a small flat grey canopy on two rods over each doorway in the west gallery --- */
-  for (const z of [6, 43]) {
+  /* --- sports courts west and east of the track (2026-09 8K aerial & photos/field.jpg):
+         west: 8 basketball courts (16 hoops) + 2 tennis courts (nets) + perimeter chain-link fencing + floodlights + fitness bars;
+         east (behind 风雨跑道): 2 volleyball courts (nets) + 1 small football pitch (2 goals) + 2 tennis courts (nets) + fencing + floodlights;
+         main pitch: 2 football goals + north throwing cage --- */
+  (function () {
+    const fPost = C([38, 76, 54]), hoopBlue = C([48, 98, 176]), rimOrg = C([232, 92, 34]), boardW = C([238, 242, 246]), boardR = C([210, 44, 40]);
+    const poleGrey = C([184, 190, 196]), lampW = C([246, 248, 250]), barYel = C([226, 186, 48]), barGrn = C([52, 134, 78]);
+    // chain-link perimeter fence along a polyline: wire-mesh texture + tubular posts & rails
+    const meshFence = (pts, h) => {
+      h = h || 3.8;
+      for (let i = 0; i < pts.length - 1; i++) {
+        const a = pts[i], b = pts[i + 1], L = Math.hypot(b[0] - a[0], b[1] - a[1]);
+        if (L < 0.2) continue;
+        G.fence.wall(a[0], a[1], b[0], b[1], 0.05, h, 0, L / 2, 0, h / 2);
+        const n = Math.max(1, Math.round(L / 3.8));
+        for (let k = 0; k <= n; k++) {
+          const x = lerp(a[0], b[0], k / n), z = lerp(a[1], b[1], k / n);
+          G.misc.cyl(x, z, 0.055, 0.055, 0, h + 0.05, 5, fPost, fPost);
+        }
+        for (const yr of [0.15, h * 0.5, h]) G.misc.tube([a[0], yr, a[1]], [b[0], yr, b[1]], 0.035, 4, fPost, false);
+      }
+    };
+    // basketball hoop stanchion facing dirZ (+1 south, -1 north), standing at baseline (cx, zBase)
+    const bballHoop = (cx, zBase, dirZ) => {
+      const zp = zBase - dirZ * 1.15, zb = zBase + dirZ * 0.85, zr = zb + dirZ * 0.34;
+      G.misc.box(cx - 0.5, 0, zp - 0.65, cx + 0.5, 0.42, zp + 0.65, hoopBlue, hoopBlue, true);         // weighted base
+      G.misc.tube([cx, 0.35, zp], [cx, 3.25, zp + dirZ * 0.35], 0.095, 6, hoopBlue, false);            // main post
+      G.misc.tube([cx, 3.2, zp + dirZ * 0.32], [cx, 3.4, zb - dirZ * 0.06], 0.08, 6, hoopBlue, false); // overhang arm
+      G.misc.tube([cx, 2.35, zp + dirZ * 0.22], [cx, 3.25, zb - dirZ * 0.3], 0.04, 4, hoopBlue, false);// diagonal brace
+      // backboard (1.8 m x 1.05 m) with subtle red inner shooter's square
+      G.misc.box(cx - 0.9, 2.92, zb - 0.04, cx + 0.9, 3.97, zb + 0.04, boardW, boardW, false);
+      const zf = zb + dirZ * 0.046;
+      if (dirZ > 0) G.misc.wall(cx - 0.3, zf, cx + 0.3, zf, 3.08, 3.52, 0, 1, 0, 1, boardR);
+      else G.misc.wall(cx + 0.3, zf, cx - 0.3, zf, 3.08, 3.52, 0, 1, 0, 1, boardR);
+      // orange rim + tapered white net
+      G.misc.cyl(cx, zr, 0.25, 0.25, 3.02, 3.08, 10, rimOrg);
+      G.misc.cyl(cx, zr, 0.14, 0.23, 2.62, 3.02, 8, white);
+    };
+    // tennis or volleyball net running east–west at z between x0 and x1
+    const courtNet = (x0, x1, z, hBot, hTop, hPost, dark) => {
+      const geo = dark ? G.netDark : G.netWhite;
+      geo.wall(x0, z, x1, z, hBot, hTop - 0.08, 0, (x1 - x0), 0, hTop - hBot);
+      G.misc.box(x0, hTop - 0.08, z - 0.03, x1, hTop, z + 0.03, white, white, false);                  // white top tape
+      if (hBot > 0.4) G.misc.box(x0, hBot, z - 0.02, x1, hBot + 0.06, z + 0.02, white, white, false);  // bottom tape (volleyball)
+      for (const x of [x0 - 0.1, x1 + 0.1]) G.misc.cyl(x, z, 0.06, 0.06, 0, hPost, 6, fPost, white);
+    };
+    // football / futsal goal centred at (cx, zLine), opening facing dirZ (+1 south, -1 north)
+    const footballGoal = (cx, zLine, dirZ, w, h, d) => {
+      const hw = w / 2, zb = zLine - dirZ * d;
+      G.misc.tube([cx - hw, 0, zLine], [cx - hw, h, zLine], 0.06, 6, white, false);
+      G.misc.tube([cx + hw, 0, zLine], [cx + hw, h, zLine], 0.06, 6, white, false);
+      G.misc.tube([cx - hw, h, zLine], [cx + hw, h, zLine], 0.06, 6, white, false);
+      G.misc.tube([cx - hw, 0, zb], [cx - hw, h * 0.85, zb], 0.04, 5, white, false);
+      G.misc.tube([cx + hw, 0, zb], [cx + hw, h * 0.85, zb], 0.04, 5, white, false);
+      G.misc.tube([cx - hw, h * 0.85, zb], [cx + hw, h * 0.85, zb], 0.04, 5, white, false);
+      G.misc.tube([cx - hw, h, zLine], [cx - hw, h * 0.85, zb], 0.04, 5, white, false);
+      G.misc.tube([cx + hw, h, zLine], [cx + hw, h * 0.85, zb], 0.04, 5, white, false);
+      // white net back, sides and roof
+      G.netWhite.wall(cx - hw, zb, cx + hw, zb, 0.05, h * 0.85, 0, w, 0, h * 0.85);
+      G.netWhite.wall(cx - hw, zLine, cx - hw, zb, 0.05, h * 0.88, 0, d, 0, h * 0.88);
+      G.netWhite.wall(cx + hw, zLine, cx + hw, zb, 0.05, h * 0.88, 0, d, 0, h * 0.88);
+      G.netWhite.quad([cx - hw, h, zLine], [cx + hw, h, zLine], [cx + hw, h * 0.85, zb], [cx - hw, h * 0.85, zb], [0, 0, w, 0, w, d, 0, d]);
+    };
+    const floodLight = (x, z, h) => {
+      h = h || 8.4;
+      G.misc.cyl(x, z, 0.1, 0.07, 0, h, 6, poleGrey, poleGrey);
+      G.misc.box(x - 0.55, h - 0.05, z - 0.12, x + 0.55, h + 0.08, z + 0.12, poleGrey, poleGrey, false);
+      for (const dx of [-0.36, 0.36]) G.misc.box(x + dx - 0.16, h + 0.08, z - 0.15, x + dx + 0.16, h + 0.34, z + 0.15, lampW, poleGrey, false);
+    };
+
+    /* 1) WEST SPORTS COURTS (x 232..271, z -212..-50): 8 basketball courts + 2 tennis courts */
+    for (const [z0, z1] of [[-176, -144], [-143, -112.5], [-112, -82], [-81.5, -51.2]]) {
+      const l = Math.min(28, z1 - z0 - 2), zc = (z0 + z1) / 2, t = zc - l / 2, b = zc + l / 2;
+      for (const cx of [(234.8 + 253.1) / 2, (253.1 + 270.3) / 2]) {
+        bballHoop(cx, t, 1); bballHoop(cx, b, -1);                                                     // 16 basketball hoops total
+      }
+    }
+    // 2 north tennis courts: nets + tall perimeter fencing + dividing lights
+    courtNet(237.9, 249.8, -196.25, 0.08, 1.04, 1.12, true);
+    courtNet(255.7, 267.5, -196.25, 0.08, 1.04, 1.12, true);
+    meshFence([[233.3, -211.2], [271.2, -211.2], [271.2, -180.8], [233.3, -180.8], [233.3, -211.2]], 4.0);
+    // basketball courts perimeter fencing (west roadside, south roadside, short east corners; open on east to west stands)
+    meshFence([[233.3, -180.8], [233.3, -125.8]], 3.8);
+    meshFence([[233.3, -121.4], [233.3, -50.4], [271.2, -50.4], [271.2, -64.0]], 3.8);
+    for (const z of [-203, -196, -189]) floodLight(253.0, z, 8.2);
+    for (const z of [-160, -128, -97, -66]) floodLight(233.1, z, 8.5);
+    // fitness / pull-up bars pad north of the north west stand (crop44_west_courts.jpg)
+    for (let r = 0; r < 4; r++) {
+      const z = -205.5 + r * 4.4;
+      for (let c = 0; c < 3; c++) {
+        const x0 = 273.5 + c * 2.5, x1 = x0 + 2.0, hb = 1.9 + (c % 2) * 0.35;
+        G.misc.cyl(x0, z, 0.04, 0.04, 0, hb, 5, barGrn); G.misc.cyl(x1, z, 0.04, 0.04, 0, hb, 5, barGrn);
+        G.misc.tube([x0, hb, z], [x1, hb, z], 0.03, 4, barYel, false);
+      }
+    }
+
+    /* 2) EAST SPORTS COURTS (behind 风雨跑道, x 398.5..429.5, z -187..-107.5 — well clear of 金达南路 with a green tree belt):
+           west column (398.5..414.5): 1 small football/futsal pitch (north, -187..-160) + 2 volleyball courts (-159.5..-107.5);
+           east column (415.0..429.5): 2 tennis courts (-174.0..-121.0), offset north of the south volleyball court as in satellite */
+    // 2 volleyball courts
+    courtNet(401.8, 411.2, -146.25, 1.4, 2.25, 2.45, false);
+    courtNet(401.8, 411.2, -120.25, 1.4, 2.25, 2.45, false);
+    // 1 small football / futsal pitch with 2 goals
+    footballGoal(406.5, -186.0, 1, 3.0, 2.0, 0.9);
+    footballGoal(406.5, -161.0, -1, 3.0, 2.0, 0.9);
+    // 2 east tennis courts (standard 10.97 m × 23.77 m courts inside 14.5 m × 26.5 m bays)
+    courtNet(416.6, 427.9, -160.9, 0.08, 1.04, 1.12, true);
+    courtNet(416.6, 427.9, -134.1, 0.08, 1.04, 1.12, true);
+    // tall dark-green fencing enclosing the futsal pitch, volleyball courts, and east tennis courts
+    meshFence([[398.6, -187.0], [414.5, -187.0], [414.5, -159.8], [398.6, -159.8], [398.6, -187.0]], 4.2);
+    meshFence([[398.6, -159.8], [398.6, -107.5], [414.5, -107.5], [414.5, -159.8]], 3.8);
+    meshFence([[414.5, -174.0], [429.5, -174.0], [429.5, -121.0], [414.5, -121.0]], 4.0);
+    meshFence([[414.5, -147.5], [429.5, -147.5]], 3.8);
+    for (const [x, z] of [[398.6, -173.5], [414.5, -173.5], [414.5, -147.5], [414.5, -121.0], [429.5, -160.9], [429.5, -134.1]]) floodLight(x, z, 8.6);
+
+    /* 3) MAIN TRACK INFIELD: two standard football goals & north throwing cage (2026-09-28 nadir photo) */
+    footballGoal(331.25, -193.5, 1, 7.3, 2.44, 1.8);
+    footballGoal(331.25, -87.0, -1, 7.3, 2.44, 1.8);
+    meshFence([[326.5, -206.5], [336.0, -206.5], [338.0, -200.5], [336.5, -197.0]], 4.4);
+    meshFence([[326.5, -206.5], [324.5, -200.5], [326.0, -197.0]], 4.4);
+  })();
+
+  /* --- 教学楼 walk-throughs (-2.8 m, 2024-08 still): a small flat grey canopy on two rods over each doorway in the west gallery --- */
+  for (const z of [3.2, 40.2]) {
     G.misc.box(40.7, 3.82, z - 2.9, 43, 4.0, z + 2.9, C([150, 152, 156]), C([176, 178, 180]), false);
     for (const dz of [-2.6, 2.6]) G.misc.tube([40.9, 4.0, z + dz], [42.95, 5.3, z + dz], 0.03, 4, white, false);
   }
 
-  /* --- 行政楼 (2024-09 fly-over): the main entrance is on the south face, in its eastern half: a glazed lobby between brick
+  /* --- 行政楼 (-2.2 m, 2024-09 fly-over): the main entrance is on the south face, in its eastern half: a glazed lobby between brick
          piers, and in front of it a pale stone forecourt a few steps above the ground --- */
   (function () {
-    const glass = C([50, 62, 72]), frame = C([214, 216, 212]), stoneS = C([196, 192, 184]), stoneT = C([214, 210, 202]), z = 20.06;
+    const glass = C([50, 62, 72]), frame = C([214, 216, 212]), stoneS = C([196, 192, 184]), stoneT = C([214, 210, 202]), z = 17.86;
     G.misc.wall(-58, z, -32, z, 0.5, 3.7, 0, 1, 0, 1, glass);
-    for (let x = -58; x <= -31.99; x += 4.3333) G.bplain.walls(x - 0.35, 20, x + 0.35, 20.45, 0, 4.0, 4, 4);
+    for (let x = -58; x <= -31.99; x += 4.3333) G.bplain.walls(x - 0.35, 17.8, x + 0.35, 18.25, 0, 4.0, 4, 4);
     for (let x = -55.8333; x < -32; x += 4.3333) G.misc.box(x - 0.04, 0.5, z, x + 0.04, 3.7, z + 0.05, frame, frame, true);
-    G.misc.box(-58.35, 3.7, 20, -31.65, 3.98, 20.5, C([150, 152, 156]), C([176, 178, 180]), false);
-    G.misc.box(-58.6, 0, 20, -31, 0.5, 31, stoneS, stoneT, true);
+    G.misc.box(-58.35, 3.7, 17.8, -31.65, 3.98, 18.3, C([150, 152, 156]), C([176, 178, 180]), false);
+    G.misc.box(-58.6, 0, 17.8, -31, 0.5, 28.8, stoneS, stoneT, true);
     for (let k = 1; k <= 3; k++) {
-      G.misc.box(-58.6, 0, 31 + (k - 1) * 0.36, -31, 0.5 - k * 0.125, 31 + k * 0.36, stoneS, stoneT, true);                 // steps to the south
-      G.misc.box(-31 + (k - 1) * 0.36, 0, 22, -31 + k * 0.36, 0.5 - k * 0.125, 31, stoneS, stoneT, true);                   // and to the east, towards the lawn
+      G.misc.box(-58.6, 0, 28.8 + (k - 1) * 0.36, -31, 0.5 - k * 0.125, 28.8 + k * 0.36, stoneS, stoneT, true);                 // steps to the south
+      G.misc.box(-31 + (k - 1) * 0.36, 0, 19.8, -31 + k * 0.36, 0.5 - k * 0.125, 28.8, stoneS, stoneT, true);                   // and to the east, towards the lawn
     }
   })();
 
@@ -747,9 +1359,6 @@ function buildSpecials(G, scene, dyn) {
   archBridge(127.5, 152, -46.4, -38.6, 1.0, { rail: true, deck: C([112, 114, 120]) });     // the road bridge south of the double-deck footbridge
   archBridge(77.5, 90.5, -124.5, -118, 0.7);
 
-  /* --- pond quay north of the library (2024-09 fly-over): square stone platforms stepping out into the water --- */
-  for (const x of [11, 23, 35, 47]) G.misc.box(x, -1.7, -131.2, x + 6.5, 0.12, -127.4, C([190, 186, 176]), C([206, 202, 192]), true);
-
   /* --- pond islands (as filmed): three square stone-edged planters, four trees each --- */
   for (const [x, z] of [[32, -143], [51, -143], [69, -143]]) {
     G.misc.box(x - 4.3, -1.6, z - 4.3, x + 4.3, 0.4, z + 4.3, C([184, 178, 166]), C([92, 120, 70]), true);
@@ -774,33 +1383,33 @@ function buildLettering(scene, dyn) {
     let d = -(ws.reduce((a, b) => a + b, 0) + gap * (parts.length - 1)) / 2;
     parts.forEach(([s, o], i) => { add(s, cx + tx * d, cz + tz * d, cx + tx * (d + ws[i]), cz + tz * (d + ws[i]), y0, y0 + h, o); d += ws[i] + gap; });
   };
-  // 教学楼 1–4 on the west end walls of each bar (west faces: left = north). The end of 教学楼 4 is covered by the bridge to the
-  // library, so its number is on the brick wall just south of that bridge (2024-08 still).
-  [['教学楼4', -48.5, -47], ['教学楼3', -22.6, -13.4], ['教学楼2', 13.9, 23.1], ['教学楼1', 50.9, 61.1]].forEach(([s, za, zb], i) => {
+  // 教学楼 1–4 on the west end walls of each bar (lean-corrected -2.8 m / T4 pier -52.0..-49.8)
+  [['教学楼4', -52.0, -49.8], ['教学楼3', -25.4, -16.2], ['教学楼2', 11.1, 20.3], ['教学楼1', 48.1, 58.3]].forEach(([s, za, zb], i) => {
     const zc = (za + zb) / 2, x = s === '教学楼1' ? 41 - e : 43 - e;
     add(s, x, zc - 0.75, x, zc + 0.75, 14.9 - 8 * (Array.from(s).length * 103.68 + 38.4) / 453.1, 14.9, white);
   });
-  add('图书馆', 2.6, -48 + e, 9.4, -48 + e, 18.1, 19.9, { color: '#f4efe6', weight: 700, serif: true });
-  add('科教中心', -69.25, -48 + e, -68.12, -48 + e, 13.0, 16.8, { color: '#f4efe6', vertical: true, weight: 700, serif: true });
-  // 体育中心 on the west hall, high on the north end of its west face (as filmed)
-  add('体育中心', 168.4 - e, -31.6, 168.4 - e, -25.7, 14.4, 16.6, { color: '#f4efe6', weight: 700, serif: true });
-  // 演播厅 round the drum: one tangent plate per character, read from outside
+  add('图书馆', 2.6, -51.5 + e, 9.4, -51.5 + e, 18.1, 19.9, { color: '#f4efe6', weight: 700, serif: true });
+  add('科教中心', -69.25, -51.5 + e, -68.12, -51.5 + e, 13.0, 16.8, { color: '#f4efe6', vertical: true, weight: 700, serif: true });
+  // 体育中心 on BOTH west hall west face (north end) AND east hall east face (facing east grand stepped plaza, DJI_0138@14s/20s)
+  add('体育中心', 168.4 - e, -34.8, 168.4 - e, -28.9, 14.4, 16.6, { color: '#f4efe6', weight: 700, serif: true });
+  add('体育中心', 293.0 + e, -11.4, 293.0 + e, -18.4, 14.2, 16.4, { color: '#f4efe6', weight: 700, serif: true });
+  // 演播厅 round the drum (-2.8 m): one tangent plate per character, read from outside
   ['演', '播', '厅'].forEach((ch, i) => {
-    const t = -0.42 - i * 0.2, Rr = 12.72, px = -62.5 + Rr * Math.cos(t), pz = -152.3 + Rr * Math.sin(t), rx = Math.sin(t), rz = -Math.cos(t), w = 1.62;
+    const t = -0.42 - i * 0.2, Rr = 12.72, px = -62.5 + Rr * Math.cos(t), pz = -155.1 + Rr * Math.sin(t), rx = Math.sin(t), rz = -Math.cos(t), w = 1.62;
     add(ch, px - rx * w / 2, pz - rz * w / 2, px + rx * w / 2, pz + rz * w / 2, 10.3, 12.2, { color: '#f4efe6', weight: 700, serif: true });
   });
-  // 课间物语: the board over its glass vestibule; HELLO on the dark wall of the terrace; the white letters on the terrace kerb
-  row([['课间物语', { color: '#fff1d6', weight: 700 }]], -149.45 - e, -107.6, 0, 1, 3.02, 0.62, 0);
-  row([['HELLO', { color: '#f4f4f0', weight: 800 }]], -149.55, -96.8 - e, -1, 0, 1.5, 1.05, 0);
+  // 课间物语 (-2.8 m): sign board cleanly recessed inside the shaded 回廊 above the glass door; HELLO on the dark terrace wall; I ♥ YZZX on the kerb
+  row([['课间物语', { color: '#fff1d6', weight: 700, both: true }]], -143.6, -110.94 - e, -1, 0, 3.04, 0.54, 0);
+  row([['HELLO', { color: '#f4f4f0', weight: 800 }]], -149.55, -99.6 - e, -1, 0, 1.5, 1.05, 0);
   row([['I', { color: '#f6f6f2', weight: 800, both: true }], ['♥', { color: '#d8232a', weight: 800, both: true }], ['YZZX', { color: '#f6f6f2', weight: 800, both: true }]],
-    -151.05, -106.85, -Math.SQRT1_2, Math.SQRT1_2, 0.12, 1.15, -0.3);
-  // 行政楼, vertical, high on the east end wall near its south corner (2024-09 fly-over)
-  add('行政楼', -30 + e, 18.4, -30 + e, 17.3, 11.5 - 1.1 * (3 * 103.68 + 38.4) / 134.4, 11.5, white);
-  // 餐厅, small and high on the west face of the canteen (2026 fly-over)
-  row([['餐厅', { color: '#f4efe6', weight: 700, serif: true }]], 168 - e, -82.6, 0, 1, 13.2, 0.92, 0);
-  // dormitory blocks are numbered on their west end walls (as filmed in 2026)
-  [['公寓楼2', -136.65], ['公寓楼4', -167.5]].forEach(([s, zc]) => add(s, 105 - e, zc - 0.7, 105 - e, zc + 0.7, 19.3 - 1.4 * (4 * 103.68 + 38.4) / 134.4, 19.3, white));
-  // name plate on the east gate pier
-  add('宁波市鄞州中学', 14.2, 57 + e, 16.2, 57 + e, 0.9, 8.6, { color: '#f0d9a2', vertical: true, weight: 700, serif: true, shadow: true });
-  add('宁波市鄞州中学', -17.8, 57 + e, -15.8, 57 + e, 0.9, 8.6, { color: '#f0d9a2', vertical: true, weight: 700, serif: true, shadow: true });
+    -151.05, -109.65, -Math.SQRT1_2, Math.SQRT1_2, 0.12, 1.15, -0.3);
+  // 行政楼 (-2.2 m), vertical, high on the east end wall near its south corner (2024-09 fly-over)
+  add('行政楼', -30 + e, 16.2, -30 + e, 15.1, 11.5 - 1.1 * (3 * 103.68 + 38.4) / 134.4, 11.5, white);
+  // 餐厅 (-2.4 m), small and high on the west face of the canteen (2026 fly-over)
+  row([['餐厅', { color: '#f4efe6', weight: 700, serif: true }]], 168 - e, -85.0, 0, 1, 13.2, 0.92, 0);
+  // dormitory blocks (-3.6 m) are numbered on their west end walls (as filmed in 2026)
+  [['公寓楼2', -140.25], ['公寓楼4', -171.1]].forEach(([s, zc]) => add(s, 105 - e, zc - 0.7, 105 - e, zc + 0.7, 19.3 - 1.4 * (4 * 103.68 + 38.4) / 134.4, 19.3, white));
+  // South Gate name plate on the wide east-center pier ONLY (DSC00299): white calligraphy + sideways English below circular emblem
+  add('宁波市鄞州中学', 15.15, 54.5 + e, 16.55, 54.5 + e, 1.4, 6.05, { color: '#f6f5f0', vertical: true, weight: 700, serif: true, shadow: true });
+  add('NINGBO YINZHOU HIGH SCHOOL', 14.32, 54.5 + e, 15.02, 54.5 + e, 1.45, 5.95, { color: '#eef0ec', rotate90: true, weight: 600, shadow: true });
 }

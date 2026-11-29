@@ -3,7 +3,7 @@ const ROT = Math.atan2(196, 257);                 // street-grid direction of th
 const BOULEVARDS = [
   { name: '下应南路', c: [[-1440, 1250], [-814, 536], [-662, 366], [-510, 188], [-281, -79], [164, -599], [232, -690], [620, -1220]], sep: 26.8, hw: 6, median: true },
   { name: '日丽东路', c: [[-285, -90], [-273, -81], [-16, 115], [165, 250], [192, 272]], sep: 16, hw: 4.6, median: true },
-  { name: '金达南路', c: [[-760, 1480], [-333, 927], [-183, 735], [-50, 557], [170, 263], [178, 252], [385, -14], [710, -440], [747, -488], [1130, -1000]], sep: 24, hw: 6.6, median: true },
+  { name: '金达南路', c: [[-760, 1480], [-333, 927], [-183, 735], [-50, 557], [170, 263], [178, 252], [385, -14], [710, -440], [747, -488], [1130, -1000]], sep: 20, hw: 6.0, median: true },
   { name: '首南东路', c: [[-420, -960], [215, -680], [310, -645], [444, -578], [593, -507], [711, -454], [860, -378], [950, -338], [1058, -268], [1230, -152], [1440, -12], [2400, 560]], sep: 12, hw: 5.4, median: true },
   { name: 'east', c: [[377, -13], [544, 115], [688, 226], [833, 333], [975, 440], [1900, 1140]], sep: 14, hw: 4.6, median: true },
   { name: '立德路', c: [[-1100, -290], [-520, 179], [-234, 409], [-45, 562], [640, 1100]], sep: 0, hw: 5.2 },
@@ -11,7 +11,7 @@ const BOULEVARDS = [
   { name: 'bank-w', c: [[-841, 448], [-627, 236], [-484, 68], [-347, -132]], sep: 0, hw: 3.6 }
 ];
 /* water bodies (x,z). The pond, garden pond and river through the campus form one polygon. */
-const WATER_CAMPUS = [[-49, -127.5], [81, -127.5], [81, -112], [58, -112], [58, -59.5], [131, -59.5], [131, 24], [190, 26], [266, 88], [277, 75], [229, 34], [221, 17], [149, 16],
+const WATER_CAMPUS = [[-49, -127.5], [81, -127.5], [81, -112], [58, -112], [58, -63.5], [131, -63.5], [131, 24], [190, 26], [266, 88], [277, 75], [229, 34], [221, 17], [149, 16],
 [149, -72], [152, -72], [152, -112], [131, -112], [131, -101], [141, -101], [141, -90.5], [90, -90.5], [90, -101], [95, -101], [95, -112], [87, -112], [87, -156], [80, -158], [70, -162], [63, -167], [57, -172],
 [50, -174.5], [41, -174], [29, -172.5], [16, -171], [4, -172.5], [-9, -176], [-24, -184], [-43.7, -197], [-75.9, -228.5], [-99.8, -250], [-107, -233], [-44.3, -178.5], [-40.5, -172], [-38.4, -164.8], [-38.3, -158.4], [-39.8, -151.1], [-43.3, -143.5], [-47.4, -138.7], [-49.6, -134]];
 const WATER_ARM = [[-141, -285], [-160, -293.8], [-171.5, -306.5], [-181, -318], [-192, -309], [-169.2, -292.9], [-150, -275.5]];
@@ -95,64 +95,76 @@ function paintWorld(ctx, level, rng, view) {
       s = rng() < 0.5 ? -4.9 : 0.5; ctx.fillStyle = cars[rng() * cars.length | 0]; ctx.fillRect(x, row * 16.5 + s, 1.8, 4.3); }
     ctx.restore();
   }
-  /* paved areas (L0/L1) */
+  /* paved areas (L0/L1, aligned with lean-corrected buildings) */
   const paved = [
-    [-47, -48, 36, -40], [-45, 40, 43, 61], [-27, 58, 29, 112], [-58.6, 20, -30.5, 33], [-30.5, -40, -16.5, 40], [17.5, -40, 36.5, 40],
-    [36, -48, 43, 50], [115, -48, 127, 68], [28, 61, 120, 69.5], [149, -47, 160, 13], [153, -47.5, 312, -40], [160, -53, 226, -46.5], [160, -116, 168, -50], [219, -116, 232, -46], [224, -232, 232, -46],
-    [100, -210, 224, -128], [95, -122, 131, -101], [90, -101, 141, -90.5], [115, -61.6, 131, -53.1], [149, -61.6, 168, -53.1], [115, -53.1, 127.5, -46.4], [-49, -127.5, 97, -117.5], [-47, -117.5, 33, -94], [-66, -118, -47, -106], [93, -236, 100, -117], [160, 14, 300, 18.5], [293, -48, 346, 12],
-    [271, -230, 285, -50], [381, -202, 403.5, -64], [-146.8, -50.3, -75, -46], [-62.5, -131, -47, -118], [-62, -48, -47, -30], [-148, -182, -60, -176.5],
-    [-110, -48, -60, -42], [-123, -11, -94, -6.5], [100, -128, 168, -116], [232, -216, 271, -212], [311, -52, 346, -40]
+    [-47, -51.5, 36, -40], [-45, 39.5, 43, 58.2], [-27, 55.2, 29, 112], [-58.6, 17.8, -30.5, 30.8], [-30.5, -40, -16.5, 40], [17.5, -40, 36.5, 40],
+    [36, -51.5, 43, 47.2], [115, -51.5, 127, 68], [28, 58.5, 120, 69.5], [149, -47, 160, 11.8], [153, -47.5, 312, -40], [160, -55.4, 226, -46.5], [160, -117.5, 168, -52.4], [219, -117.5, 232, -46], [224, -236, 232, -46],
+    [100, -214, 224, -131.6], [95, -124, 131, -101], [90, -101, 141, -90.5], [115, -63.9, 131, -55.4], [149, -63.9, 168, -55.4], [115, -55.4, 127.5, -46.4], [-49, -127.5, 97, -117.5], [-47, -117.5, 33, -97.5], [-66, -120.5, -47, -108.8], [93, -240, 100, -117], [160, 11.8, 300, 16.5], [293, -48, 346, 16.5],
+    [271, -230, 285, -50], [381, -202, 398.5, -78], [-146.8, -53.1, -75, -48.5], [-62.5, -133.8, -47, -120.8], [-62, -51.5, -47, -33], [-148, -184.8, -60, -179.3],
+    [-110, -51.5, -60, -45], [-123, -12, -94, -7.5], [100, -135.2, 168, -117.5], [232, -216, 271, -212], [311, -52, 346, -40]
   ];
   for (const p of paved) R(ctx, p[0], p[1], p[2], p[3], pave);
   if (level === 0) {
-    // stone banding on the two plazas
+    // stone banding on the two plazas (north–south bands matching DJI_0132@16s & photos/gate.jpg)
     ctx.fillStyle = paveDark;
-    for (let z = 62; z < 112; z += 7) ctx.fillRect(-27, z + 3.5, 56, 3.5);
-    for (let x = -47; x < 36; x += 6) ctx.fillRect(x + 3, -48, 3, 8);
-    for (let x = -45; x < 43; x += 7) ctx.fillRect(x + 3.5, 40, 3.5, 21);
+    for (let x = -27; x < 29; x += 6.2) ctx.fillRect(x + 3.1, 55.5, 3.1, 56.5);
+    for (let x = -47; x < 36; x += 6) ctx.fillRect(x + 3, -44.8, 3, 4.8);
+    for (let x = -45; x < 43; x += 6.2) ctx.fillRect(x + 3.1, 39.5, 3.1, 16);
+    // lotus-pond sundial square red-brick & grey-granite striped paving + central square lawn bed (DJI_0132@76s)
+    for (let x = 96; x < 136; x += 4.0) {
+      R(ctx, x, -119.0, x + 2.5, -96.0, 'rgb(166,128,118)');
+      R(ctx, x + 2.5, -119.0, x + 4.0, -96.0, 'rgb(192,188,180)');
+    }
+    R(ctx, 113.0, -108.5, 123.2, -98.5, lawn);
     // gate driveway
     strokeLine(ctx, [[22, 118], [26, 100], [31, 82], [40, 70], [60, 66], [121, 65]], 7, 'rgb(120,122,126)');
     // from the south gate round the teaching comb, over the road bridge, past the sports halls and out through the 东门
     strokeLine(ctx, [[121, 66], [121, -42.5], [160, -42.5], [176, -44], [330, -44], [343, -41.6], [350, -38.8], [366, -26.6]], 6.5, 'rgb(128,130,134)');
-    strokeLine(ctx, [[36.5, -39], [104, -39], [117, -41.2], [127.5, -42.5]], 6.5, 'rgb(120,122,126)');       // campus road through the comb, under the gallery and the spine
+    strokeLine(ctx, [[36.5, -41.8], [104, -41.8], [127.5, -42.5]], 6.5, 'rgb(120,122,126)');                 // straight campus road through the comb to the car bridge
     // walk-throughs of the teaching comb: from the lawn-side path through the west gallery, across each courtyard, out through the spine
-    strokeLine(ctx, [[36.5, 6], [98, 6], [104, 1], [121, 0]], 3, pave); strokeLine(ctx, [[36.5, 43], [99, 43], [104, 37], [121, 36]], 3, pave);
-    // stone forecourt of the 行政楼
-    R(ctx, -58.6, 20, -30.5, 33, 'rgb(204,200,190)'); ctx.fillStyle = paveDark; for (let x = -58.6; x < -32; x += 4.4) ctx.fillRect(x + 2.2, 20, 2.2, 13);
+    strokeLine(ctx, [[36.5, 3.2], [98, 3.2], [104, -2.8], [121, -2.8]], 3, pave); strokeLine(ctx, [[36.5, 40.2], [99, 40.2], [104, 33.2], [121, 33.2]], 3, pave);
+    // stone forecourt of the 行政楼 (-2.2 m)
+    R(ctx, -58.6, 17.8, -30.5, 30.8, 'rgb(204,200,190)'); ctx.fillStyle = paveDark; for (let x = -58.6; x < -32; x += 4.4) ctx.fillRect(x + 2.2, 17.8, 2.2, 13);
     // small garden beds between the road to the 东门 and the track
     for (let k = 0; k < 6; k++) { R(ctx, 282 + k * 5.3, -56.2, 286.2 + k * 5.3, -48.6, 'rgb(122,98,76)'); R(ctx, 282.5 + k * 5.3, -55.7, 285.7 + k * 5.3, -49.1, 'rgb(96,140,74)'); }
-    strokeLine(ctx, [[228, -46], [228, -228]], 6, 'rgb(128,130,134)');
-    strokeLine(ctx, [[96.5, -120], [96.5, -234]], 5, 'rgb(128,130,134)');
+    strokeLine(ctx, [[228, -46], [228, -232]], 6, 'rgb(128,130,134)');
+    strokeLine(ctx, [[96.5, -120], [96.5, -238]], 5, 'rgb(128,130,134)');
   }
   /* lawns */
-  const lawns = [[-15.5, -40, 17, 39.5], [-12, 61.5, 18, 91], [-135, -46, -124, -27], [-106, -46, -62, -26], [-90, -24, -62, -8], [-186.4, -100.8, -156.2, -52], [-186.4, -152, -156.2, -124.6], [-158.6, -122.4, -156.2, -101], [60, -236, 92, -188],
-  [100, -128, 150, -118], [176, -128, 219, -117], [398, -210, 440, -188], [300, -250, 390, -232], [60, 72, 112, 100], [-60, -30, -46, -8]];
+  const lawns = [[-15.5, -40, 17, 39.5], [-12, 58.7, 18, 91], [-135, -48, -124, -28], [-106, -48, -62, -27], [-90, -25, -62, -9], [-186.4, -103.6, -156.2, -54.8], [-186.4, -154.8, -156.2, -127.4], [-158.6, -125.2, -156.2, -103.8], [60, -240, 92, -191.5],
+  [100, -131.6, 146.5, -119.5], [176, -131.6, 219, -118.5], [398, -210, 440, -188], [300, -250, 390, -232], [60, 72, 112, 100], [-60, -32, -46, -10]];
   for (const p of lawns) R(ctx, p[0], p[1], p[2], p[3], lawn);
   if (level === 0) {
     // mowing stripes on the main lawn
     for (let z = -40; z < 39.5; z += 8) { ctx.fillStyle = 'rgba(140,200,80,0.16)'; ctx.fillRect(-15.5, z, 32.5, 4); }
-    /* west garden, as filmed in 2024-09 and in spring 2026: the campus road runs past the 课间物语 terraces and under the tail of the middle bar;
-       west of it the rapeseed field and the fenced vegetable plot lie between brick paths, the capsule's pad at the foot of the tail */
+    /* west garden (-2.8 m, as filmed in 2024-09 and spring 2026): campus road runs past the 课间物语 terraces and under the tail;
+       west of it the rapeseed field and fenced vegetable plot lie between brick paths, the capsule's pad at the foot of the tail */
     const cRoad = 'rgb(126,128,132)', brickP = 'rgb(170,112,96)', pale = 'rgb(198,194,186)', rape = 'rgb(168,176,60)';
-    strokeLine(ctx, [[-153, -182], [-153, -126], [-153.4, -110], [-153.4, -64], [-151.5, -53], [-146, -48.2]], 5.2, cRoad);
-    /* the avenue (2024-09 fly-over; route marked by a student): from the road in front of 课间物语 through the 回廊, between the two
-       rings of the 科教中心, then along the pond to the bridge: stone quay, a walk beside the tree row, long shallow steps */
-    strokeLine(ctx, [[-153.4, -112], [-62, -112]], 4.6, cRoad);
-    R(ctx, -60.5, -114, -56.5, -110, brickP);
-    R(ctx, -47, -127.5, 77, -123.6, 'rgb(208,204,194)');
-    ctx.fillStyle = paveDark; for (let z = -116; z < -100.5; z += 1.7) ctx.fillRect(-41, z, 72, 0.75);
-    strokeLine(ctx, [[-62, -112], [-52, -113.5], [-45, -118.6], [70, -118.6], [77.5, -121.2]], 3.6, 'rgb(162,160,154)');
-    R(ctx, -169.2, -102.2, -161.2, -96.2, pale);                                               // the capsule's pad
-    R(ctx, -188.4, -124.3, -186.6, -70, brickP); R(ctx, -188.4, -124.3, -156, -122.6, brickP); R(ctx, -194, -102.6, -173.8, -101.2, brickP);
-    R(ctx, -173.8, -124.3, -172.3, -96.4, pale);
-    R(ctx, -185.4, -121.8, -174.4, -102.8, 'rgb(126,102,80)');                                 // soil of the fenced plot
-    for (const q of [[-171.4, -121.6, -158.8, -102.9], [-163.4, -141.4, -157.6, -125.2], [-171.4, -132.8, -163.4, -125.2]]) R(ctx, q[0], q[1], q[2], q[3], rape);
-    // the road from the pond bridge through the dormitory gate to the courts
-    R(ctx, 150.5, -131.6, 167.4, -116, pave); R(ctx, 157.5, -120.7, 167.4, -116, 'rgb(176,128,112)');     // forecourt of the 小卖部; brick paving by the canteen corner
-    strokeLine(ctx, [[90.5, -121.3], [104, -122], [128, -122.85], [228, -122.85]], 4.2, cRoad);
-    // curved terrace path around the lecture hall
-    ctx.beginPath(); ctx.arc(-62.5, -152.3, 20.2, -1.3, 1.5); ctx.lineWidth = 7.7; ctx.strokeStyle = 'rgb(128,76,68)'; ctx.stroke();          // timber deck of the 演播厅
-    ctx.lineWidth = 0.18; ctx.strokeStyle = 'rgba(70,36,32,0.5)'; for (let rr = 17; rr < 24; rr += 1) { ctx.beginPath(); ctx.arc(-62.5, -152.3, rr, -1.3, 1.5); ctx.stroke(); }
+    strokeLine(ctx, [[-153, -184.8], [-153, -128.8], [-153.4, -112.8], [-153.4, -66.8], [-151.5, -55.8], [-146, -51.0]], 5.2, cRoad);
+    /* the avenue (-2.8 m, 2024-09 fly-over): from the road in front of 课间物语 through the 回廊, between the two
+       rings of the 科教中心, then across the transition steps and along the library north promenade to the bridge */
+    strokeLine(ctx, [[-153.4, -114.8], [-62, -114.8]], 4.6, cRoad);
+    R(ctx, -60.5, -116.8, -56.5, -112.8, brickP);
+    // zebra crossing at the east mouth of the avenue (z_v46_175_stairs.jpg)
+    ctx.fillStyle = 'rgba(255,255,255,0.82)'; for (let z = -117.0; z <= -112.6; z += 0.9) ctx.fillRect(-64.2, z, 2.2, 0.42);
+    // north library striped brick-and-stone promenade (photos/pond.jpg & v46_20s_lib_north.jpg)
+    R(ctx, -47, -127.5, 77, -121.6, 'rgb(208,204,194)');
+    for (let x = -45; x < 31; x += 4.2) {
+      R(ctx, x, -117.8, x + 2.4, -104.0, 'rgb(164,132,122)');
+      R(ctx, x + 2.4, -117.8, x + 4.2, -104.0, 'rgb(192,188,180)');
+    }
+    strokeLine(ctx, [[-62, -114.8], [-51.8, -114.0], [-45, -119.5], [70, -119.5], [77.5, -121.2]], 3.6, 'rgb(162,160,154)');
+    R(ctx, -169.2, -105.0, -161.2, -99.0, pale);                                               // the capsule's pad
+    R(ctx, -188.4, -127.1, -186.6, -72.8, brickP); R(ctx, -188.4, -127.1, -156, -125.4, brickP); R(ctx, -194, -105.4, -173.8, -104.0, brickP);
+    R(ctx, -173.8, -127.1, -172.3, -99.2, pale);
+    R(ctx, -185.4, -124.6, -174.4, -105.6, 'rgb(126,102,80)');                                 // soil of the fenced plot
+    for (const q of [[-171.4, -124.4, -158.8, -105.7], [-163.4, -144.2, -157.6, -128.0], [-171.4, -135.6, -163.4, -128.0]]) R(ctx, q[0], q[1], q[2], q[3], rape);
+    // the road from the pond bridge through the expanded dormitory gate to the courts; forecourt extends to 女寝入口 (147.8..150.6)
+    R(ctx, 146.5, -135.2, 167.4, -117.5, pave); R(ctx, 157.5, -122.2, 167.4, -117.5, 'rgb(176,128,112)');
+    strokeLine(ctx, [[90.5, -121.3], [104, -122.5], [128, -124.8], [228, -124.8]], 4.2, cRoad);
+    // curved terrace path around the lecture hall (-2.8 m)
+    ctx.beginPath(); ctx.arc(-62.5, -155.1, 20.2, -1.3, 1.5); ctx.lineWidth = 7.7; ctx.strokeStyle = 'rgb(128,76,68)'; ctx.stroke();          // timber deck of the 演播厅
+    ctx.lineWidth = 0.18; ctx.strokeStyle = 'rgba(70,36,32,0.5)'; for (let rr = 17; rr < 24; rr += 1) { ctx.beginPath(); ctx.arc(-62.5, -155.1, rr, -1.3, 1.5); ctx.stroke(); }
   }
   /* sports: main track & field */
   (function () {
@@ -173,43 +185,82 @@ function paintWorld(ctx, level, rng, view) {
       for (let l = 0; l <= 8; l++) { oval(T.r + 0.6 + l * 1.3, T.half); ctx.stroke(); }
     }
   })();
-  /* east of the track (2026-09-28 nadir still): green rubber apron with two long-jump runways and their sand pits, and the blue
-     lanes of the 风雨跑道 under its canopy */
-  R(ctx, 380.5, -202, 389.5, -64, 'rgb(72,150,112)'); R(ctx, 389.5, -200, 402, -66, 'rgb(54,100,192)');
+  /* east of the track (2026-09-28 nadir still & satellite): green rubber apron with two long-jump runways and 3D sand pits,
+     and the blue lanes of the 风雨跑道 (x 386.5..397.5, z -200..-80) well clear of 金达南路 */
+  R(ctx, 380.5, -202, 386.5, -78, 'rgb(72,150,112)'); R(ctx, 386.5, -200.5, 397.8, -79.5, 'rgb(54,100,192)');
   if (level === 0) {
-    R(ctx, 383.3, -190, 386.1, -143, 'rgb(58,104,190)'); R(ctx, 383.3, -117, 386.1, -70, 'rgb(58,104,190)');
-    R(ctx, 382.7, -197, 386.7, -190, 'rgb(206,184,138)'); R(ctx, 382.7, -70, 386.7, -63.5, 'rgb(206,184,138)');
+    R(ctx, 382.4, -192.5, 384.9, -148.0, 'rgb(58,104,190)'); R(ctx, 382.4, -132.0, 384.9, -87.5, 'rgb(58,104,190)');
+    R(ctx, 381.8, -200.5, 385.5, -192.5, 'rgb(212,190,144)'); R(ctx, 381.8, -87.5, 385.5, -79.5, 'rgb(212,190,144)');
     ctx.fillStyle = 'rgba(255,255,255,0.85)';
-    for (let l = 0; l <= 8; l++) ctx.fillRect(390.5 + l * 1.3, -199.4, 0.14, 132.8);
-    for (const z of [-190, -143, -117, -70]) ctx.fillRect(383.3, z - 0.07, 2.8, 0.14);
+    for (let l = 0; l <= 7; l++) ctx.fillRect(387.4 + l * 1.32, -200.0, 0.14, 120.0);
+    for (const z of [-192.5, -148.0, -132.0, -87.5]) ctx.fillRect(382.4, z - 0.07, 2.5, 0.14);
   }
-  /* courts */
+  /* courts (detailed markings matching 2026-09 8K aerial & photos/field.jpg) */
   const bball = (x0, z0, x1, z1) => {
     R(ctx, x0, z0, x1, z1, 'rgb(150,204,160)');
     if (level !== 0) return;
     const cx = (x0 + x1) / 2, w = 15, l = Math.min(28, z1 - z0 - 2), a = cx - w / 2, zc = (z0 + z1) / 2, t = zc - l / 2, b = zc + l / 2;
-    R(ctx, a, t, a + w, b, 'rgb(168,214,172)');
-    R(ctx, cx - 2.45, t, cx + 2.45, t + 5.8, 'rgb(74,104,176)'); R(ctx, cx - 2.45, b - 5.8, cx + 2.45, b, 'rgb(74,104,176)');
-    ctx.strokeStyle = 'rgba(255,255,255,0.9)'; ctx.lineWidth = 0.22; ctx.strokeRect(a, t, w, l);
+    R(ctx, a, t, a + w, b, 'rgb(164,210,168)');
+    R(ctx, cx - 2.45, t, cx + 2.45, t + 5.8, 'rgb(70,108,184)'); R(ctx, cx - 2.45, b - 5.8, cx + 2.45, b, 'rgb(70,108,184)');
+    ctx.fillStyle = 'rgb(70,108,184)'; ctx.beginPath(); ctx.arc(cx, zc, 1.8, 0, TAU); ctx.fill();
+    ctx.strokeStyle = 'rgba(255,255,255,0.92)'; ctx.lineWidth = 0.22; ctx.strokeRect(a, t, w, l);
     ctx.beginPath(); ctx.moveTo(a, zc); ctx.lineTo(a + w, zc); ctx.stroke(); ctx.beginPath(); ctx.arc(cx, zc, 1.8, 0, TAU); ctx.stroke();
+    ctx.beginPath(); ctx.arc(cx, t + 5.8, 1.8, 0, Math.PI); ctx.stroke(); ctx.beginPath(); ctx.arc(cx, b - 5.8, 1.8, Math.PI, TAU); ctx.stroke();
     ctx.beginPath(); ctx.arc(cx, t + 1.6, 6.75, 0.12, Math.PI - 0.12); ctx.stroke(); ctx.beginPath(); ctx.arc(cx, b - 1.6, 6.75, Math.PI + 0.12, -0.12); ctx.stroke();
   };
   const tennis = (x0, z0, x1, z1, alongZ) => {
     R(ctx, x0, z0, x1, z1, 'rgb(64,138,104)');
     const cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, hw = alongZ ? 5.5 : 11.9, hl = alongZ ? 11.9 : 5.5;
-    R(ctx, cx - hw, cz - hl, cx + hw, cz + hl, 'rgb(62,104,186)');
+    R(ctx, cx - hw, cz - hl, cx + hw, cz + hl, 'rgb(64,114,196)');
     if (level !== 0) return;
-    ctx.strokeStyle = 'rgba(255,255,255,0.9)'; ctx.lineWidth = 0.2; ctx.strokeRect(cx - hw, cz - hl, hw * 2, hl * 2);
-    ctx.beginPath(); if (alongZ) { ctx.moveTo(cx - hw, cz); ctx.lineTo(cx + hw, cz); ctx.moveTo(cx, cz - 6.4); ctx.lineTo(cx, cz + 6.4); } else { ctx.moveTo(cx, cz - hl); ctx.lineTo(cx, cz + hl); ctx.moveTo(cx - 6.4, cz); ctx.lineTo(cx + 6.4, cz); } ctx.stroke();
+    ctx.strokeStyle = 'rgba(255,255,255,0.92)'; ctx.lineWidth = 0.2; ctx.strokeRect(cx - hw, cz - hl, hw * 2, hl * 2);
+    ctx.beginPath();
+    if (alongZ) {
+      const sw = 4.12;
+      ctx.moveTo(cx - sw, cz - hl); ctx.lineTo(cx - sw, cz + hl); ctx.moveTo(cx + sw, cz - hl); ctx.lineTo(cx + sw, cz + hl);
+      ctx.moveTo(cx - hw, cz); ctx.lineTo(cx + hw, cz);
+      ctx.moveTo(cx - sw, cz - 6.4); ctx.lineTo(cx + sw, cz - 6.4); ctx.moveTo(cx - sw, cz + 6.4); ctx.lineTo(cx + sw, cz + 6.4);
+      ctx.moveTo(cx, cz - 6.4); ctx.lineTo(cx, cz + 6.4);
+    } else {
+      const sw = 4.12;
+      ctx.moveTo(cx - hw, cz - sw); ctx.lineTo(cx + hw, cz - sw); ctx.moveTo(cx - hw, cz + sw); ctx.lineTo(cx + hw, cz + sw);
+      ctx.moveTo(cx, cz - hl); ctx.lineTo(cx, cz + hl);
+      ctx.moveTo(cx - 6.4, cz - sw); ctx.lineTo(cx - 6.4, cz + sw); ctx.moveTo(cx + 6.4, cz - sw); ctx.lineTo(cx + 6.4, cz + sw);
+      ctx.moveTo(cx - 6.4, cz); ctx.lineTo(cx + 6.4, cz);
+    }
+    ctx.stroke();
+  };
+  const volleyball = (x0, z0, x1, z1) => {
+    R(ctx, x0, z0, x1, z1, 'rgb(58,128,96)');
+    const cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, hw = 4.5, hl = 9.0;
+    R(ctx, cx - hw, cz - hl, cx + hw, cz + hl, 'rgb(52,112,202)');
+    if (level !== 0) return;
+    ctx.strokeStyle = 'rgba(255,255,255,0.92)'; ctx.lineWidth = 0.2; ctx.strokeRect(cx - hw, cz - hl, hw * 2, hl * 2);
+    ctx.beginPath();
+    ctx.moveTo(cx - hw, cz); ctx.lineTo(cx + hw, cz);
+    ctx.moveTo(cx - hw, cz - 3); ctx.lineTo(cx + hw, cz - 3); ctx.moveTo(cx - hw, cz + 3); ctx.lineTo(cx + hw, cz + 3);
+    ctx.stroke();
   };
   R(ctx, 232, -212, 271, -50, 'rgb(96,170,128)');
+  R(ctx, 271.5, -210, 283.5, -183.5, 'rgb(72,150,112)');                                      // fitness / pull-up bars pad north of west stands
   tennis(234.7, -210.5, 253, -182, true); tennis(253, -210.5, 270.2, -182, true);
   for (const z of [[-176, -144], [-143, -112.5], [-112, -82], [-81.5, -51.2]]) { bball(234.8, z[0], 253.1, z[1]); bball(253.1, z[0], 270.3, z[1]); }
-  // east of the 风雨跑道 (satellite imagery marked by a student): two tennis courts and a small football pitch, two more courts beyond
-  R(ctx, 403.5, -183, 423, -96.5, 'rgb(64,138,104)'); R(ctx, 423, -169, 440, -111, 'rgb(64,138,104)');
-  tennis(404, -147.5, 422.5, -123, true); tennis(404, -122, 422.5, -97.5, true); tennis(423.5, -168, 439.5, -141.5, true); tennis(423.5, -139, 439.5, -112.5, true);
-  R(ctx, 404.5, -181.5, 422, -151.5, 'rgb(84,160,90)');
-  if (level === 0) { ctx.strokeStyle = 'rgba(255,255,255,0.85)'; ctx.lineWidth = 0.2; ctx.strokeRect(405.5, -180.5, 15.5, 28); ctx.beginPath(); ctx.moveTo(405.5, -166.5); ctx.lineTo(421, -166.5); ctx.stroke(); ctx.beginPath(); ctx.arc(413.25, -166.5, 3, 0, TAU); ctx.stroke(); }
+  // east of the 风雨跑道 (photos/field.jpg & user satellite image — clear green tree strip before 金达南路!):
+  // west column (398.5..414.5): 1 small futsal pitch (-187..-160) + 2 volleyball courts (-159.5..-107.5);
+  // east column (415.0..429.5): 2 tennis courts (-174.0..-121.0), offset north of the south volleyball court
+  R(ctx, 398.5, -187.2, 414.6, -107.3, 'rgb(58,128,96)'); R(ctx, 414.6, -174.2, 429.6, -120.8, 'rgb(64,138,104)');
+  volleyball(398.8, -159.2, 414.2, -133.3); volleyball(398.8, -133.2, 414.2, -107.5);
+  tennis(414.8, -174.0, 429.4, -147.8, true); tennis(414.8, -147.2, 429.4, -121.0, true);
+  R(ctx, 399.0, -186.8, 414.0, -160.0, 'rgb(74,148,78)');
+  if (level === 0) {
+    for (let z = -186.8, k = 0; z < -160.0; z += 2.68, k++) if (k & 1) R(ctx, 399.0, z, 414.0, Math.min(-160.0, z + 2.68), 'rgb(90,166,92)');
+    ctx.strokeStyle = 'rgba(255,255,255,0.9)'; ctx.lineWidth = 0.22;
+    ctx.strokeRect(399.8, -186.0, 13.4, 25.0);
+    ctx.beginPath(); ctx.moveTo(399.8, -173.5); ctx.lineTo(413.2, -173.5); ctx.stroke();
+    ctx.beginPath(); ctx.arc(406.5, -173.5, 2.7, 0, TAU); ctx.stroke();
+    ctx.beginPath(); ctx.arc(406.5, -186.0, 4.0, 0, Math.PI); ctx.stroke();
+    ctx.beginPath(); ctx.arc(406.5, -161.0, 4.0, Math.PI, TAU); ctx.stroke();
+  }
   // 蓝青 track and courts
   ctx.beginPath(); ctx.arc(132.5, -335, 30, Math.PI, 0); ctx.lineTo(162.5, -286); ctx.arc(132.5, -286, 30, 0, Math.PI); ctx.closePath(); ctx.fillStyle = 'rgb(58,96,184)'; ctx.fill();
   R(ctx, 94, -392, 102, -256, 'rgb(58,96,184)');
@@ -242,7 +293,7 @@ function paintWorld(ctx, level, rng, view) {
   if (level === 0) {
     const zebra = (x, z, ang, len, wid) => { ctx.save(); ctx.translate(x, z); ctx.rotate(ang); ctx.fillStyle = 'rgba(255,255,255,0.88)'; for (let s = -len / 2; s < len / 2; s += 1.1) ctx.fillRect(s, -wid / 2, 0.55, wid); ctx.restore(); };
     zebra(8, 131, ROT, 26, 5);                                // in front of the main gate
-    zebra(-153.4, -79.5, 0, 5.2, 3);                          // south of the tail of the middle bar
+    zebra(-153.4, -82.3, 0, 5.2, 3);                          // south of the tail of the middle bar (-2.8 m)
     zebra(-262, -62, ROT + Math.PI / 2, 26, 5); zebra(160, 240, ROT + Math.PI / 2, 26, 5); zebra(360, 0, ROT, 30, 5); zebra(398, -36, ROT + Math.PI / 2, 30, 5);
     ctx.fillStyle = 'rgba(244,196,60,0.85)';
     ctx.save(); ctx.translate(182, 262); ctx.rotate(ROT); for (let i = -9; i < 9; i += 2) ctx.fillRect(i, -9, 0.25, 18); ctx.restore();

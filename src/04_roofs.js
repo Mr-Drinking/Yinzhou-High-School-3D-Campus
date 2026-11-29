@@ -50,77 +50,77 @@ function buildRoofs(G, rng) {
   };
   const bulk = (x0, z0, x1, z1, y, h, col) => G.misc.box(x0, y, z0, x1, y + h, z1, col || grey, C([120, 122, 126]), true);
 
-  /* ===== 教学楼 1–4 ===== */
+  /* ===== 教学楼 1–4 (lean-corrected: T4 -3.5 m & 11.5 m deep, T1–T3 and spine -2.8 m) ===== */
   const yT = H5 - 1.1, yT4 = H4 - 1.1;                // 教学楼 4 is one floor taller than 教学楼 1–3 and the spine
   // each bar: two rows along its length, a tray between them, the south band left clear with a small plant housing
-  for (const [zN, depth] of [[-23.5, 11], [13, 11], [50, 12]]) {
+  for (const [zN, depth] of [[-26.3, 11], [10.2, 11], [47.2, 12]]) {
     strip(48.6, 103, zN + 1.1, zN + 3.9, yT4); strip(48.6, 103, zN + 5.1, zN + 7.9, yT4);
     tray([[48.2, zN + 4.5], [103.6, zN + 4.5]], yT4);
     bulk(56, zN + depth - 2.5, 61, zN + depth - 0.6, yT4, 1.3);
   }
-  // 教学楼4: rows on its western two thirds; over the east end a raised, cream-edged roof light
-  strip(48.6, 84.4, -56.9, -54.1, yT); strip(48.6, 84.4, -53.3, -50.5, yT); tray([[44.6, -57.5], [85, -57.5]], yT);
+  // 教学楼4 (-63.5..-52.0): rows on its western two thirds; over the east end a raised, cream-edged roof light
+  strip(48.6, 84.4, -62.2, -59.2, yT); strip(48.6, 84.4, -57.6, -54.6, yT); tray([[44.6, -62.8], [85, -62.8]], yT);
   (function () {
-    const cream = C([222, 206, 172]), pane = C([92, 104, 114]), x0 = 85.6, x1 = 107.4, z0 = -56.9, z1 = -49.5, h = 1.25, t = 0.55;
+    const cream = C([222, 206, 172]), pane = C([92, 104, 114]), x0 = 85.6, x1 = 107.4, z0 = -62.0, z1 = -53.2, h = 1.25, t = 0.55;
     G.misc.box(x0, yT, z0, x1, yT + h, z1, cream, cream, true);
     G.misc.top(x0 + t, z0 + t, (x0 + x1) / 2 - t / 2, z1 - t, yT + h + 0.02, 1, 1, pane);
     G.misc.top((x0 + x1) / 2 + t / 2, z0 + t, x1 - t, z1 - t, yT + h + 0.02, 1, 1, pane);
   })();
   // the spine: short rows in two columns, the tray stepping between them; a white kerb along its west edge
-  stack(106.2, 113.7, -45.6, 58.2, yT4, { split: 109.95, depth: 1.8, pitch: 3.2 });
-  tray([[105.45, -46.4], [105.45, -36.2], [109.95, -36.2], [109.95, -9.2], [105.45, -9.2], [105.45, 7.3], [109.95, 7.3], [109.95, 31.5], [114.35, 31.5], [114.35, 45.2], [109.95, 45.2], [109.95, 59.4]], yT4);
-  G.misc.box(104.45, yT4, -46.6, 104.9, yT4 + 0.3, 58, white, white, true);
-  tray([[44.3, -47], [44.3, 49]], yT4, 0.24);                          // pipe along the west gallery
-  bulk(49, -9.5, 52, -4, H4 + 1.5 - 0.7, 1.1); bulk(49, 28, 52, 34, H4 + 1.5 - 0.7, 1.1);
+  stack(106.2, 113.7, -48.4, 55.4, yT4, { split: 109.95, depth: 1.8, pitch: 3.2 });
+  tray([[105.45, -49.2], [105.45, -39.0], [109.95, -39.0], [109.95, -12.0], [105.45, -12.0], [105.45, 4.5], [109.95, 4.5], [109.95, 28.7], [114.35, 28.7], [114.35, 42.4], [109.95, 42.4], [109.95, 56.6]], yT4);
+  G.misc.box(104.45, yT4, -49.4, 104.9, yT4 + 0.3, 55.2, white, white, true);
+  tray([[44.3, -49.8], [44.3, 46.2]], yT4, 0.24);                          // pipe along the west gallery
+  bulk(49, -12.3, 52, -6.8, H4 + 1.5 - 0.7, 1.1); bulk(49, 25.2, 52, 31.2, H4 + 1.5 - 0.7, 1.1);
 
-  /* ===== 图书馆: no panels; white condensers at the foot of the reading-hall wedge and a white pipe loop ===== */
+  /* ===== 图书馆 (-3.5 m): no panels; white condensers at the foot of the reading-hall wedge and a white pipe loop ===== */
   (function () {
     const y = 20.9 - 1.2;
-    for (let k = 0; k < 12; k++) if (k !== 5) ac(-17.5 + k * 3.1, -88.4, y, 2.3, 1.0, 1.6);
-    tray([[-29, -90.2], [31, -90.2], [31, -52.2], [-45.5, -52.2], [-45.5, -57.4]], y, 0.26);
-    for (const x of [-18, -8, 5, 14]) { G.misc.box(x, y, -56.6, x + 2.2, y + 0.9, -54.2, unit, unitTop, true); }
-    bulk(22.5, -66.5, 25.8, -62.5, y, 1.5, C([200, 176, 160]));
+    for (let k = 0; k < 12; k++) if (k !== 5) ac(-17.5 + k * 3.1, -91.9, y, 2.3, 1.0, 1.6);
+    tray([[-29, -93.7], [31, -93.7], [31, -55.7], [-45.5, -55.7], [-45.5, -60.9]], y, 0.26);
+    for (const x of [-18, -8, 5, 14]) { G.misc.box(x, y, -60.1, x + 2.2, y + 0.9, -57.7, unit, unitTop, true); }
+    bulk(22.5, -70.0, 25.8, -66.0, y, 1.5, C([200, 176, 160]));
   })();
 
-  /* ===== 科教中心 (four storeys) ===== */
+  /* ===== 科教中心 (four storeys, -2.8 m) ===== */
   const yK = H4 - 1.1;
   // south bar: clear band on its north side
-  strip(-145, -76, -57.5, -54.7, yK); strip(-145, -76, -54.0, -51.2, yK); tray([[-145.6, -58.1], [-75.4, -58.1]], yK);
-  for (const x of [-128, -112, -84]) ac(x, -59.9, yK, 1.0, 0.8, 0.9);
+  strip(-145, -76, -60.3, -57.5, yK); strip(-145, -76, -56.8, -54.0, yK); tray([[-145.6, -60.9], [-75.4, -60.9]], yK);
+  for (const x of [-128, -112, -84]) ac(x, -62.7, yK, 1.0, 0.8, 0.9);
   // middle bar: two rows, with five white ventilators and the tray between them
-  strip(-171.6, -76, -95.3, -92.5, yK); strip(-171.6, -76, -89.2, -86.4, yK); tray([[-171.6, -90.1], [-75.2, -90.1]], yK);
-  for (const x of [-134, -122, -110, -98, -86]) vent(x, -91.5, yK);
-  G.misc.box(-147.9, yK, -95.9, -147.45, yK + 0.3, -85.3, white, white, true); G.misc.box(-145.9, yK, -95.9, -145.45, yK + 0.3, -85.3, white, white, true);
+  strip(-171.6, -76, -98.1, -95.3, yK); strip(-171.6, -76, -92.0, -89.2, yK); tray([[-171.6, -92.9], [-75.2, -92.9]], yK);
+  for (const x of [-134, -122, -110, -98, -86]) vent(x, -94.3, yK);
+  G.misc.box(-147.9, yK, -98.7, -147.45, yK + 0.3, -88.1, white, white, true); G.misc.box(-145.9, yK, -98.7, -145.45, yK + 0.3, -88.1, white, white, true);
   // the wing joining them: short rows between two trays
-  stack(-70.6, -64.8, -84, -62, yK, { depth: 1.8, pitch: 3.2 }); tray([[-71.6, -85.4], [-71.6, -61.2]], yK, 0.24); tray([[-63.8, -85.4], [-63.8, -61.2]], yK, 0.24);
+  stack(-70.6, -64.8, -86.8, -64.8, yK, { depth: 1.8, pitch: 3.2 }); tray([[-71.6, -88.2], [-71.6, -64.0]], yK, 0.24); tray([[-63.8, -88.2], [-63.8, -64.0]], yK, 0.24);
   // north bar
-  strip(-145, -77, -174.4, -171.6, yK); strip(-145, -77, -170.6, -167.8, yK); tray([[-145.2, -171.1], [-76.2, -171.1]], yK);
-  ac(-72, -172, yK, 2.2, 2, 1.1);
+  strip(-145, -77, -177.2, -174.4, yK); strip(-145, -77, -173.4, -170.6, yK); tray([[-145.2, -173.9], [-76.2, -173.9]], yK);
+  ac(-72, -174.8, yK, 2.2, 2, 1.1);
   // observatory bar: no panels; a line of small roof lights and one pipe run
-  for (let x = -132.5; x < -100; x += 2.3) G.misc.box(x, yK, -124.5, x + 1.15, yK + 0.4, -123.3, C([186, 190, 188]), C([212, 218, 218]), true);
-  tray([[-140, -127.7], [-100.5, -127.7]], yK, 0.24);
-  // west building by the lawn: one pipe run with short branches
-  tray([[-87, 11.6], [-42, 11.6]], H3 - 1.1, 0.24);
-  for (const x of [-78, -62, -48]) tray([[x, 9.8], [x, 13.4]], H3 - 1.1, 0.22);
+  for (let x = -132.5; x < -100; x += 2.3) G.misc.box(x, yK, -127.3, x + 1.15, yK + 0.4, -126.1, C([186, 190, 188]), C([212, 218, 218]), true);
+  tray([[-140, -130.5], [-100.5, -130.5]], yK, 0.24);
+  // 行政楼 (-2.2 m): one pipe run with short branches
+  tray([[-87, 9.4], [-42, 9.4]], H3 - 1.1, 0.24);
+  for (const x of [-78, -62, -48]) tray([[x, 7.6], [x, 11.2]], H3 - 1.1, 0.22);
 
-  /* ===== canteen ===== */
+  /* ===== canteen (-2.4 m; roof terrace with open brick frame, NW stairwell headhouse, blue canopies, east duct) ===== */
   (function () {
     const y = 14.2 - 1.1;
-    stack(170, 209.5, -82.3, -58.2, y, { depth: 2.0, pitch: 2.75 });
-    for (let k = 0; k < 14; k++) ac(186 + k * 1.5, -56.6, y);                               // the long row of condensers on the south edge
+    stack(170, 209.5, -84.7, -60.6, y, { depth: 2.0, pitch: 2.75 });
+    for (let k = 0; k < 14; k++) ac(186 + k * 1.5, -59.0, y);                               // the long row of condensers on the south edge
     // open frame around the roof terrace on the north side: posts, a ring beam and cross beams, in the same brick
     const bk = C(shade(PAL.brick, -0.03)), top = C([206, 176, 160]), y0 = 9.84, yb = 13.3, yt = 14.2;
-    G.misc.box(168, yb, -105, 212, yt, -104.2, bk, top); G.misc.box(168, yb, -104.2, 168.8, yt, -84, bk, top);
-    for (const x of [182.3, 197]) G.misc.box(x, yb, -104.2, x + 0.7, yt, -84, bk, top);
-    G.misc.box(168.8, yb, -94.9, 212, yt, -94.2, bk, top);
-    for (const x of [168, 182.3, 197, 211.3]) G.misc.box(x, y0, -105, x + 0.7, yb, -104.3, bk, bk, true);
-    for (const z of [-94.9]) G.misc.box(168, y0, z, 168.7, yb, z + 0.7, bk, bk, true);
+    G.misc.box(168, yb, -107.4, 212, yt, -106.6, bk, top); G.misc.box(168, yb, -106.6, 168.8, yt, -86.4, bk, top);
+    for (const x of [182.3, 197]) G.misc.box(x, yb, -106.6, x + 0.7, yt, -86.4, bk, top);
+    G.misc.box(168.8, yb, -97.3, 212, yt, -96.6, bk, top);
+    for (const x of [168, 182.3, 197, 211.3]) G.misc.box(x, y0, -107.4, x + 0.7, yb, -106.7, bk, bk, true);
+    G.misc.box(168, y0, -97.3, 168.7, yb, -96.6, bk, bk, true);
     // the big white duct and pipe rack on the east side
-    G.misc.tube([205, y + 1.1, -98], [216, y + 1.1, -98], 0.75, 10, white, true);
-    G.misc.box(213.4, y, -96, 217.6, y + 0.28, -80, white, white, true);
+    G.misc.tube([205, y + 1.1, -100.4], [216, y + 1.1, -100.4], 0.75, 10, white, true);
+    G.misc.box(213.4, y, -98.4, 217.6, y + 0.28, -82.4, white, white, true);
   })();
 
-  /* ===== sports halls: sawtooth metal roofs, ridges running north–south ===== */
+  /* ===== sports halls (-3.2 m): sawtooth metal roofs, ridges running north–south ===== */
   (function () {
     const ry = 19 - 1.2, h = 1.45, off = 0.75;
     const steep = C([92, 102, 118]), slope = C([112, 124, 140]), endC = C([208, 212, 214]);   // grey-blue standing-seam metal, as it looks in sun
@@ -140,20 +140,20 @@ function buildRoofs(G, rng) {
         }
       }
     };
-    saw(178.5, 208.5, -31, 7.5, 3.0, true);         // west hall: panels on the sawtooth (2026 still)
-    saw(231.5, 284, -31, 7.5, 3.28, false);         // east hall: bare metal
-    for (let k = 0; k < 12; k++) ac(172.2, -27.5 + k * 2.6, ry, 2.0, 1.5, 1.7);                     // condensers along the west hall's west margin
-    for (let k = 0; k < 3; k++) ac(226 + k * 1.5, -30.2, ry);
-    for (const z of [-20, -8, 3]) vent(227.6, z, ry, 0.9);
-    for (const z of [-24, -13, -2, 6]) vent(288, z, ry, 0.9);
+    saw(178.5, 208.5, -34.2, 4.3, 3.0, true);         // west hall: panels on the sawtooth (2026 still)
+    saw(231.5, 284, -34.2, 4.3, 3.28, false);         // east hall: bare metal
+    for (let k = 0; k < 12; k++) ac(172.2, -30.7 + k * 2.6, ry, 2.0, 1.5, 1.7);                     // condensers along the west hall's west margin
+    for (let k = 0; k < 3; k++) ac(226 + k * 1.5, -33.4, ry);
+    for (const z of [-23.2, -11.2, -0.2]) vent(227.6, z, ry, 0.9);
+    for (const z of [-27.2, -16.2, -5.2, 2.8]) vent(288, z, ry, 0.9);
   })();
 
-  /* ===== 蓝青学校 (next door) ===== */
-  strip(-14, 57, -197.9, -195.1, yT); strip(-14, 57, -194.3, -191.5, yT);
-  stack(-14.2, -6.3, -243, -200, yT);
-  strip(-3, 40, -242.9, -240.1, yT); strip(-3, 40, -239.3, -236.5, yT);
-  stack(59.5, 71, -232, -200.5, yT);
-  strip(5, 90, -279.9, -277.1, yT); strip(5, 90, -276.3, -273.5, yT);
-  stack(5, 20.5, -268.5, -248.5, yT);
-  stack(60, 89, -378, -301, H4 - 1.1, { depth: 2.1, pitch: 3.2 });
+  /* ===== 蓝青学校 (next door, -3.5 m for H5, -2.8 m for H4) ===== */
+  strip(-14, 57, -201.4, -198.6, yT); strip(-14, 57, -197.8, -195.0, yT);
+  stack(-14.2, -6.3, -246.5, -203.5, yT);
+  strip(-3, 40, -246.4, -243.6, yT); strip(-3, 40, -242.8, -240.0, yT);
+  stack(59.5, 71, -235.5, -204.0, yT);
+  strip(5, 90, -283.4, -280.6, yT); strip(5, 90, -279.8, -277.0, yT);
+  stack(5, 20.5, -272.0, -252.0, yT);
+  stack(60, 89, -380.8, -303.8, H4 - 1.1, { depth: 2.1, pitch: 3.2 });
 }

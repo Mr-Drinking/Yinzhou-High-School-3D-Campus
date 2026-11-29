@@ -24,7 +24,7 @@ const STYLES = {
   block2: { bay: 3.4, fh: 3.4, tb: 4, tf: 4 }
 };
 const H5 = 20.6, H4 = 16.7, H3 = 12.8, HD = 20.9, KL = 8.9;         // KL: the two-storey blocks of the 科教中心
-const SHOP_Z = -131.6;                                               // south face of the dormitory row and of the low block with the 小卖部
+const SHOP_Z = -135.2;                                               // south face of the dormitory row and of the low block with the 小卖部 (lean-corrected)
 
 function box(x0, z0, x1, z1, h, o) {
   const b = Object.assign({

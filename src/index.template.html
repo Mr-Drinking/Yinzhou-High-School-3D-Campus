@@ -55,7 +55,8 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 #needle { transform-origin: 50% 50%; transform-box: view-box; }
 
 /* place chips */
-.spots { position: absolute; left: 0; right: 0; bottom: 12px; display: flex; gap: 8px; padding: 6px var(--gutter-r) 6px var(--gutter-l); overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+.spots { position: absolute; left: 0; right: 0; bottom: 12px; display: flex; gap: 8px; padding: 6px var(--gutter-r) 6px var(--gutter-l); overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; touch-action: pan-x; cursor: grab; }
+.spots.dragging, .spots.dragging button { cursor: grabbing; }
 .spots::-webkit-scrollbar { display: none; }
 .spots button { flex: none; min-height: 36px; padding: 0 14px; background: var(--panel); border: 1px solid var(--line); border-radius: 4px; box-shadow: var(--shadow); font-size: 13px; letter-spacing: 0.04em; white-space: nowrap; -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
 .spots button:first-child { margin-left: auto; }

@@ -378,6 +378,29 @@ function texPV(seed) {
   }
   return toTex(c);
 }
+/* chain-link perimeter fence for the sports courts. tile = 2 m x 2 m */
+function texFence() {
+  const c = makeCanvas(128, 128), x = c.getContext('2d');
+  x.clearRect(0, 0, 128, 128);
+  x.strokeStyle = 'rgba(42,88,62,0.92)'; x.lineWidth = 3.2;
+  for (let i = -128; i <= 256; i += 16) {
+    x.beginPath(); x.moveTo(i, 0); x.lineTo(i + 128, 128); x.stroke();
+    x.beginPath(); x.moveTo(i + 128, 0); x.lineTo(i, 128); x.stroke();
+  }
+  return toTex(c);
+}
+/* white/dark sports net mesh for tennis, volleyball and goals. tile = 1 m x 1 m */
+function texNet(col) {
+  const c = makeCanvas(128, 128), x = c.getContext('2d');
+  x.clearRect(0, 0, 128, 128);
+  x.strokeStyle = col || 'rgba(46,50,56,0.88)'; x.lineWidth = 3.5;
+  for (let i = 0; i <= 128; i += 16) {
+    x.beginPath(); x.moveTo(i, 0); x.lineTo(i, 128); x.stroke();
+    x.beginPath(); x.moveTo(0, i); x.lineTo(128, i); x.stroke();
+  }
+  return toTex(c);
+}
+
 /* rippled water normal map */
 function texWaterNormal() {
   const N = 256, hc = makeCanvas(N, N), x = hc.getContext('2d'), img = x.createImageData(N, N), d = img.data;
@@ -441,19 +464,38 @@ function drawClock(c, date) {
   hand(h * TAU / 12, R * 0.55, W * 0.05); hand(m * TAU / 60, R * 0.82, W * 0.034);
   x.fillStyle = rgb([248, 242, 230]); x.beginPath(); x.arc(cx, cy, W * 0.035, 0, TAU); x.fill();
 }
-/* text decal on a transparent canvas; vertical = one glyph per line */
+/* circular school crest mounted on the South Gate pier (DSC00299): silver-white double ring & seal glyph on transparent background */
+function drawGateEmblem(c) {
+  const x = c.getContext('2d'), W = c.width, u = W / 100;
+  x.clearRect(0, 0, W, W);
+  x.fillStyle = 'rgba(232,235,230,0.96)'; x.beginPath(); x.arc(50 * u, 50 * u, 46 * u, 0, TAU); x.fill();
+  x.fillStyle = 'rgba(84,98,86,0.94)'; x.beginPath(); x.arc(50 * u, 50 * u, 39 * u, 0, TAU); x.fill();
+  x.strokeStyle = '#f2f4f0'; x.fillStyle = '#f2f4f0'; x.lineJoin = 'miter'; x.lineCap = 'butt';
+  x.lineWidth = 2.6 * u; x.beginPath(); x.arc(50 * u, 50 * u, 35 * u, 0, TAU); x.stroke();
+  x.lineWidth = 3.6 * u;
+  const pl = pts => { x.beginPath(); pts.forEach((p, i) => i ? x.lineTo(p[0] * u, p[1] * u) : x.moveTo(p[0] * u, p[1] * u)); x.stroke(); };
+  pl([[28, 25], [38, 35], [62, 35], [72, 25]]); pl([[33, 25], [67, 25]]);
+  x.strokeRect(34 * u, 40 * u, 32 * u, 11 * u); pl([[50, 40], [50, 51]]);
+  pl([[28, 56], [72, 56]]);
+  pl([[33, 73], [33, 60], [67, 60], [67, 73]]); pl([[41, 73], [41, 65], [59, 65], [59, 73]]);
+  x.font = '700 ' + (7.5 * u) + 'px ' + FONT_SERIF; x.textAlign = 'center'; x.textBaseline = 'middle';
+  x.fillText('1952', 50 * u, 80 * u);
+}
+/* text decal on a transparent canvas; vertical = one glyph per line; rotate90 = sideways English reading top-to-bottom */
 function textTexture(text, o) {
   o = o || {};
   const size = o.size || 96, pad = size * 0.2, chars = Array.from(text);
   const c = makeCanvas(2, 2), x0 = c.getContext('2d'), font = (o.weight || 700) + ' ' + size + 'px ' + (o.serif ? FONT_SERIF : FONT_SANS);
   x0.font = font;
   let W, H;
-  if (o.vertical) { W = size + pad * 2; H = chars.length * size * 1.08 + pad * 2; }
+  if (o.rotate90) { H = Math.ceil(x0.measureText(text).width) + pad * 2; W = size * 1.25 + pad * 2; }
+  else if (o.vertical) { W = size + pad * 2; H = chars.length * size * 1.08 + pad * 2; }
   else { W = Math.ceil(x0.measureText(text).width) + pad * 2; H = size * 1.25 + pad * 2; }
   c.width = Math.ceil(W); c.height = Math.ceil(H);
   const x = c.getContext('2d'); x.font = font; x.fillStyle = o.color || '#fff'; x.textBaseline = 'middle'; x.textAlign = 'center';
   if (o.shadow) { x.shadowColor = 'rgba(0,0,0,0.45)'; x.shadowBlur = size * 0.08; x.shadowOffsetY = size * 0.03; }
-  if (o.vertical) chars.forEach((ch, i) => x.fillText(ch, W / 2, pad + size * 0.54 + i * size * 1.08));
+  if (o.rotate90) { x.translate(W / 2, H / 2); x.rotate(Math.PI / 2); x.fillText(text, 0, 0); }
+  else if (o.vertical) chars.forEach((ch, i) => x.fillText(ch, W / 2, pad + size * 0.54 + i * size * 1.08));
   else x.fillText(text, W / 2, H / 2);
   const t = toTex(c, { repeat: false }); t.userData = { aspect: c.width / c.height };
   return t;
