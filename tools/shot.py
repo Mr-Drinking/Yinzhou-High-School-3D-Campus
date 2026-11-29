@@ -67,7 +67,7 @@ def main():
             pg.screenshot(path=out + '_fail.png'); b.close(); sys.exit(1)
         print('built in %.1fs' % (time.time() - t0), pg.evaluate("(()=>{const gl=document.querySelector('#scene').getContext('webgl2')||document.querySelector('#scene').getContext('webgl');const e=gl&&gl.getExtension('WEBGL_debug_renderer_info');return e?gl.getParameter(e.UNMASKED_RENDERER_WEBGL):'?'})()"))
         tm = os.environ.get('TIME')
-        if tm and tm != 'day':
+        if tm:
             pg.evaluate('t => window.__campus.applyTime(t)', tm)
         if os.environ.get('NOUI'):
             pg.add_style_tag(content='.chrome,#loading{display:none!important}')

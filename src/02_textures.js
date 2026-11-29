@@ -442,27 +442,29 @@ function drawEmblem(c) {
   x.save(); x.translate(-0.6 * u, -0.7 * u); glyph(rgba(shade(base, 0.2), 0.9)); x.restore();      // lit edge
   glyph(rgb(shade(base, 0.03)));
 }
-/* clock face showing the given time: same pink stone, paler dial, dark bar markers, light hands */
-function drawClock(c, date) {
+/* clock dial (static face; 3D hands are mounted separately so they can be dragged smoothly) */
+function drawClockDial(c) {
   const x = c.getContext('2d'), W = c.width, cx = W / 2, cy = W / 2, R = W * 0.44, base = TOWER_STONE;
   x.fillStyle = rgb(base); x.fillRect(0, 0, W, W);
   x.strokeStyle = rgba(shade(base, -0.2), 0.9); x.lineWidth = W * 0.016; x.strokeRect(W * 0.02, W * 0.02, W * 0.96, W * 0.96);
   x.fillStyle = rgb(shade(base, 0.12)); x.beginPath(); x.arc(cx, cy, R, 0, TAU); x.fill();
   x.strokeStyle = rgb(shade(base, -0.22)); x.lineWidth = W * 0.014; x.stroke();
   x.beginPath(); x.arc(cx, cy, R * 0.6, 0, TAU); x.lineWidth = W * 0.006; x.stroke();
-  for (let i = 0; i < 12; i++) {
-    x.save(); x.translate(cx, cy); x.rotate(i * TAU / 12);
-    x.fillStyle = rgb([84, 92, 84]); x.fillRect(-W * 0.024, -R * 0.93, W * 0.048, R * 0.25);
-    x.fillStyle = 'rgba(255,255,255,0.18)'; x.fillRect(-W * 0.024, -R * 0.93, W * 0.012, R * 0.25); x.restore();
+  // subtle minute ticks around the outer track
+  for (let i = 0; i < 60; i++) {
+    if (i % 5 === 0) continue;
+    x.save(); x.translate(cx, cy); x.rotate(i * TAU / 60);
+    x.fillStyle = rgba([84, 92, 84], 0.42); x.fillRect(-W * 0.004, -R * 0.93, W * 0.008, R * 0.085);
+    x.restore();
   }
-  const h = date.getHours() % 12 + date.getMinutes() / 60, m = date.getMinutes() + date.getSeconds() / 60;
-  const hand = (ang, len, wd) => {
-    x.save(); x.translate(cx, cy); x.rotate(ang);
-    x.fillStyle = rgb([128, 104, 96]); x.fillRect(-wd / 2 - W * 0.006, -len - W * 0.006, wd + W * 0.012, len + R * 0.14 + W * 0.012);
-    x.fillStyle = rgb([248, 242, 230]); x.fillRect(-wd / 2, -len, wd, len + R * 0.14); x.restore();
-  };
-  hand(h * TAU / 12, R * 0.55, W * 0.05); hand(m * TAU / 60, R * 0.82, W * 0.034);
-  x.fillStyle = rgb([248, 242, 230]); x.beginPath(); x.arc(cx, cy, W * 0.035, 0, TAU); x.fill();
+  // 12 bold hour bars (12/3/6/9 slightly heavier)
+  for (let i = 0; i < 12; i++) {
+    const q = (i % 3 === 0), hw = W * (q ? 0.028 : 0.022), hl = R * (q ? 0.27 : 0.23);
+    x.save(); x.translate(cx, cy); x.rotate(i * TAU / 12);
+    x.fillStyle = rgb([78, 86, 80]); x.fillRect(-hw, -R * 0.93, hw * 2, hl);
+    x.fillStyle = 'rgba(255,255,255,0.20)'; x.fillRect(-hw, -R * 0.93, hw * 0.45, hl);
+    x.restore();
+  }
 }
 /* circular school crest mounted on the South Gate pier (DSC00299): silver-white double ring & seal glyph on transparent background */
 function drawGateEmblem(c) {

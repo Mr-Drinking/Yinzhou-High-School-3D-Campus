@@ -4,9 +4,9 @@ const $ = s => document.querySelector(s);
    sub: a minor spot: small label shown only from close by, no chip in the bottom bar. */
 const POIS = [
   { id: 'gate', name: '南门 · 连廊', pos: [-2, 13.5, 51.2], view: { t: [0, 6, 48.0], d: 135, az: -0.18, el: 0.28 }, photo: 'gate', pdate: '2023.12', desc: '学校的正门，在校园南侧。一道贴着陶土板的悬空连廊横跨入口，覆浅金色直立锁边金属坡屋顶，西端顺着日丽东路斜切落地，东端接入教学楼 1。连廊下由一粗一细两处支撑托起：东侧宽墩嵌着圆形校徽与竖排“宁波市鄞州中学”中英文校名，西侧是一根细圆柱；底下通长设银色竖栏电动伸缩门、西侧红砖门卫室及东侧蓝色人行通道雨棚与岗亭。穿过连廊正对中央草坪与图书馆。' },
-  { id: 'tower', name: '钟楼', pos: [-33.5, 49.2, -8], view: { t: [-33, 30, -8], d: 120, az: 0.62, el: 0.2 }, photo: 'tower', pdate: '2023.12', desc: '校园的制高点，方形红砖塔身上布满小方窗，南面与行政楼之间隔着绿树。东西两面是钟面（这里显示你设备上的当前时间），南北两面是浅粉色石材浮雕徽记，圆环里是篆刻风格的图案，下方刻着“1952”。塔顶是开敞的平台，四角砖墩略高；塔脚朝草坪开一扇拱门，西侧一道两层砖廊连通图书馆与行政楼。' },
+  { id: 'tower', name: '钟楼', pos: [-33.5, 49.2, -8], view: { t: [-33, 33, -8], d: 88, az: 0.85, el: 0.16 }, photo: 'tower', pdate: '2023.12', desc: '校园的制高点，方形红砖塔身上布满小方窗，南面与行政楼之间隔着绿树。东西两面是钟面，默认同步你设备的当前时间并按春分太阳高度角驱动全校光影，直接拖拽钟面上的时针或分针即可调节场景时间；南北两面是浅粉色石材浮雕徽记，圆环里是篆刻风格的图案，下方刻着“1952”。塔顶是开敞的平台，四角砖墩略高；塔脚朝草坪开一扇拱门，西侧一道两层砖廊连通图书馆与行政楼。' },
   { id: 'lawn', name: '中央草坪', pos: [0.7, 2, 0], view: { t: [0, 0, 0], d: 170, az: 0.0, el: 0.62 }, photo: 'lawn', pdate: '2023.12', desc: '南北约八十米的长草坪，两侧各有成排的行道树，是南门、钟楼与图书馆之间的中轴。' },
-  { id: 'admin', name: '行政楼', pos: [-60, 16, 9.8], view: { t: [-52, 5, 15.8], d: 120, az: 0.25, el: 0.42 }, desc: '钟楼与南门之间、草坪西侧的三层红砖楼，东山墙高处竖写着“行政楼”。正门在南面东半段：底层是砖墩之间的玻璃门厅，门前是一片高出地面几级台阶的浅色石材铺地。北面有一道两层砖廊，贴着钟楼西侧通到图书馆。' },
+  { id: 'admin', name: '行政楼', pos: [-60, 16, 9.8], view: { t: [-52, 5, 15.8], d: 120, az: 0.25, el: 0.42 }, photo: 'admin', pdate: '2024.09', desc: '钟楼与南门之间、草坪西侧的三层红砖楼，东山墙高处竖写着“行政楼”。正门在南面东半段：底层是砖墩之间的玻璃门厅，门前是一片高出地面几级台阶的浅色石材铺地。北面有一道两层砖廊，贴着钟楼西侧通到图书馆。' },
   { id: 'lib', name: '图书馆', pos: [-6, 33, -73.5], view: { t: [-6, 12, -69.5], d: 150, az: 0.3, el: 0.42 }, photo: 'lib', pdate: '2023.12', desc: '中轴北端的主体建筑。南北两面底层都是内凹的两层通高玻璃柱廊，均设有玻璃大门和宽阔的石材大台阶，分别面向中央草坪与湖面；上面四层是整齐的竖窗，南面顶层写着“图书馆”。后部的阅览大厅高出屋面，白色屋顶向东倾斜；西侧整面是绿色调的玻璃幕墙。从北面下阶梯往西，沿林荫路穿过回廊即可直达课间物语。' },
   { id: 'teach', name: '教学楼 1–4', pos: [78, 24, 3.2], view: { t: [78, 8, 1.2], d: 190, az: 0.5, el: 0.6 }, photo: 'teach', pdate: '2024.08', desc: '四排东西向的教学楼，从南门往里依次是 1、2、3、4 号，西山墙上有楼号。1–3 号楼四层；最靠近图书馆的 4 号楼五层，底层朝北是一排砖拱，直接临着莲池，屋顶东端有一段带米色边框的采光天窗。四排楼由东侧主廊串成“梳子”形，之间围出三个庭院。南边两个庭院东西贯通：西连廊底层各开一个带灰色小雨棚的门洞，东侧主廊底层各留一条通道；主廊在 3、4 号楼之间整段架空，校内道路从楼下穿过，过车行桥通向体育馆和东门。4 号楼东端另有一座双层桥通到食堂。屋顶是深灰色平屋面，2024 年起每排楼顶架了两行朝南的光伏板，主廊顶上是一段段短排，旁边走着白色线槽。' },
   { id: 'lab', name: '实验楼', pos: [-104, 22, -75.8], view: { t: [-104, 8, -75.8], d: 180, az: -0.45, el: 0.62 }, photo: 'lab', pdate: '2023.12', desc: '科教中心南半边的回字形楼，四层，围着一个院子；东南角高出一截的楼梯间上竖写着“科教中心”。院子西侧由一段两层的矮楼收口，北边那排楼继续向西伸出去一段，底下两层架空，校内道路从砖柱间穿过。' },
@@ -16,23 +16,24 @@ const POIS = [
   { id: 'farm', name: '菜地', sub: true, pos: [-172, 5, -114.8], view: { t: [-170, 1, -115.8], d: 95, az: -2.0, el: 0.6 }, photo: 'garden', pdate: '2026 春', desc: '课间物语对面、路西的一片地。靠路是油菜花田，春天开成一片黄；往西是围着矮篱笆的菜地，四周是砖铺小路。花田北头和菜地西南各有一座木花架，再往西北是一片竹林。旁边架空楼西头的墙脚下卧着一只白色圆筒舱体。' },
   { id: 'history', name: '校史馆', pos: [-113, 10, -23], view: { t: [-113, 3, -25], d: 95, az: 0.2, el: 0.5 }, photo: 'oldhouse', pdate: '2023.12', desc: '钟楼西边花园里的一座 T 字形平房：灰砖墙、灰瓦屋顶、红色窗框，南面门廊的山花上有一颗红星。东侧草坪上立着一对石墙浮雕。' },
   { id: 'pond', name: '湖 · 水系', pos: [20, 2, -150], view: { t: [24, 0, -140], d: 190, az: 0.25, el: 0.5 }, photo: 'pond', pdate: '2023.12', desc: '校园中部的湖，湖里有三座方形石砌小岛，各种着四棵树。南岸是图书馆北面的条纹广场与亲水石阶，西岸是演播厅的木栈道；湖水向东过砖拱桥连着莲池花园广场，红灰条纹铺地中央立着一座赤道式石日晷与景观石，再顺着教学楼与体育馆之间的河道向南流出。' },
-  { id: 'dorm', name: '学生宿舍', pos: [162, 24, -171.6], view: { t: [170, 8, -181.6], d: 230, az: 0.45, el: 0.55 }, photo: 'dorm', pdate: '2023.12', desc: '带阳台的六层宿舍楼成排布置，所有寝室都在这一片，西山墙上竖写着“公寓楼”和楼号。屋顶没有光伏板：一对蓝色热水管顺着楼顶通长敷设，楼梯间旁卧着三只蓝色储水罐。南端与食堂之间是一座砖砌的过街门洞，小卖部就在门洞西侧的平房里；女寝入口在公寓楼 2 东端（小卖部西侧），男寝入口在东端门洞北头。' },
-  { id: 'shop', name: '小卖部', pos: [160.4, 11, -138.2], view: { t: [163, 2, -129.6], d: 74, az: -0.95, el: 0.5 }, desc: '宿舍门口的小卖部。最南一排宿舍楼之间的连接体只有一层高，南墙与宿舍齐平，门前是一小块铺地；小卖部就在这段平房里，头顶一道锈红色的雨棚，上面立着一排白色三角钢架。紧挨着它东边是一座低矮的砖砌过街门洞，一道宽拱跨在校内道路上，往东通向球场和田径场，两侧各有一个供人走的小门洞；雨棚顺着门洞一直连到食堂西墙。' },
-  { id: 'dormf', name: '女寝入口', sub: true, pos: [149.2, 4.2, -134.2], view: { t: [150, 2, -132], d: 48, az: 0.25, el: 0.42 }, desc: '女生宿舍的入口，在公寓楼 2 东端、紧挨小卖部平房西侧。' },
-  { id: 'dormm', name: '男寝入口', sub: true, pos: [172.0, 6.8, -134.0], view: { t: [170, 2, -131.6], d: 48, az: -0.4, el: 0.42 }, desc: '男生宿舍的入口，在小卖部那段平房的东端、过街门洞的北头。' },
-  { id: 'canteen', name: '食堂', pos: [192, 17, -82.4], view: { t: [192, 6, -80.4], d: 140, az: 0.5, el: 0.55 }, desc: '宿舍与体育馆之间的三层建筑，西墙高处写着“餐厅”。西南角的入口在二层，与双层桥的上层桥面齐平；入口上方吊着一片灰色雨棚，再上面是带砖花格栏杆的敞廊；桥的下层通到一层。入口以北，一道锈红色雨棚贴着西墙一直连到宿舍门洞。南半边屋顶架着光伏板，南沿是一长排白色空调外机；北半边三层是敞开的屋顶天台，有门从三楼餐厅走出天台，西北角与东侧均设有楼梯间门可再走进去下楼。' },
-  { id: 'bridge2', name: '双层桥', sub: true, pos: [141, 8.4, -59.6], view: { t: [141, 3, -58.5], d: 96, az: 0.55, el: 0.5 }, desc: '教学楼 4 与食堂之间的人行桥，分上下两层：上层桥面铺灰色方砖，两侧是玻璃栏板，与食堂二层入口齐平，桥面上有两处楼梯口；下层在岸边高度，通食堂一层，两侧砖墙上开着带白边的拱洞。它南边约九米是通车的桥。' },
+  { id: 'dorm', name: '学生宿舍', pos: [162, 21, -171.6], view: { t: [170, 8, -181.6], d: 230, az: 0.45, el: 0.55 }, photo: 'dorm', pdate: '2023.12', desc: '带阳台的五层宿舍楼成排布置，所有寝室都在这一片，西山墙上竖写着“公寓楼”和楼号。屋顶没有光伏板：一对蓝色热水管顺着楼顶通长敷设，楼梯间旁卧着三只蓝色储水罐。南端与食堂之间是一座砖砌的过街门洞，小卖部就在门洞西侧的平房里；女寝入口在公寓楼 2 东端（小卖部西侧），男寝入口在东端门洞北头。' },
+  { id: 'shop', name: '小卖部', pos: [160.4, 11, -138.2], view: { t: [163, 2, -129.6], d: 74, az: -0.95, el: 0.5 }, photo: 'shop', pdate: '2024.09', desc: '宿舍门口的小卖部。最南一排宿舍楼之间的连接体只有一层高，南墙与宿舍齐平，门前是一小块铺地；小卖部就在这段平房里，头顶一道锈红色的雨棚，上面立着一排白色三角钢架。紧挨着它东边是一座低矮的砖砌过街门洞，一道宽拱跨在校内道路上，往东通向球场和田径场，两侧各有一个供人走的小门洞；雨棚顺着门洞一直连到食堂西墙。' },
+  { id: 'dormf', name: '女寝入口', sub: true, pos: [149.2, 4.2, -134.2], view: { t: [150, 2, -132], d: 48, az: 0.25, el: 0.42 }, photo: 'dormf', pdate: '2024.09', desc: '女生宿舍的入口，在公寓楼 2 东端、紧挨小卖部平房西侧。' },
+  { id: 'dormm', name: '男寝入口', sub: true, pos: [172.0, 6.8, -134.0], view: { t: [170, 2, -131.6], d: 48, az: -0.4, el: 0.42 }, photo: 'dormm', pdate: '2024.09', desc: '男生宿舍的入口，在小卖部那段平房的东端、过街门洞的北头。' },
+  { id: 'canteen', name: '食堂', pos: [192, 17, -82.4], view: { t: [192, 6, -80.4], d: 140, az: 0.5, el: 0.55 }, photo: 'canteen', pdate: '2024.09', desc: '宿舍与体育馆之间的三层建筑，西墙高处写着“餐厅”。西南角的入口在二层，与双层桥的上层桥面齐平；入口上方吊着一片灰色雨棚，再上面是带砖花格栏杆的敞廊；桥的下层通到一层。入口以北，一道锈红色雨棚贴着西墙一直连到宿舍门洞。南半边屋顶架着光伏板，南沿是一长排白色空调外机；北半边三层是敞开的屋顶天台，有门从三楼餐厅走出天台，西北角与东侧均设有楼梯间门可再走进去下楼。' },
+  { id: 'bridge2', name: '双层桥', sub: true, pos: [141, 8.4, -59.6], view: { t: [141, 3, -58.5], d: 96, az: 0.55, el: 0.5 }, photo: 'bridge2', pdate: '2024.09', desc: '教学楼 4 与食堂之间的人行桥，分上下两层：上层桥面铺灰色方砖，两侧是玻璃栏板，与食堂二层入口齐平，桥面上有两处楼梯口；下层在岸边高度，通食堂一层，两侧砖墙上开着带白边的拱洞。它南边约九米是通车的桥。' },
   { id: 'gym', name: '体育馆', pos: [232, 22, -15.2], view: { t: [242, 6, -13.2], d: 195, az: 0.55, el: 0.42 }, photo: 'gym', pdate: '2026 春', desc: '东西两座底部斜切挑出的大跨度红砖场馆，东西两端外墙高处均写着“体育中心”，屋顶是一道道灰蓝色锯齿形金属屋脊（西馆贴光伏板，东馆为光面金属）。建筑四周由架空的石材二层平台与丰富的室外楼梯组织出入口：东侧是一片极其宽阔的大台阶广场，内嵌三道红砖护墙的下沉楼梯口（最北侧直通底层大厅入口）；南侧临河平台两端分出东西两道长坡道大台阶；北侧与西北角均有室外阶梯及挑檐下的底层玻璃入口；两馆之间是带两处下沉采光庭院、斜向二层连桥与玻璃幕墙大厅的开敞中庭。' },
   { id: 'field', name: '田径场', pos: [332, 3, -140], view: { t: [332, 0, -140], d: 250, az: 0.9, el: 0.6 }, photo: 'field', pdate: '2023', desc: '标准 400 米蓝色跑道，两端弯道内是绿色塑胶。西侧主席台与南北看台连为一体：中间主席台较高，三段各三跨白色膜顶棚由两片斜向膜棚与过街砖桥相连，背面中段是三道宽扁砖拱加二层竖窗、南北两翼为实砖墙配底层竖条窗；看台以西是八片篮球场、两片网球场和双杠健身区。东侧由西向东依次是带南北两处立体沙坑的跳远助跑道、二十跨白色膜顶的风雨跑道（棚前有主席台与三根旗杆），以及棚后的两片排球场、一片小足球场和两片网球场（与金达南路之间隔着绿化树带）。北弯道外立着一块大屏。' },
-  { id: 'fengyu', name: '风雨跑道', sub: true, pos: [392.0, 8.8, -140], view: { t: [392, 2, -140], d: 145, az: -1.2, el: 0.45 }, desc: '田径场东侧、靠球场的一长条白色膜顶棚，由二十跨拱组成，下面是一段直跑道，下雨、暴晒时也能跑步。棚前南北两端各有一座跳远沙坑。它不是看台。' },
-  { id: 'egate', name: '东门', pos: [355, 8.5, -35], view: { t: [352, 2, -36], d: 96, az: 0.9, el: 0.45 }, desc: '体育馆东侧、金达南路上的校门。体育馆北面那条东西向的路，从教学区过车行桥一路向东，在这里折向东南出校；门口是砖墩托着的平顶门廊和一间门卫室。' },
-  { id: 'parking', name: '停车场', pos: [135, 4, 132], view: { t: [150, 0, 135], d: 230, az: 0.3, el: 0.72 }, desc: '南门东南侧的地面停车场。靠校园的一边开着东南门，车辆出入口在金达南路一侧；东北面隔着一片长草的空地就是小河，校园与空地之间有一道围墙。' },
-  { id: 'segate', name: '东南门', sub: true, pos: [103.5, 5.4, 91], view: { t: [104, 1, 91], d: 72, az: 0.9, el: 0.55 }, desc: '停车场通校园的小门，在停车场西北边，有一间门房。' },
-  { id: 'pgate', name: '停车场出入口', sub: true, pos: [245.5, 5, 124.5], view: { t: [242, 1, 126], d: 84, az: 0.9, el: 0.6 }, desc: '停车场通金达南路的车辆出入口，有一间岗亭。' },
-  { id: 'lqschool', name: '蓝青学校', pos: [28, 24, -223.5], view: { t: [40, 8, -253.5], d: 260, az: 0.2, el: 0.6 }, desc: '湖北岸相邻的蓝青学校，与鄞州中学同期建成，同样是红砖建筑。', minor: true }
+  { id: 'fengyu', name: '风雨跑道', sub: true, pos: [392.0, 8.8, -140], view: { t: [392, 2, -140], d: 145, az: -1.2, el: 0.45 }, photo: 'fengyu', pdate: '2023', desc: '田径场东侧、靠球场的一长条白色膜顶棚，由二十跨拱组成，下面是一段直跑道，下雨、暴晒时也能跑步。棚前南北两端各有一座跳远沙坑。它不是看台。' },
+  { id: 'egate', name: '东门', pos: [355, 8.5, -35], view: { t: [352, 2, -36], d: 96, az: 0.9, el: 0.45 }, photo: 'egate', pdate: '2024.09', desc: '体育馆东侧、金达南路上的校门。体育馆北面那条东西向的路，从教学区过车行桥一路向东，在这里折向东南出校；门口是砖墩托着的平顶门廊和一间门卫室。' },
+  { id: 'parking', name: '停车场', pos: [135, 4, 132], view: { t: [150, 0, 135], d: 230, az: 0.3, el: 0.72 }, photo: 'parking', pdate: '2026.09', desc: '南门东南侧的地面停车场。靠校园的一边开着东南门，车辆出入口在金达南路一侧；东北面隔着一片长草的空地就是小河，校园与空地之间有一道围墙。' },
+  { id: 'segate', name: '东南门', sub: true, pos: [103.5, 5.4, 91], view: { t: [104, 1, 91], d: 72, az: 0.9, el: 0.55 }, photo: 'segate', pdate: '2026.09', desc: '停车场通校园的小门，在停车场西北边，有一间门房。' },
+  { id: 'pgate', name: '停车场出入口', sub: true, pos: [245.5, 5, 124.5], view: { t: [242, 1, 126], d: 84, az: 0.9, el: 0.6 }, photo: 'pgate', pdate: '2026.09', desc: '停车场通金达南路的车辆出入口，有一间岗亭。' },
+  { id: 'lqschool', name: '蓝青学校', pos: [28, 24, -223.5], view: { t: [40, 8, -253.5], d: 260, az: 0.2, el: 0.6 }, photo: 'lqschool', pdate: '2026.09', desc: '湖北岸相邻的蓝青学校，与鄞州中学同期建成，同样是红砖建筑。', minor: true }
 ];
 const HOME = { t: [44, 0, -69.4], d: 294.7, az: 0.0243, el: 0.4071, fov: 46.3 };       // camera pose solved from the reference aerial photo
 const WIDE = { t: [120, 0, -130], d: 900, az: 0.5, el: 0.7 };
+const CLOCK_VIEW = { t: [-29.5, 38.5, -8], d: 46, az: 1.15, el: 0.18 };               // close-up of the clock tower east face for hand dragging
 
 function startApp(saved) {
   const app = $('#app'), canvas = $('#scene');
@@ -53,30 +54,69 @@ function startApp(saved) {
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(40, 1, 2, 16000);
   const dyn = { letters: [] };
-  // auto-select day / dusk / night from the device's local clock (06:30–17:00 day, 05:15–06:30 & 17:00–19:00 dusk, else night)
-  const autoTime = d => { const now = d || new Date(), h = now.getHours() + now.getMinutes() / 60; return (h >= 6.5 && h < 17) ? 'day' : ((h >= 5.25 && h < 6.5) || (h >= 17 && h < 19)) ? 'dusk' : 'night'; };
-  let manualTime = Boolean(saved.time);
-  const state = { time: saved.time || autoTime(), labels: saved.labels !== false, orbit: false, poi: null, night: 0, built: false };
+  // Spring-equinox (δ = 0°) solar model at Yinzhou High School (29.8029°N):
+  // sunrise due east at 06:00, solar noon due south at 12:00 (altitude 60.2°), sunset due west at 18:00.
+  const LAT = 29.802897 * Math.PI / 180, SIN_LAT = Math.sin(LAT), COS_LAT = Math.cos(LAT);
+  const MOON_DIR = new THREE.Vector3(Math.sin(0.9) * Math.cos(0.75), Math.sin(0.75), Math.cos(0.9) * Math.cos(0.75));
+  const dateToMinutes = d => { const now = d || new Date(); return now.getHours() * 60 + now.getMinutes() + now.getSeconds() / 60; };
+  const TIME_PRESETS = { dawn: 390, morning: 540, noon: 720, day: 840, dusk: 1035, sunset: 1080, night: 1320 };
+  function parseTimeInput(v, isMinutes) {
+    if (v instanceof Date) return dateToMinutes(v);
+    if (typeof v === 'number' && isFinite(v)) return isMinutes ? v : v * 60;
+    if (typeof v === 'string') {
+      const s = v.trim().toLowerCase();
+      if (TIME_PRESETS[s] !== undefined) return TIME_PRESETS[s];
+      const m = /^(\d{1,2}):(\d{2})(?::(\d{2}))?$/.exec(s);
+      if (m) return Number(m[1]) * 60 + Number(m[2]) + (m[3] ? Number(m[3]) / 60 : 0);
+      const n = Number(s); if (isFinite(n)) return n * 60;
+    }
+    return dateToMinutes(new Date());
+  }
+  function solarAt(minutes) {
+    const m = ((minutes % 1440) + 1440) % 1440;
+    const H = (m / 60 - 12) * (Math.PI / 12);                  // hour angle: -π/2 at 06:00, 0 at 12:00, +π/2 at 18:00
+    const sx = -Math.sin(H), sy = COS_LAT * Math.cos(H), sz = SIN_LAT * Math.cos(H);
+    const el = Math.asin(clamp(sy, -1, 1)), az = Math.atan2(sx, sz);
+    return { m, sx, sy, sz, el, elDeg: el * 180 / Math.PI, az, azDeg: az * 180 / Math.PI };
+  }
+  function fmtTime(mins) {
+    const tot = ((Math.round(mins) % 1440) + 1440) % 1440;
+    const hh = Math.floor(tot / 60), mm = tot % 60;
+    return (hh < 10 ? '0' : '') + hh + ':' + (mm < 10 ? '0' : '') + mm;
+  }
+  function solarPhase(m, elDeg) {
+    if (elDeg >= 12) return m < 660 ? '上午' : m < 840 ? '正午' : '下午';
+    if (elDeg >= 0) return m < 720 ? '日出' : '黄昏';
+    if (elDeg > -12) return m < 720 ? '晨光' : '暮光';
+    return '夜晚';
+  }
+  let manualTime = saved.minutes !== undefined || Boolean(saved.time);
+  const initMinutes = saved.minutes !== undefined ? saved.minutes : (saved.time ? parseTimeInput(saved.time) : dateToMinutes(new Date()));
+  const state = { time: 'day', minutes: initMinutes, sunElDeg: 0, sunAzDeg: 0, manualTime, labels: saved.labels !== false, orbit: false, poi: null, night: 0, built: false };
 
   /* ---- sky dome ---- */
-  const skyU = { top: { value: new THREE.Color() }, hor: { value: new THREE.Color() }, sunDir: { value: new THREE.Vector3(0, 1, 0) }, sunCol: { value: new THREE.Color() }, night: { value: 0 }, cloud: { value: 0.5 }, t: { value: 0 } };
+  const skyU = { top: { value: new THREE.Color() }, hor: { value: new THREE.Color() }, sunDir: { value: new THREE.Vector3(0, 1, 0) }, sunCol: { value: new THREE.Color() }, moonDir: { value: MOON_DIR.clone() }, night: { value: 0 }, cloud: { value: 0.5 }, t: { value: 0 } };
   const sky = new THREE.Mesh(new THREE.SphereGeometry(9000, 32, 16), new THREE.ShaderMaterial({
     uniforms: skyU, side: THREE.BackSide, depthWrite: false, fog: false,
     vertexShader: 'varying vec3 vDir; void main(){ vDir = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
     fragmentShader: [
-      'varying vec3 vDir; uniform vec3 top; uniform vec3 hor; uniform vec3 sunDir; uniform vec3 sunCol; uniform float night; uniform float cloud; uniform float t;',
+      'varying vec3 vDir; uniform vec3 top; uniform vec3 hor; uniform vec3 sunDir; uniform vec3 sunCol; uniform vec3 moonDir; uniform float night; uniform float cloud; uniform float t;',
       'float h21(vec2 p){ p = fract(p*vec2(123.34,456.21)); p += dot(p,p+45.32); return fract(p.x*p.y); }',
       'float vn(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.0-2.0*f); return mix(mix(h21(i),h21(i+vec2(1,0)),f.x), mix(h21(i+vec2(0,1)),h21(i+vec2(1,1)),f.x), f.y); }',
       'float fbm(vec2 p){ float a=0.5, s=0.0; for(int i=0;i<5;i++){ s+=a*vn(p); p=p*2.03+vec2(7.1,3.7); a*=0.5; } return s; }',
       'void main(){ vec3 d = normalize(vDir); float y = max(d.y, 0.0);',
       '  vec3 c = mix(hor, top, pow(y, 0.42));',
-      '  float sd = max(dot(d, normalize(sunDir)), 0.0);',
-      '  c += sunCol * (pow(sd, 6.0)*0.20 + pow(sd, 90.0)*0.5 + smoothstep(0.9993, 0.9997, sd)*3.0) * (1.0 - night*0.6);',
+      '  vec3 sDir = normalize(sunDir); float sd = max(dot(d, sDir), 0.0);',
+      '  float sunGlow = smoothstep(-0.22, 0.06, sDir.y); float sunDisc = smoothstep(-0.015, 0.02, sDir.y);',
+      '  c += sunCol * (pow(sd, 5.0)*0.24 + pow(sd, 36.0)*0.22) * sunGlow;',
+      '  c += sunCol * (pow(sd, 96.0)*0.48 + smoothstep(0.9993, 0.9997, sd)*3.0) * sunDisc;',
+      '  float md = max(dot(d, normalize(moonDir)), 0.0);',
+      '  c += vec3(0.62, 0.72, 0.96) * (pow(md, 42.0)*0.14 + smoothstep(0.9994, 0.99975, md)*1.5) * smoothstep(0.35, 0.92, night);',
       '  vec2 q = d.xz / (y + 0.16) * 1.25 + vec2(t*0.004, 0.0);',
       '  float cl = smoothstep(1.0 - cloud*0.62, 1.12, fbm(q) + 0.42*fbm(q*2.7+3.1)) * smoothstep(0.02, 0.22, y);',
-      '  vec3 cc = mix(vec3(1.0), hor*1.05 + sunCol*0.25, 0.35) * (1.0 - night*0.86);',
+      '  vec3 cc = mix(vec3(1.0), hor*1.05 + sunCol*0.25*sunGlow, 0.35) * (1.0 - night*0.86);',
       '  c = mix(c, cc, cl*0.85);',
-      '  float st = step(0.9982, h21(floor(d.xz/(y+0.3)*240.0))) * night * smoothstep(0.05,0.3,y) * (1.0-cl);',
+      '  float st = step(0.9982, h21(floor(d.xz/(y+0.3)*240.0))) * smoothstep(0.45, 0.95, night) * smoothstep(0.05,0.3,y) * (1.0-cl);',
       '  c += vec3(st);',
       '  if (d.y < 0.0) c = mix(hor, hor*0.8, clamp(-d.y*4.0, 0.0, 1.0));',
       '  gl_FragColor = vec4(c, 1.0);',
@@ -85,6 +125,8 @@ function startApp(saved) {
     ].join('\n')
   }));
   sky.frustumCulled = false; scene.add(sky);
+  const envScene = new THREE.Scene(), envSky = new THREE.Mesh(sky.geometry, sky.material);
+  envSky.frustumCulled = false; envScene.add(envSky);
   scene.fog = new THREE.Fog(0xc8d8e4, 900, 5200);
   const sun = new THREE.DirectionalLight(0xffffff, 1), hemi = new THREE.HemisphereLight(0xffffff, 0x666666, 0.5);
   sun.castShadow = true; sun.shadow.mapSize.set(quality.shadow, quality.shadow);
@@ -93,32 +135,136 @@ function startApp(saved) {
   scene.add(sun); scene.add(sun.target); scene.add(hemi);
   sun.target.position.set(130, 0, -150);
   const pmrem = new THREE.PMREMGenerator(renderer);
-  let envRT = null;
-  const TIMES = {
-    day: { az: -0.92, el: 0.86, sun: [255, 244, 224], si: 1.18, top: [52, 112, 200], hor: [188, 214, 236], fog: [188, 212, 232], hs: [176, 206, 255], hg: [120, 112, 96], hi: 0.3, exp: 1, night: 0, cloud: 0.42, env: 0.3 },
-    dusk: { az: -1.72, el: 0.17, sun: [255, 168, 100], si: 1.25, top: [58, 84, 148], hor: [246, 186, 134], fog: [222, 176, 146], hs: [170, 164, 206], hg: [96, 80, 76], hi: 0.3, exp: 1, night: 0.42, cloud: 0.6, env: 0.32 },
-    night: { az: 0.9, el: 0.75, sun: [150, 176, 236], si: 0.2, top: [5, 9, 24], hor: [24, 34, 62], fog: [16, 23, 42], hs: [60, 78, 130], hg: [16, 16, 24], hi: 0.2, exp: 1, night: 1, cloud: 0.3, env: 0.22 }
-  };
+  let envRT = null, lastEnvAt = 0, lastEnvEl = 999;
+  const SOLAR_STOPS = [
+    { el: -14, sun: [150, 176, 236], si: 0.00, top: [5, 9, 24],     hor: [24, 34, 62],    fog: [16, 23, 42],    hs: [60, 78, 130],   hg: [16, 16, 24],  hi: 0.22, night: 1.00, cloud: 0.30, env: 0.22 },
+    { el:  -6, sun: [246, 126, 86],  si: 0.00, top: [20, 32, 74],   hor: [122, 92, 114],  fog: [88, 76, 98],    hs: [104, 110, 158], hg: [44, 40, 48],  hi: 0.26, night: 0.80, cloud: 0.48, env: 0.26 },
+    { el:  -2, sun: [252, 126, 76],  si: 0.00, top: [36, 56, 112],  hor: [216, 136, 100], fog: [182, 126, 110], hs: [140, 136, 182], hg: [68, 58, 60],  hi: 0.27, night: 0.64, cloud: 0.56, env: 0.29 },
+    { el:   0, sun: [255, 130, 72],  si: 0.34, top: [44, 68, 132],  hor: [244, 152, 102], fog: [210, 146, 118], hs: [156, 148, 192], hg: [80, 68, 66],  hi: 0.28, night: 0.54, cloud: 0.58, env: 0.30 },
+    { el:  10, sun: [255, 170, 104], si: 1.18, top: [58, 84, 148],  hor: [246, 186, 134], fog: [222, 176, 146], hs: [170, 164, 206], hg: [96, 80, 76],  hi: 0.30, night: 0.34, cloud: 0.58, env: 0.32 },
+    { el:  24, sun: [255, 224, 186], si: 1.18, top: [54, 106, 188], hor: [212, 214, 218], fog: [202, 210, 220], hs: [176, 200, 242], hg: [114, 106, 92], hi: 0.30, night: 0.00, cloud: 0.46, env: 0.30 },
+    { el:  49, sun: [255, 244, 224], si: 1.20, top: [52, 112, 200], hor: [188, 214, 236], fog: [188, 212, 232], hs: [176, 206, 255], hg: [120, 112, 96], hi: 0.30, night: 0.00, cloud: 0.42, env: 0.30 },
+    { el:  61, sun: [255, 250, 240], si: 1.28, top: [44, 108, 206], hor: [182, 216, 242], fog: [184, 214, 238], hs: [184, 214, 255], hg: [126, 118, 102], hi: 0.32, night: 0.00, cloud: 0.38, env: 0.32 }
+  ];
+  function sampleSolar(elDeg) {
+    if (elDeg <= SOLAR_STOPS[0].el) return SOLAR_STOPS[0];
+    const last = SOLAR_STOPS[SOLAR_STOPS.length - 1];
+    if (elDeg >= last.el) return last;
+    for (let i = 0; i < SOLAR_STOPS.length - 1; i++) {
+      const a = SOLAR_STOPS[i], b = SOLAR_STOPS[i + 1];
+      if (elDeg >= a.el && elDeg <= b.el) {
+        const t = smooth((elDeg - a.el) / (b.el - a.el));
+        return {
+          sun: mix(a.sun, b.sun, t), si: lerp(a.si, b.si, t), top: mix(a.top, b.top, t), hor: mix(a.hor, b.hor, t),
+          fog: mix(a.fog, b.fog, t), hs: mix(a.hs, b.hs, t), hg: mix(a.hg, b.hg, t), hi: lerp(a.hi, b.hi, t),
+          night: lerp(a.night, b.night, t), cloud: lerp(a.cloud, b.cloud, t), env: lerp(a.env, b.env, t)
+        };
+      }
+    }
+    return last;
+  }
+  function updateEnv(force) {
+    const now = performance.now();
+    if (!force && (now - lastEnvAt < 220 || Math.abs(state.sunElDeg - lastEnvEl) < 2.2)) return;
+    lastEnvAt = now; lastEnvEl = state.sunElDeg;
+    const rt = pmrem.fromScene(envScene, 0.02, 10, 12000);
+    if (envRT) envRT.dispose(); envRT = rt; scene.environment = rt.texture;
+  }
 
   const mats = {};
   let lamps = null, shadowFrames = 0, shadowUntil = 0;
-  function applyTime(key, instant) {
-    const T = TIMES[key]; state.time = key; state.night = T.night;
-    const dir = new THREE.Vector3(Math.sin(T.az) * Math.cos(T.el), Math.sin(T.el), Math.cos(T.az) * Math.cos(T.el));
-    sun.position.copy(sun.target.position).addScaledVector(dir, 1300); sun.color.copy(C(T.sun)); sun.intensity = T.si;
+  let clockDrag = null, clockHover = null, hudTimer = null;
+  const sunDirV = new THREE.Vector3(), lightDirV = new THREE.Vector3();
+  const HAND_BASE = C([248, 242, 230]), HAND_HOVER = C([255, 214, 146]), HAND_DRAG = C([255, 224, 158]);
+  const HAND_EMIT_BASE = C([255, 240, 210]), HAND_EMIT_HI = C([255, 148, 56]);
+  function showClockHud(txt, active, autoHideMs) {
+    const el = $('#clockHud'); if (!el) return;
+    clearTimeout(hudTimer); hudTimer = null;
+    if (!txt) { el.hidden = true; el.classList.remove('active'); return; }
+    el.textContent = txt; el.classList.toggle('active', Boolean(active)); el.hidden = false;
+    if (autoHideMs) hudTimer = setTimeout(() => { hudTimer = null; if (!clockDrag && !clockHover) { el.hidden = true; el.classList.remove('active'); } }, autoHideMs);
+  }
+  function updateClockHands(minutes) {
+    if (!dyn.clockHands) return;
+    const angH = ((minutes / 720) % 1) * TAU, angM = ((minutes / 60) % 1) * TAU;
+    for (const f of dyn.clockHands.faces) {
+      f.hour.rotation.x = -f.side * angH;
+      f.min.rotation.x = -f.side * angM;
+    }
+  }
+  function updateClockHighlight() {
+    const active = clockDrag || clockHover;
+    canvas.classList.toggle('clock-hover', Boolean(!clockDrag && clockHover));
+    canvas.classList.toggle('clock-drag', Boolean(clockDrag));
+    if (dyn.clockHands) {
+      const baseEmit = 0.14 + state.night * 0.52;
+      for (const [key, mat] of [['hour', dyn.clockHands.hourMat], ['min', dyn.clockHands.minMat]]) {
+        const isDrag = clockDrag && clockDrag.hand === key;
+        const isHov = !clockDrag && clockHover && clockHover.hand === key;
+        mat.color.copy(isDrag ? HAND_DRAG : isHov ? HAND_HOVER : HAND_BASE);
+        mat.emissive.copy((isDrag || isHov) ? HAND_EMIT_HI : HAND_EMIT_BASE);
+        mat.emissiveIntensity = isDrag ? 0.95 : isHov ? 0.65 : baseEmit;
+      }
+      dyn.clockHands.capMat.emissiveIntensity = 0.16 + state.night * 0.5;
+    }
+    if (clockDrag) {
+      const elStr = state.sunElDeg >= 0 ? ('太阳高度 ' + state.sunElDeg.toFixed(1) + '°') : ('地平线下 ' + Math.abs(state.sunElDeg).toFixed(1) + '°');
+      showClockHud(fmtTime(state.minutes) + ' · 春分' + solarPhase(state.minutes, state.sunElDeg) + ' · ' + elStr, true, 0);
+    } else if (clockHover) {
+      const hName = clockHover.hand === 'min' ? '分针微调' : '时针调节';
+      const elStr = state.sunElDeg >= 0 ? ('太阳高度 ' + state.sunElDeg.toFixed(1) + '°') : solarPhase(state.minutes, state.sunElDeg);
+      showClockHud('拖拽' + hName + '时间 · ' + fmtTime(state.minutes) + ' · ' + elStr, false, 0);
+    } else if (!hudTimer) {
+      showClockHud('', false, 0);
+    }
+    needRender = Math.max(needRender, 2);
+  }
+  function applyTime(input, opts) {
+    opts = opts || {};
+    const fast = Boolean(opts.fast);
+    if (!opts.keepAuto) { manualTime = true; state.manualTime = true; }
+    const mins = parseTimeInput(input, Boolean(opts.minutes));
+    const S = solarAt(mins), T = sampleSolar(S.elDeg);
+    const key = S.elDeg >= 12 ? 'day' : S.elDeg > -6 ? 'dusk' : 'night';
+    state.minutes = S.m; state.sunElDeg = S.elDeg; state.sunAzDeg = S.azDeg; state.time = key; state.night = T.night;
+    sunDirV.set(S.sx, S.sy, S.sz);
+    // seamless sun ↔ moon directional light handover at -2° solar altitude (where sun intensity = 0)
+    if (S.elDeg > -2) {
+      const lEl = Math.max(S.el, 4.5 * Math.PI / 180), hLen = Math.hypot(S.sx, S.sz) || 1;
+      lightDirV.set(S.sx / hLen * Math.cos(lEl), Math.sin(lEl), S.sz / hLen * Math.cos(lEl));
+      sun.position.copy(sun.target.position).addScaledVector(lightDirV, 1300);
+      sun.color.copy(C(T.sun)); sun.intensity = T.si;
+    } else {
+      const moonK = smooth(clamp((-2 - S.elDeg) / 10, 0, 1));
+      sun.position.copy(sun.target.position).addScaledVector(MOON_DIR, 1300);
+      sun.color.copy(C([150, 176, 236])); sun.intensity = 0.22 * moonK;
+    }
     hemi.color.copy(C(T.hs)); hemi.groundColor.copy(C(T.hg)); hemi.intensity = T.hi;
-    skyU.top.value.copy(C(T.top)); skyU.hor.value.copy(C(T.hor)); skyU.sunDir.value.copy(dir); skyU.sunCol.value.copy(C(T.sun)); skyU.night.value = T.night; skyU.cloud.value = T.cloud;
-    scene.fog.color.copy(C(T.fog)); renderer.toneMappingExposure = T.exp;
-    for (const k in mats) { const m = mats[k]; if (m.emissiveMap) m.emissiveIntensity = T.night >= 1 ? 1.0 : T.night * 0.9; if (m.envMapIntensity !== undefined && !m.userData.keepEnv) m.envMapIntensity = T.env; }
+    skyU.top.value.copy(C(T.top)); skyU.hor.value.copy(C(T.hor)); skyU.sunDir.value.copy(sunDirV); skyU.sunCol.value.copy(C(T.sun)); skyU.night.value = T.night; skyU.cloud.value = T.cloud;
+    scene.fog.color.copy(C(T.fog)); renderer.toneMappingExposure = 1;
+    for (const k in mats) { const m = mats[k]; if (m.emissiveMap) m.emissiveIntensity = T.night >= 0.98 ? 1.0 : T.night * 0.9; if (m.envMapIntensity !== undefined && !m.userData.keepEnv) m.envMapIntensity = T.env; }
     if (dyn.clockMat) dyn.clockMat.emissiveIntensity = T.night * 0.85;
+    updateClockHands(S.m);
+    if (!clockDrag && !clockHover && dyn.clockHands) {
+      const baseEmit = 0.14 + T.night * 0.52;
+      dyn.clockHands.hourMat.emissiveIntensity = baseEmit; dyn.clockHands.minMat.emissiveIntensity = baseEmit; dyn.clockHands.capMat.emissiveIntensity = 0.16 + T.night * 0.5;
+    }
     if (lamps) { lamps.material.opacity = T.night; lamps.visible = T.night > 0.02; }
-    // image-based ambient from the sky itself
-    sky.visible = true; const es = new THREE.Scene(); const skyClone = sky.clone(); es.add(skyClone);
-    const rt = pmrem.fromScene(es, 0.02, 10, 12000); if (envRT) envRT.dispose(); envRT = rt; scene.environment = rt.texture;
-    shadowFrames = 4; shadowUntil = performance.now() + 1500;
+    sky.visible = true;
+    updateEnv(!fast);
+    shadowFrames = fast ? 1 : 4; shadowUntil = performance.now() + (fast ? 120 : 1500);
     app.dataset.time = key;
-    document.querySelectorAll('[data-time-btn]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.timeBtn === key)));
-    needRender = 3;
+    const tv = $('#timeVal'), sv = $('#sunVal'), sb = $('#btnSyncTime');
+    if (tv) tv.textContent = fmtTime(S.m);
+    if (sv) sv.textContent = '春分 ' + (S.elDeg >= 0 ? Math.round(S.elDeg) + '°' : solarPhase(S.m, S.elDeg));
+    if (sb) sb.hidden = !manualTime;
+    needRender = Math.max(needRender, fast ? 2 : 3);
+  }
+  function syncLiveTime(silent) {
+    manualTime = false; state.manualTime = false; clockHover = null;
+    if (state.built) applyTime(new Date(), { keepAuto: true, fast: false });
+    updateClockHighlight();
+    if (!silent) showClockHud('已恢复设备当前时间 · ' + fmtTime(state.minutes), false, 2000);
   }
 
   /* ---- camera rig ---- */
@@ -128,6 +274,7 @@ function startApp(saved) {
   /* portrait screens: step back a little and look down more steeply, so the towers south of the road stay out of the way */
   function fitView(v) { const a = camera.aspect; if (a >= 1) return { d: v.d, el: v.el }; const k = clamp(1 - a, 0, 0.6); return { d: v.d * (1 + k * 0.5), el: Math.min(1.25, v.el + k * 0.34) }; }
   function flyTo(v, dur) {
+    if (clockHover) { clockHover = null; updateClockHighlight(); }
     const fv = fitView(v), to = { t: new THREE.Vector3(v.t[0], v.t[1], v.t[2]), d: fv.d, az: v.az, el: fv.el, fov: v.fov || FOV };
     let daz = (to.az - cam.az) % TAU; if (daz > Math.PI) daz -= TAU; if (daz < -Math.PI) daz += TAU; to.az = cam.az + daz;
     tween = { from: { t: cam.t.clone(), d: cam.d, az: cam.az, el: cam.el, fov: cam.fov }, to, t0: performance.now(), dur: (dur || 1.7) * 1000 };
@@ -168,12 +315,58 @@ function startApp(saved) {
     const kv = k / Math.max(0.35, Math.sin(goal.el));
     goal.t.x += -dx * k * sx + dy * kv * fx; goal.t.z += -dx * k * sz + dy * kv * fz;
   }
-  const rc = new THREE.Raycaster(), ndc = new THREE.Vector2(), groundPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), GA = new THREE.Vector3(), GB = new THREE.Vector3();
-  /* the point where the ray through a screen position meets the ground, for the camera as drawn */
-  function groundAt(cx, cy, out) {
+  const rc = new THREE.Raycaster(), ndc = new THREE.Vector2(), groundPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), GA = new THREE.Vector3(), GB = new THREE.Vector3(), CP = new THREE.Vector3();
+  /* analytical ray-plane hit test for both east and west clock faces on the clock tower */
+  function setRay(cx, cy) {
     const r = canvas.getBoundingClientRect();
     ndc.set((cx - r.left) / r.width * 2 - 1, -((cy - r.top) / r.height) * 2 + 1);
     camera.updateMatrixWorld(); rc.setFromCamera(ndc, camera);
+    return r;
+  }
+  function hitClock(cx, cy, isTouch) {
+    if (!dyn.clockHands || !state.built) return null;
+    const rect = setRay(cx, cy), ro = rc.ray.origin, rd = rc.ray.direction;
+    let best = null;
+    for (const f of dyn.clockHands.faces) {
+      if (f.side * (ro.x - f.x) <= 0.1 || f.side * rd.x >= -0.05) continue;      // only front-facing clock dial
+      const t = (f.x - ro.x) / rd.x;
+      if (t <= 0.5 || t > 900) continue;
+      const pxPerM = rect.height / (2 * t * Math.tan(camera.fov * Math.PI / 360));
+      if (f.r * pxPerM < (isTouch ? 12 : 6.5)) continue;                        // too small on screen to grab intentionally
+      const py = ro.y + rd.y * t, pz = ro.z + rd.z * t;
+      const u = -f.side * (pz - f.zc), v = py - f.yc, r = Math.hypot(u, v);
+      const rMax = isTouch ? Math.max(f.r * 1.22, 24 / pxPerM) : f.r * 1.14;
+      if (r > rMax) continue;
+      const angH = ((state.minutes / 720) % 1) * TAU, angM = ((state.minutes / 60) % 1) * TAU;
+      const dSeg = (ang, len, tail) => {
+        const dx = Math.sin(ang), dy = Math.cos(ang), proj = clamp(u * dx + v * dy, -tail, len);
+        return Math.hypot(u - dx * proj, v - dy * proj);
+      };
+      const dH = dSeg(angH, dyn.clockHands.lenH, 0.38), dM = dSeg(angM, dyn.clockHands.lenM, 0.42);
+      const minTol = Math.max(0.46, 12 / pxPerM);
+      const hand = (dM < minTol && dM < dH - 0.04) ? 'min' : 'hour';
+      if (!best || t < best.t) best = { face: f, hand, u, v, r, ang: Math.atan2(u, v), t };
+    }
+    return best;
+  }
+  function clockAngleAt(face, cx, cy) {
+    const rect = setRay(cx, cy), ro = rc.ray.origin, rd = rc.ray.direction;
+    if (Math.abs(rd.x) > 0.12) {
+      const t = (face.x - ro.x) / rd.x;
+      if (t > 0.2) {
+        const u = -face.side * ((ro.z + rd.z * t) - face.zc), v = (ro.y + rd.y * t) - face.yc;
+        return { ang: Math.atan2(u, v), r: Math.hypot(u, v) };
+      }
+    }
+    // fallback if looking nearly edge-on: measure screen angle around projected dial center
+    CP.set(face.x, face.yc, face.zc).project(camera);
+    const sx = (CP.x * 0.5 + 0.5) * rect.width + rect.left, sy = (-CP.y * 0.5 + 0.5) * rect.height + rect.top;
+    const dx = cx - sx, dy = -(cy - sy);
+    return { ang: Math.atan2(dx, dy), r: Math.hypot(dx, dy) / 20 };
+  }
+  /* the point where the ray through a screen position meets the ground, for the camera as drawn */
+  function groundAt(cx, cy, out) {
+    setRay(cx, cy);
     const hit = rc.ray.intersectPlane(groundPlane, out);
     return hit && hit.distanceTo(camera.position) < Math.max(2500, cam.d * 6) ? hit : null;
   }
@@ -208,6 +401,18 @@ function startApp(saved) {
   }
   function down(e, tagId) {
     if (e.pointerType === 'mouse' && e.button > 2) return;
+    if (clockDrag) return;                                                        // ignore extra fingers while turning a clock hand
+    if (!tagId && ptr.size === 0 && (e.pointerType !== 'mouse' || e.button === 0)) {
+      const hit = hitClock(e.clientX, e.clientY, e.pointerType !== 'mouse');
+      if (hit) {
+        try { canvas.setPointerCapture(e.pointerId); } catch (err) { }
+        clockDrag = { id: e.pointerId, face: hit.face, hand: hit.hand, lastAng: hit.ang, moved: false };
+        clockHover = null;
+        if (e.pointerType === 'touch' && showModeBar) showModeBar();
+        vel.x = vel.z = vel.az = 0; halt(); userTouched(); updateClockHighlight();
+        return;
+      }
+    }
     try { canvas.setPointerCapture(e.pointerId); } catch (err) { }
     ptr.set(e.pointerId, { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, t0: performance.now(), tm: 0, moved: false, b: e.button, shift: e.shiftKey, touch: e.pointerType !== 'mouse', tag: tagId || null });
     if (ptr.size > 1) for (const q of ptr.values()) q.moved = true;              // a second finger makes it a gesture, never a tap
@@ -215,7 +420,33 @@ function startApp(saved) {
     pinch = null; vel.x = vel.z = vel.az = 0; halt(); userTouched();
   }
   function move(e) {
-    const p = ptr.get(e.pointerId); if (!p) return;
+    if (clockDrag && e.pointerId === clockDrag.id) {
+      const a = clockAngleAt(clockDrag.face, e.clientX, e.clientY);
+      if (a && a.r > 0.14) {
+        let da = a.ang - clockDrag.lastAng;
+        if (da > Math.PI) da -= TAU;
+        if (da < -Math.PI) da += TAU;
+        clockDrag.lastAng = a.ang;
+        if (Math.abs(da) > 0.0005) {
+          const dMin = (da / TAU) * (clockDrag.hand === 'hour' ? 720 : 60);
+          clockDrag.moved = true; manualTime = true; state.manualTime = true;
+          applyTime(state.minutes + dMin, { minutes: true, fast: true, keepAuto: true });
+          updateClockHighlight();
+        }
+      }
+      lastInput = performance.now();
+      return;
+    }
+    const p = ptr.get(e.pointerId);
+    if (!p) {
+      if (!clockDrag && ptr.size === 0 && e.pointerType === 'mouse' && state.built) {
+        const hit = (e.target === canvas) ? hitClock(e.clientX, e.clientY, false) : null;
+        const prevKey = clockHover ? (clockHover.face.id + clockHover.hand) : '';
+        const nextKey = hit ? (hit.face.id + hit.hand) : '';
+        if (nextKey !== prevKey) { clockHover = hit; updateClockHighlight(); }
+      }
+      return;
+    }
     let px = p.x, py = p.y;
     if (e.clientX === px && e.clientY === py) return;
     p.x = e.clientX; p.y = e.clientY;
@@ -263,6 +494,19 @@ function startApp(saved) {
     needRender = 3; lastInput = now;
   }
   function up(e) {
+    if (clockDrag && e.pointerId === clockDrag.id) {
+      try { canvas.releasePointerCapture(e.pointerId); } catch (err) { }
+      const moved = clockDrag.moved;
+      clockDrag = null;
+      if (moved) applyTime(state.minutes, { minutes: true, fast: false, keepAuto: true });
+      clockHover = (e.pointerType === 'mouse' && e.target === canvas) ? hitClock(e.clientX, e.clientY, false) : null;
+      updateClockHighlight();
+      if (moved && !clockHover) {
+        const elStr = state.sunElDeg >= 0 ? ('太阳高度 ' + state.sunElDeg.toFixed(1) + '°') : ('地平线下 ' + Math.abs(state.sunElDeg).toFixed(1) + '°');
+        showClockHud(fmtTime(state.minutes) + ' · 春分' + solarPhase(state.minutes, state.sunElDeg) + ' · ' + elStr, false, 1600);
+      }
+      return;
+    }
     const p = ptr.get(e.pointerId); if (!p) return;
     ptr.delete(e.pointerId); pinch = null;
     try { canvas.releasePointerCapture(e.pointerId); } catch (err) { }
@@ -283,6 +527,7 @@ function startApp(saved) {
     for (const q of ptr.values()) q.moved = true;                                // the finger left on the glass carries on dragging
   }
   canvas.addEventListener('pointerdown', e => down(e));
+  canvas.addEventListener('pointerleave', () => { if (!clockDrag && clockHover) { clockHover = null; updateClockHighlight(); } });
   window.addEventListener('pointermove', move);
   window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
   canvas.addEventListener('contextmenu', e => e.preventDefault());
@@ -395,7 +640,8 @@ function startApp(saved) {
   mkSpot('航拍视角', () => { selectPoi(null); flyTo(HOME); });
   mkSpot('全景', () => { selectPoi(null); flyTo(WIDE); });
   POIS.filter(p => !p.sub).forEach(p => mkSpot(p.name.replace(' · ', '·'), () => selectPoi(p.id), p.id));
-  document.querySelectorAll('[data-time-btn]').forEach(b => b.addEventListener('click', () => { manualTime = true; if (state.built) applyTime(b.dataset.timeBtn); }));
+  $('#btnClock').addEventListener('click', () => { selectPoi(null); flyTo(CLOCK_VIEW, 1.35); showClockHud('拖拽钟楼上的时针或分针调节场景时间', false, 3600); });
+  $('#btnSyncTime').addEventListener('click', () => syncLiveTime(false));
   for (const id of ['#modeMap', '#quickMap']) $(id).addEventListener('click', () => setTouchMode('map', true));
   for (const id of ['#modeOrbit', '#quickOrbit']) $(id).addEventListener('click', () => setTouchMode('orbit', true));
   $('#btnLabels').addEventListener('click', () => setLabels(!state.labels));
@@ -462,7 +708,7 @@ function startApp(saved) {
       await step('调好阳光…', 0.9);
       setView(saved.cam || HOME, goal); if (!saved.cam) { const fv = fitView(HOME); goal.d = fv.d; goal.el = fv.el; }
       cam.t.copy(goal.t); cam.d = goal.d * 1.5; cam.az = goal.az - 0.35; cam.el = Math.min(1.2, goal.el + 0.25);
-      applyTime(state.time, true);
+      applyTime(state.minutes, { minutes: true, keepAuto: !manualTime, fast: false });
       placeCamera(); renderer.compile(scene, camera);
       state.built = true; setLabels(state.labels);
       await step('', 1);
@@ -475,11 +721,9 @@ function startApp(saved) {
         }).catch(() => { });
       }
       setInterval(() => {
-        const now = new Date();
-        drawClock(dyn.clock.canvas, now); dyn.clock.tex.needsUpdate = true; needRender = 2;
-        if (!manualTime) { const t = autoTime(now); if (t !== state.time) applyTime(t); }
-      }, 20000);
-      window.__campus = { scene, camera, renderer, cam, goal, flyTo, applyTime, state, nTrees, info: () => renderer.info, jump: v => { tween = null; setView(v, goal); setView(v, cam); needRender = 4; } };
+        if (!manualTime && !clockDrag) applyTime(new Date(), { keepAuto: true, fast: false });
+      }, 15000);
+      window.__campus = { scene, camera, renderer, cam, goal, flyTo, applyTime, syncLiveTime, solarAt, state, dyn, nTrees, info: () => renderer.info, jump: v => { tween = null; if (clockHover) { clockHover = null; updateClockHighlight(); } setView(v, goal); setView(v, cam); needRender = 4; } };
     } catch (err) {
       console.error(err); $('#loading').classList.add('fail'); $('#loadText').textContent = '搭建场景时出错：' + (err && err.message ? err.message : err);
     }
@@ -519,7 +763,7 @@ function startApp(saved) {
     updateLabels();
   }
   requestAnimationFrame(frame);
-  return { getState: () => ({ cam: { t: [goal.t.x, goal.t.y, goal.t.z], d: goal.d, az: goal.az, el: goal.el, fov: goal.fov }, time: state.time, labels: state.labels, touchMode }) };
+  return { getState: () => ({ cam: { t: [goal.t.x, goal.t.y, goal.t.z], d: goal.d, az: goal.az, el: goal.el, fov: goal.fov }, time: state.time, minutes: state.minutes, labels: state.labels, touchMode }) };
 }
 
 (function boot() {

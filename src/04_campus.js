@@ -87,22 +87,22 @@ function defineCampus() {
 
   /* gate bridge (-2.8 m): built with custom beveled west end, standing-seam metal roof, asymmetric piers & guardhouses in buildSpecials */
 
-  /* dormitories (lean-corrected -3.6 m; restores the real ~18 m gateway span to the canteen) */
+  /* dormitories (five storeys, HD = 17.6 m; lean-corrected -3.6 m; restores the real ~18 m gateway span to the canteen) */
   for (const [za, zb] of [[-207.6, -196.3], [-176.6, -165.6], [-145.3, -135.2]]) {
     box(105, za, 152, zb, HD, { wall: 'dorm', roof: 'mid', heaters: 2, cap: 1 });
     box(168, za, 219.6, zb, HD, { wall: 'dorm', roof: 'mid', heaters: 1, cap: 1 });
   }
-  box(152, -201.6, 168, -145.3, 17.6, { wall: 'fin', sides: { n: 'brick', s: 'brick' }, equip: 6 });
+  box(152, -201.6, 168, -145.3, 14.3, { wall: 'fin', sides: { n: 'brick', s: 'brick' }, equip: 6 });
   /* in the south row the link is only one storey high: a low block flush with the dormitories' south face, with the 小卖部
      on its ground floor under a bracketed canopy. The brick gateway between it and the canteen is built in buildSpecials. */
   box(152, -145.3, 168, SHOP_Z, 5.9, { wall: 'bplain', roof: 'dark', parapet: 0.7, equip: 2 });
   box(174, -309.6, 210, -298.6, HD, { wall: 'dorm', roof: 'mid', heaters: 1, cap: 1 });
   box(188, -274.6, 260, -264.6, HD, { wall: 'dorm', roof: 'mid', heaters: 2, cap: 1 });
   box(174, -240.6, 289.5, -230.2, HD, { wall: 'dorm', roof: 'mid', heaters: 2, cap: 1 });
-  box(185, -298.6, 197, -290.6, 14, { wall: 'brick' });
-  box(203, -298.6, 207, -274.6, 17.6, { wall: 'glass', parapet: 0.5 });
-  box(188, -264.6, 197, -255.2, 17.6, { wall: 'brick' });
-  box(203, -264.6, 210, -240.6, 17.6, { wall: 'glass', parapet: 0.5 });
+  box(185, -298.6, 197, -290.6, 11.0, { wall: 'brick' });
+  box(203, -298.6, 207, -274.6, 14.3, { wall: 'glass', parapet: 0.5 });
+  box(188, -264.6, 197, -255.2, 14.3, { wall: 'brick' });
+  box(203, -264.6, 210, -240.6, 14.3, { wall: 'glass', parapet: 0.5 });
 
   /* canteen (lean-corrected -2.4 m; north annex north edge at -117.5; NW 3F stairwell headhouse on the roof terrace) */
   box(168, -86.4, 212, -55.4, 14.2, { fh: 4.37, sides: { n: 'glass' }, cap: 1 });          // panels and condensers: buildRoofs
@@ -199,11 +199,11 @@ function buildSpecials(G, scene, dyn) {
     door(fx + 0.03, 1.45, 0.35, 3.3, frame); door(fx + 0.06, 1.2, 0.35, 3.3, glassC);
     G.misc.box(fx, 0, ZC - 1.9, fx + 1.5, 0.35, ZC + 1.9, stoneC, stoneC, true);
   })();
-  const clockC = makeCanvas(256, 256), emblemC = makeCanvas(256, 256);
-  drawClock(clockC, new Date()); drawEmblem(emblemC);
+  const clockC = makeCanvas(512, 512), emblemC = makeCanvas(256, 256);
+  drawClockDial(clockC); drawEmblem(emblemC);
   const clockT = toTex(clockC, { repeat: false }), emblemT = toTex(emblemC, { repeat: false });
   dyn.clock = { canvas: clockC, tex: clockT }; dyn.emblem = { canvas: emblemC, tex: emblemT };
-  const yc0 = 38.6, yc1 = 44.6, e = 0.08;
+  const yc0 = 38.6, yc1 = 44.6, e = 0.08, YC = (yc0 + yc1) / 2, ZC = -8, dialR = (yc1 - yc0) * 0.44;
   dyn.clockMat = new THREE.MeshStandardMaterial({ map: clockT, roughness: 0.6, emissive: 0xffffff, emissiveMap: clockT, emissiveIntensity: 0 });
   const embMat = new THREE.MeshStandardMaterial({ map: emblemT, roughness: 0.85 });
   const dq = (mat, ax, az, bx, bz) => {
@@ -211,6 +211,35 @@ function buildSpecials(G, scene, dyn) {
   };
   dq(dyn.clockMat, -29.5 + e, -5, -29.5 + e, -11); dq(dyn.clockMat, -37.5 - e, -11, -37.5 - e, -5);
   dq(embMat, -36.5, -4 + e, -30.5, -4 + e); dq(embMat, -30.5, -12 - e, -36.5, -12 - e);
+  /* 3D draggable clock hands mounted on both east and west faces */
+  const hourMat = new THREE.MeshStandardMaterial({ color: C([248, 242, 230]), roughness: 0.42, metalness: 0.08, emissive: C([255, 240, 210]), emissiveIntensity: 0.14 });
+  const minMat = new THREE.MeshStandardMaterial({ color: C([248, 242, 230]), roughness: 0.42, metalness: 0.08, emissive: C([255, 240, 210]), emissiveIntensity: 0.14 });
+  const edgeMat = new THREE.MeshStandardMaterial({ color: C([96, 74, 66]), roughness: 0.72, emissive: C([44, 30, 26]), emissiveIntensity: 0.12 });
+  const capMat = new THREE.MeshStandardMaterial({ color: C([242, 232, 216]), roughness: 0.35, metalness: 0.25, emissive: C([255, 236, 200]), emissiveIntensity: 0.16 });
+  const lenH = 1.48, lenM = 2.18;
+  const makeHand = (len, tail, w, thick, fMat, side) => {
+    const grp = new THREE.Group();
+    const back = new THREE.Mesh(new THREE.BoxGeometry(thick, len + tail + 0.10, w + 0.10), edgeMat);
+    back.position.set(side * (thick * 0.5), (len - tail) / 2, 0);
+    const front = new THREE.Mesh(new THREE.BoxGeometry(thick * 0.85, len + tail, w), fMat);
+    front.position.set(side * (thick + 0.014), (len - tail) / 2, 0);
+    grp.add(back, front);
+    return grp;
+  };
+  const capGeo = new THREE.CylinderGeometry(0.20, 0.23, 0.24, 16); capGeo.rotateZ(Math.PI / 2);
+  const clockFaces = [
+    { id: 'e', x: -29.5 + e, side: 1 },
+    { id: 'w', x: -37.5 - e, side: -1 }
+  ].map(f => {
+    const hour = makeHand(lenH, 0.38, 0.26, 0.045, hourMat, f.side);
+    hour.position.set(f.x + f.side * 0.02, YC, ZC); scene.add(hour);
+    const min = makeHand(lenM, 0.42, 0.17, 0.04, minMat, f.side);
+    min.position.set(f.x + f.side * 0.12, YC, ZC); scene.add(min);
+    const cap = new THREE.Mesh(capGeo, capMat);
+    cap.position.set(f.x + f.side * 0.12, YC, ZC); scene.add(cap);
+    return { id: f.id, x: f.x, yc: YC, zc: ZC, side: f.side, r: dialR, hour, min };
+  });
+  dyn.clockHands = { faces: clockFaces, hourMat, minMat, edgeMat, capMat, lenH, lenM };
 
   /* --- library (-3.5 m): reading hall wedge; BOTH south (front) and north (back) recessed colonnades with tall brick piers,
          glazed curtain walls, framed double glass entrance doors, dark granite mats and wide granite steps (2023-12 & 2024-09 footage) --- */
@@ -1407,8 +1436,8 @@ function buildLettering(scene, dyn) {
   add('行政楼', -30 + e, 16.2, -30 + e, 15.1, 11.5 - 1.1 * (3 * 103.68 + 38.4) / 134.4, 11.5, white);
   // 餐厅 (-2.4 m), small and high on the west face of the canteen (2026 fly-over)
   row([['餐厅', { color: '#f4efe6', weight: 700, serif: true }]], 168 - e, -85.0, 0, 1, 13.2, 0.92, 0);
-  // dormitory blocks (-3.6 m) are numbered on their west end walls (as filmed in 2026)
-  [['公寓楼2', -140.25], ['公寓楼4', -171.1]].forEach(([s, zc]) => add(s, 105 - e, zc - 0.7, 105 - e, zc + 0.7, 19.3 - 1.4 * (4 * 103.68 + 38.4) / 134.4, 19.3, white));
+  // dormitory blocks (five storeys, HD = 17.6 m, -3.6 m) are numbered on their west end walls (as filmed in 2026)
+  [['公寓楼2', -140.25], ['公寓楼4', -171.1]].forEach(([s, zc]) => add(s, 105 - e, zc - 0.7, 105 - e, zc + 0.7, 16.0 - 1.4 * (4 * 103.68 + 38.4) / 134.4, 16.0, white));
   // South Gate name plate on the wide east-center pier ONLY (DSC00299): white calligraphy + sideways English below circular emblem
   add('宁波市鄞州中学', 15.15, 54.5 + e, 16.55, 54.5 + e, 1.4, 6.05, { color: '#f6f5f0', vertical: true, weight: 700, serif: true, shadow: true });
   add('NINGBO YINZHOU HIGH SCHOOL', 14.32, 54.5 + e, 15.02, 54.5 + e, 1.45, 5.95, { color: '#eef0ec', rotate90: true, weight: 600, shadow: true });
