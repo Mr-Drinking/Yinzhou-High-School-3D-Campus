@@ -9,53 +9,86 @@ function defineCampus() {
   box(104, -63.5, 115, -51.5, H5, {});                                 // its east end
   box(104, -51.5, 115, -49.2, H4, { wall: 'brick' });                  // east spine, four floors: a pier,
   box(104, -49.2, 115, -33.8, H4, { base: 4.4 });                      //   the bridge over the campus road (aligned with the road bridge),
-  box(104, -33.8, 115, -6.8, H4, {});                                  //   and the rest; in it two walk-throughs at ground level,
-  box(104, -6.8, 115, 1.2, H4, { base: 4.2, sides: { e: 'fin', w: 'fin' } });   //   in line with the two southern courtyards
-  box(104, 1.2, 115, 29.2, H4, {});
-  box(104, 29.2, 115, 37.2, H4, { base: 4.2, sides: { e: 'fin', w: 'fin' } });
-  box(104, 37.2, 115, 59.2, H4, {});
-  // West corridor roof slabs only (H4-1.1..H4): unbroken 2F–4F open corridors, road brick arch & raised 1F plinth/steps built in buildSpecials!
+  box(104, -33.8, 115, -15.3, H4, { sides: { e: 'bplain' } });         //   north of T3 + T3 east stairwell end (small square windows + 1F door in buildSpecials)
+  box(104, -15.3, 115, 10.2, H4, { base: 4.4, sides: { e: 'fin', w: 'fin' } });  // open 1F east colonnade spanning full T3–T2 courtyard (MC clean_teach_east)
+  box(104, 10.2, 115, 21.2, H4, { sides: { e: 'bplain' } });           //   T2 east stairwell end
+  box(104, 21.2, 115, 47.2, H4, { base: 4.4, sides: { e: 'fin', w: 'fin' } });   // open 1F east colonnade spanning full T2–T1 courtyard (MC clean_teach_east)
+  box(104, 47.2, 115, 59.2, H4, { sides: { e: 'bplain' } });           //   T1 east end
+  // West corridor roof slabs only (H4-1.1..H4): unbroken 2F–4F open corridors, road brick arch & wide 1F entrances/steps built in buildSpecials!
   box(43, -51.5, 47, -26.3, H4, { base: H4 - 1.1, wall: 'bplain', roof: 'light', parapet: 0.7 });
   box(43, -2.5, 47, 10.2, H4, { base: H4 - 1.1, wall: 'bplain', roof: 'light', parapet: 0.7 });
   box(43, 34.0, 47, 47.2, H4, { base: H4 - 1.1, wall: 'bplain', roof: 'light', parapet: 0.7 });
-  // 教学楼 3, 2, 1: west end walls use plain brick here so small-hole grids sit ONLY on south 2/3, keeping north 1/3 clean for lettering (photos/teach.jpg);
-  // T1 starts at x=47 flush against the 41..47 stair tower (ZERO coplanar Z-fighting!)
-  box(43, -26.3, 104, -15.3, H4, { id: 'T3', sides: { w: 'bplain' } });
-  box(43, 10.2, 104, 21.2, H4, { id: 'T2', sides: { w: 'bplain' } });
-  box(47, 47.2, 104, 59.2, H4, { id: 'T1' });
-  box(41, 47.2, 47, 59.2, 21.8, { wall: 'brick', sides: { w: 'bplain' } }); // tall SW stair tower (~1 floor higher than T1; 05_teach_bridges & DJI_0133@32s)
-  // Courtyard west brick service/stair blocks: FLUSH height H4 with the bars & corridor (DJI_0139 & DJI_0132@98s)
-  box(43, -15.3, 54, -2.5, H4, { wall: 'brick', roof: 'light', parapet: 1.1 });
-  box(43, 21.2, 54, 34.0, H4, { wall: 'brick', roof: 'light', parapet: 1.1 });
+  // 教学楼 3, 2, 1: split south 2.6 m depth (base: 4.2) to create real raised open 1F south colonnade corridors (MC clean_teach_t3_south & plan_teach_1f_low);
+  // west end walls use plain brick so small-hole grids sit ONLY on south 2/3, keeping north 1/3 clean for lettering (photos/teach.jpg)
+  box(43, -26.3, 54, -15.3, H4, { id: 'T3', sides: { w: 'bplain' } });
+  box(54, -26.3, 104, -17.9, H4, { sides: { s: 'bplain' } });
+  box(54, -17.9, 104, -15.3, H4, { base: 4.2, sides: { s: 'fin' } });
+  box(43, 10.2, 54, 21.2, H4, { id: 'T2', sides: { w: 'bplain' } });
+  box(54, 10.2, 104, 18.6, H4, { sides: { s: 'bplain' } });
+  box(54, 18.6, 104, 21.2, H4, { base: 4.2, sides: { s: 'fin' } });
+  box(47, 47.2, 104, 56.6, H4, { id: 'T1', sides: { s: 'bplain' } });
+  box(47, 56.6, 104, 59.2, H4, { base: 4.2, sides: { s: 'fin' } });
+  // Tall SW stair tower (~1 floor higher than T1; 05_teach_bridges & clean_teach_west) with recessed 1F glazed SW foyer south of the South Gate abutment
+  box(41, 47.2, 47, 54.6, 21.8, { wall: 'brick', sides: { w: 'bplain', s: 'bplain' } });
+  box(41, 54.6, 47, 59.2, 21.8, { base: 4.0, wall: 'brick', sides: { w: 'bplain', s: 'bplain' } });
+  box(41, 57.8, 42.4, 59.2, 4.0, { wall: 'bplain', roof: 'none' });
+  // Courtyard west 4F brick service/stair blocks (FLUSH height H4, tv_d140_15 & hd_0012_libt4):
+  // west faces carry vertical-fin windows (fin), with 2.2 m recessed 1F west entrances + glass canopies at their south ends (-7.8..-3.0 & 28.6..33.4)
+  for (const [zA, zD0, zD1, zB] of [[-15.3, -7.8, -3.0, -2.5], [21.2, 28.6, 33.4, 34.0]]) {
+    box(45.2, zA, 54, zB, H4, { wall: 'brick', sides: { w: 'bplain' }, roof: 'light', parapet: 1.1 });
+    box(43, zA, 45.2, zD0, H4, { wall: 'bplain', sides: { w: 'fin' }, roof: 'light', parapet: 1.1 });
+    box(43, zD0, 45.2, zD1, H4, { base: 4.0, wall: 'bplain', sides: { w: 'fin' }, roof: 'light', parapet: 1.1 });
+    box(43, zD1, 45.2, zB, H4, { wall: 'bplain', sides: { w: 'bplain' }, roof: 'light', parapet: 1.1 });
+  }
   // Two-storey brick courtyard pavilions on the east side of all three courtyards (DJI_0132@98s, DJI_0139@3s & MC archive)
   box(85, -34.2, 97, -26.3, 7.6, { wall: 'brick', roof: 'mid', parapet: 0.5 });
   box(85, -1.5, 97, 10.2, 7.6, { wall: 'brick', roof: 'mid', parapet: 0.5 });
   box(85, 35.0, 97, 47.2, 7.6, { wall: 'brick', roof: 'mid', parapet: 0.5 });
-  /* link between the library and 教学楼 4 (DJI_0133@18s & DJI_0139@0.5s): flush north (-63.5) and south (-51.5),
-     enclosed upper two floors (y 12.6..H5) with tall slit windows, open 3-storey portal + walkways below (buildSpecials) */
-  box(33, -63.5, 43, -51.5, H5, { base: 12.6, wall: 'slit', sides: { s: 'slit', n: 'slit', e: 'brick', w: 'brick' }, roof: 'dark', parapet: 1.2 });
+  /* link between the library and 教学楼 4 (hd_0012_libt4.jpg, hd_2260_libt4.jpg & MC archive):
+     recessed slightly north (-52.8) behind Library's south face (-51.5); upper 2 floors (12.6..H5) solid brick pierced by
+     tall narrow vertical slits (buildSpecials); east full-height solid brick corner/stair pier (38.8..43.0) carries 「教学楼4」 + small square holes;
+     west 3-storey open pass-through portal (33.0..38.8) divided by 1 slim brick pier with 2F/3F walkways & stairs to 喷泉鱼池 */
+  box(33, -63.5, 43, -52.8, H5, { base: 12.6, wall: 'bplain', roof: 'dark', parapet: 1.2 });
+  box(38.8, -55.4, 43.0, -52.8, 12.6, { wall: 'bplain', roof: 'none' });
+  box(38.8, -63.5, 43.0, -61.4, 12.6, { wall: 'bplain', roof: 'none' });
 
-  /* 图书馆 (as filmed 2023-12 & 2024-09, lean-corrected -3.5 m): south and north two-storey recessed entrance colonnades
-     (hollow below y=8; brick piers, recessed curtain walls, double doors and grand granite steps built in buildSpecials);
-     behind the south bar the reading hall rises as a wedge (high at the west) whose west face is one big glass wall. */
-  box(-47, -61.5, -31, -51.5, 8, { wall: 'brick', roof: 'none' });
+  /* 图书馆 (2023-12, 2024-09, hd_0012_libt4 & MC clean_lib_west/east): south & north 2-storey recessed colonnades;
+     WEST side: SW full-height vertical open slot + 1F entrance (-61.5..-57.8), 2F projecting terracotta block (-80.5..-64.5) +
+       flanking recessed 1F side door (-85.2..-81.8), NW glazed stairwell shaft + 1F entrance vestibule (-99.6..-90.6);
+     EAST side: NE north-facing recessed 1F side entrance (27.8..32.0) & deeply recessed 喷泉鱼池 glazed side entrance (-77.3..-63.5). */
+  box(-47, -57.8, -44.8, -51.5, 8, { wall: 'bplain', roof: 'none' });
+  box(-44.8, -61.5, -31, -51.5, 8, { wall: 'bplain', roof: 'none' });
   box(-31, -61.5, 25, -55.3, 8, { wall: 'brick', roof: 'none' });      // recessed 3.8 m behind the south colonnade piers
   box(25, -61.5, 33, -51.5, 8, { wall: 'brick', roof: 'none' });
-  box(-47, -61.5, 33, -51.5, 20.9, { base: 8, vbase: 8, wall: 'slit', sides: { e: 'brick', w: 'brick' }, roof: 'dark', parapet: 1.2 });
-  box(-47, -97.5, -38.5, -61.5, 20.9, { wall: 'slit', vbase: 8, roof: 'dark', parapet: 1.2 });
-  box(-38.5, -97.5, -31, -86.0, 20.9, { wall: 'slit', vbase: 8, roof: 'dark', parapet: 1.2 });
+  box(-47, -57.8, -44.8, -51.5, 20.9, { base: 8, vbase: 8, wall: 'slit', sides: { w: 'bplain', n: 'bplain' }, roof: 'dark', parapet: 1.2 });
+  box(-44.8, -61.5, 33, -51.5, 20.9, { base: 8, vbase: 8, wall: 'slit', sides: { e: 'brick', w: 'bplain' }, roof: 'dark', parapet: 1.2 });
+  box(-45.4, -97.5, -38.5, -61.5, 20.9, { wall: 'slit', vbase: 8, sides: { w: 'bplain', n: 'bplain' }, roof: 'dark', parapet: 1.2 });
+  box(-47.0, -81.8, -45.4, -61.5, 20.9, { wall: 'bplain', roof: 'dark', parapet: 1.2 });
+  box(-47.0, -85.2, -45.4, -81.8, 20.9, { base: 3.9, wall: 'bplain', roof: 'dark', parapet: 1.2 });       // recessed 1F west side entrance
+  box(-47.0, -90.6, -45.4, -85.2, 20.9, { wall: 'bplain', roof: 'dark', parapet: 1.2 });
+  box(-47.0, -94.2, -45.4, -90.6, 20.9, { base: 3.9, wall: 'bplain', sides: { w: 'cw' }, roof: 'dark', parapet: 1.2 }); // NW glazed stairwell + 1F entrance
+  box(-47.0, -97.5, -45.4, -94.2, 20.9, { wall: 'bplain', roof: 'dark', parapet: 1.2 });
+  box(-48.8, -80.5, -47.0, -64.5, 8.6, { wall: 'bplain', roof: 'dark', parapet: 0.45, cap: 1 });         // west center 2F projecting terracotta block (tv_d132_45 & clean_lib_west)
+  box(-47.0, -99.6, -42.6, -97.5, 4.2, { wall: 'bplain', roof: 'dark', parapet: 0.35, cap: 1 });         // NW corner 1F side entrance vestibule (plan_lib_1f_low)
+  box(-38.5, -97.5, -31, -86.0, 20.9, { wall: 'slit', vbase: 8, sides: { n: 'bplain' }, roof: 'dark', parapet: 1.2 });
   box(-31, -97.5, -10, -93.8, 20.9, { base: 17.6, vbase: 8, wall: 'slit', roof: 'dark', parapet: 1.2 });  // north west 3-storey recessed atrium cutout overhang (06_lib_pond_clock)
   box(-10, -97.5, 25, -93.8, 20.9, { base: 8, vbase: 8, wall: 'slit', roof: 'dark', parapet: 1.2 });     // upper overhang over the north entrance colonnade east bays
   box(-31, -93.8, -10, -89.5, 20.9, { wall: 'slit', vbase: 8, sides: { n: 'cw' }, roof: 'dark', parapet: 1.2 }); // glazed atrium back wall behind north 3F terrace
   box(-10, -93.8, 25, -89.5, 20.9, { wall: 'slit', vbase: 8, sides: { n: 'brick' }, roof: 'dark', parapet: 1.2 });
-  box(25, -97.5, 33, -93.5, 20.9, { wall: 'slit', vbase: 8, roof: 'dark', parapet: 1.2 });               // NE corner pier
+  box(25, -97.5, 27.8, -93.5, 20.9, { wall: 'slit', vbase: 8, roof: 'dark', parapet: 1.2 });             // NE west pier
+  box(27.8, -97.5, 32.0, -94.6, 20.9, { base: 4.0, wall: 'slit', vbase: 8, roof: 'dark', parapet: 1.2 }); // NE recessed north-facing 1F side entrance vestibule
+  box(27.8, -94.6, 33.0, -93.5, 20.9, { wall: 'slit', vbase: 8, sides: { n: 'bplain' }, roof: 'dark', parapet: 1.2 });
+  box(32.0, -97.5, 33.0, -94.6, 20.9, { wall: 'slit', vbase: 8, roof: 'dark', parapet: 1.2 });           // NE east corner pier
   box(25, -93.5, 29.8, -89.5, 20.9, { wall: 'slit', vbase: 8, sides: { e: 'cw' }, roof: 'dark', parapet: 1.2 });
   box(-38.5, -86.0, -22, -61.5, 12.8, { wall: 'slit', vbase: 8, roof: 'dark', parapet: 1.0 });          // recessed west terrace in front of sloped glass hall (DJI_0140_03)
   box(-31, -89.5, -22, -86.0, 12.8, { wall: 'slit', vbase: 8, roof: 'dark', parapet: 1.0 });
   box(-22, -89.5, 29.8, -61.5, 20.9, { wall: 'slit', vbase: 8, sides: { w: 'cw', e: 'cw' }, roof: 'dark', parapet: 1.2 });
   box(29.8, -89.5, 33, -78.5, 8.4, { wall: 'brick', roof: 'none' });                                     // solid lower east base behind 2F annex
   box(29.8, -93.5, 33, -78.5, 20.9, { base: 17.2, vbase: 8, wall: 'slit', roof: 'dark', parapet: 1.2 }); // deep 2–3 storey recessed east open loggia overhang above 2F annex
-  box(29.8, -78.5, 33, -61.5, 20.9, { wall: 'slit', vbase: 8, roof: 'dark', parapet: 1.2 });             // SE solid corner overlooking 喷泉鱼池
+  box(29.8, -78.5, 31.2, -61.5, 20.9, { wall: 'slit', vbase: 8, sides: { e: 'cw' }, roof: 'dark', parapet: 1.2 }); // recessed east curtain wall overlooking 喷泉鱼池
+  box(31.2, -78.5, 33.0, -77.3, 20.9, { wall: 'slit', vbase: 8, sides: { e: 'bplain', s: 'bplain' }, roof: 'dark', parapet: 1.2 });
+  box(31.2, -77.3, 33.0, -63.5, 20.9, { base: 12.6, vbase: 8, wall: 'slit', sides: { e: 'bplain' }, roof: 'dark', parapet: 1.2 }); // 3-storey deeply recessed 喷泉鱼池 entrance frame
+  box(31.2, -63.5, 33.0, -61.5, 20.9, { wall: 'slit', vbase: 8, sides: { e: 'bplain', n: 'bplain' }, roof: 'dark', parapet: 1.2 });
   // two-storey planted-roof annex east of library (DJI_0044@92s & DJI_0132@72s): flush north with library (-97.5), borders 喷泉鱼池 at z=-77.5
   box(33, -97.5, 55.5, -77.5, 8.4, { wall: 'slit', sides: { w: 'brick', s: 'bplain' }, roof: 'green', parapet: 0.7 });
   /* two-storey brick wing from the library (-51.5) past the clock tower (-12..-4) to the 行政楼 (1.8); its north end bridges the campus road on an arch */
@@ -64,33 +97,80 @@ function defineCampus() {
 
   /* 科教中心 (the lettering on its south-east stair tower; lean-corrected -2.8 m, SE tower & link flush with library -51.5):
      two courtyard rings of FOUR storeys (16.7 m), only the stair tower with the lettering stands higher (20.6 m).
-     South ring = 实验楼, north ring = 科艺楼 with the observatory, open glass-railed west sky-corridor, NW glass stair tower,
-     planted pergola roof gardens, sunken granite courtyard plaza (5D5A4381.MP4 & DJI_0132@55s), and 演播厅 drum. */
-  box(-146, -63.1, -75, -53.1, H4, { roof: 'light' });
-  box(-75, -63.1, -62, -51.5, H5, { wall: 'brick' });                               // stair tower with the lettering, flush with the library south face
-  box(-62, -63.1, -47, -51.5, H5, { base: 15.8, wall: 'fin', roof: 'dark' });       // link to the library: one enclosed floor high up (walkways below: buildSpecials)
-  box(-74, -87.8, -62.6, -63.1, H4, { sides: { e: 'fin', w: 'fin' }, roof: 'light' });
-  box(-146.8, -99.0, -62.6, -87.8, H4, { roof: 'light' });
-  box(-172.6, -99.0, -146.8, -87.8, H4, { base: 7.8, roof: 'light' });              // west tail on tall columns (built in buildSpecials)
-  box(-172.6, -99.0, -168.4, -87.8, 7.8, { wall: 'bplain', roof: 'none' });         // its solid west pier
-  box(-146.8, -87.8, -136.2, -63.1, KL, { sides: { e: 'fin', w: 'fin' }, equip: 3 });      // low block closing the 实验楼 court
+     Both 实验楼 & 科艺楼 share the signature asymmetric wall-vs-corridor architecture (tv_d132_45, tv_d136_keyi_c & MC slices):
+       - West outer flanks read as pure solid red-brick walls (bplain), while inner courtyard sides open into multi-storey corridors & 1F round-column colonnades;
+       - Facing 2F/3F projecting brick entrance porches straddle the 林荫路 zebra crossing (实验楼 NE & 科艺楼 SE). */
+  // 实验楼 south bar (-146..-75, -63.1..-53.1): SW open 1F entrance, north courtyard 1F open colonnade overhang (-63.1..-60.3), & SE wide open 1F portal (-90.5..-75.0)
+  box(-146.0, -63.1, -142.8, -53.1, H4, { sides: { s: 'bplain', w: 'bplain', n: 'bplain' }, roof: 'light' }); // SW corner pier
+  box(-142.8, -63.1, -136.2, -53.1, H4, { base: 4.2, sides: { s: 'fin', n: 'fin' }, roof: 'light' }); // SW open 1F entrance vestibule (hd_0136_labs.jpg)
+  box(-136.2, -63.1, -90.5, -60.3, H4, { base: 4.4, sides: { n: 'fin' }, roof: 'light' });         // south bar north courtyard 1F open colonnade overhang (tv_d132_45)
+  box(-136.2, -60.3, -90.5, -53.1, H4, { sides: { s: 'fin', n: 'bplain' }, roof: 'light' });       // main south bar behind brick screen gallery
+  box(-90.5, -63.1, -75.0, -53.1, H4, { base: 4.4, sides: { s: 'fin', n: 'fin' }, roof: 'light' }); // SE WIDE OPEN 1F pass-through portal into courtyard!
+  box(-75, -63.1, -62, -51.5, H5, { wall: 'brick' });                                              // stair tower with the lettering, flush with the library south face
+  box(-62, -63.1, -47, -51.5, H5, { base: 15.8, wall: 'fin', roof: 'dark' });                      // link to the library: one enclosed floor high up (walkways below: buildSpecials)
+  // 实验楼 east wing (-74..-62.6, -87.8..-63.1): west courtyard 1F open colonnade, east 2F projecting brick block, recessed 1F door & SE vertical open slot
+  box(-74.0, -87.8, -71.4, -63.1, H4, { base: 4.4, sides: { w: 'fin' }, roof: 'light' });          // east wing west courtyard 1F open colonnade
+  box(-71.4, -87.8, -64.4, -63.1, H4, { sides: { w: 'bplain', e: 'bplain' }, roof: 'light' });
+  box(-64.4, -87.8, -62.6, -86.2, H4, { sides: { e: 'bplain' }, roof: 'light' });
+  box(-64.4, -86.2, -62.6, -82.6, H4, { base: 3.9, sides: { e: 'fin' }, roof: 'light' });          // north-flank recessed 1F east side entrance
+  box(-64.4, -82.6, -62.6, -65.4, H4, { sides: { e: 'fin' }, roof: 'light' });
+  box(-62.6, -82.6, -60.6, -67.0, 8.6, { wall: 'bplain', roof: 'dark', parapet: 0.45, cap: 1 });   // east center 2F projecting terracotta block (clean_lab_east)
+  // 实验楼 north bar (-146.8..-62.6, -99.0..-87.8): NW pass-through, courtyard 1F colonnade overhang, central-west wide open portal & NE projecting brick porch
+  box(-146.8, -99.0, -142.8, -87.8, H4, { sides: { n: 'bplain', s: 'bplain' }, roof: 'light' });
+  box(-142.8, -99.0, -136.2, -87.8, H4, { base: 4.4, sides: { n: 'fin', s: 'fin' }, roof: 'light' }); // NW open 1F pass-through to 林荫路
+  box(-136.2, -99.0, -111.0, -90.6, H4, { sides: { n: 'fin', s: 'bplain' }, roof: 'light' });
+  box(-136.2, -90.6, -111.0, -87.8, H4, { base: 4.4, sides: { s: 'fin' }, roof: 'light' });        // courtyard 1F open colonnade overhang (west half)
+  box(-111.0, -99.0, -99.0, -87.8, H4, { base: 4.4, sides: { n: 'fin', s: 'fin' }, roof: 'light' }); // central-west WIDE OPEN 1F pass-through portal (tv_d132_45)
+  box(-99.0, -99.0, -75.5, -90.6, H4, { sides: { n: 'fin', s: 'bplain' }, roof: 'light' });
+  box(-75.5, -99.0, -68.5, -96.6, H4, { base: 4.0, sides: { n: 'bplain' }, roof: 'light' });       // NE recessed 1F north entrance
+  box(-75.5, -96.6, -68.5, -90.6, H4, { sides: { n: 'bplain', s: 'bplain' }, roof: 'light' });
+  box(-75.5, -101.6, -68.5, -99.0, 9.0, { base: 4.0, wall: 'bplain', roof: 'dark', parapet: 0.5, cap: 1 }); // NE projecting 2F brick entrance porch over steps (tv_d132_45)
+  box(-99.0, -90.6, -74.0, -87.8, H4, { base: 4.4, sides: { s: 'fin' }, roof: 'light' });          // courtyard 1F open colonnade overhang (east half)
+  box(-68.5, -99.0, -62.6, -87.8, H4, { sides: { e: 'bplain', n: 'bplain' }, roof: 'light' });
+  box(-74.0, -90.6, -68.5, -87.8, H4, { sides: { w: 'bplain' }, roof: 'light' });
+  box(-172.6, -99.0, -146.8, -87.8, H4, { base: 7.8, roof: 'light' });                             // west tail on tall columns (built in buildSpecials)
+  box(-172.6, -99.0, -168.4, -87.8, 7.8, { wall: 'bplain', roof: 'none' });                        // its solid west pier
+  // 实验楼 west 2F low block (-146.8..-136.2, -87.8..-63.1): PURE SOLID RED-BRICK WEST WALL (w:'bplain') + OPEN 1F colonnade + OPEN 2F east courtyard corridor!
+  box(-146.8, -87.8, -138.6, -63.1, KL, { base: 4.4, sides: { w: 'bplain', e: 'bplain' }, equip: 3 });
+  box(-138.6, -87.8, -136.2, -63.1, KL, { base: KL - 1.0, wall: 'bplain', roof: 'dark', parapet: 0.6 });
   box(-146.8, -123.1, -136.2, -118.2, KL, { sides: { e: 'fin', w: 'fin' } });              // low block between the two rings, in three parts:
   box(-146.8, -118.2, -136.2, -111.7, KL, { base: 3.9, sides: { e: 'fin', w: 'fin' } });   //   the 回廊, where the avenue passes under its upper floor,
   box(-146.8, -111.7, -136.2, -99.0, KL, { base: 3.9, sides: { e: 'fin', w: 'fin' }, equip: 2 }); // upper floor continuous over 课间物语
   box(-145.9, -110.8, -136.2, -99.0, 3.9, { wall: 'bplain', roof: 'none' });               //   and 课间物语 ground floor recessed 0.9 m back under the overhang & 回廊 shade
   box(-146.8, -99.9, -145.9, -99.0, 3.9, { wall: 'bplain', roof: 'none' });                //   SW corner brick pier framing the recessed café front
-  box(-146.8, -134.0, -62.6, -123.1, H4, { roof: 'dark', sides: { e: 'bplain' } });         // dark roof under observatory dome + clean brick east end wall for 科艺中心 sign
-  // 科艺楼 west wing: open-air brick-framed glass-railed corridor (roof beam here, open multi-floor decks & glass rails in buildSpecials; DJI_0044@116s)
-  box(-139.7, -167.3, -131.5, -134.0, H4, { base: H4 - 1.3, wall: 'bplain', roof: 'dark', parapet: 0.7 });
-  box(-74, -167.3, -62.5, -134.0, H4, { sides: { e: 'fin', w: 'fin' }, roof: 'green' });   // east wing with planted pergola roof (04_roofs.js)
-  box(-146, -178.3, -62.5, -167.3, H4, { roof: 'light' });
-  box(-62.5, -176.2, -54.8, -168.4, 13.0, { wall: 'bplain', roof: 'dark', parapet: 0.7 });  // NE brick stair/utility tower just north of 演播厅 (zoom_keyi_sign.jpg)
+  // 科艺楼 / 艺术楼 south bar (-146.8..-62.6, -134.0..-123.1): SW solid brick corner, north courtyard 1F open colonnade (-134.0..-131.2), & SE projecting brick+skylight porch!
+  box(-146.8, -134.0, -134.5, -123.1, H4, { roof: 'dark', sides: { s: 'bplain', w: 'bplain', n: 'bplain' } });
+  box(-134.5, -131.2, -74.0, -123.1, H4, { roof: 'dark', sides: { s: 'fin', n: 'bplain' } });
+  box(-134.5, -134.0, -74.0, -131.2, H4, { base: 4.4, roof: 'dark', sides: { n: 'fin' } });         // courtyard 1F open colonnade overhang (tv_4381_keyi_courtyard)
+  box(-74.0, -134.0, -70.6, -123.1, H4, { roof: 'dark', sides: { s: 'fin', n: 'fin' } });
+  box(-70.6, -134.0, -63.8, -125.6, H4, { roof: 'dark', sides: { s: 'bplain' } });
+  box(-70.6, -125.6, -63.8, -123.1, H4, { base: 4.0, roof: 'dark', sides: { s: 'bplain' } });      // SE recessed 1F entrance opposite 实验楼 NE entrance
+  box(-70.6, -123.1, -63.8, -119.8, 12.2, { base: 4.0, wall: 'bplain', roof: 'dark', parapet: 0.45 }); // SE projecting 2F–3F brick+skylight porch inset cleanly from east corner!
+  box(-63.8, -134.0, -62.6, -123.1, H4, { roof: 'dark', sides: { e: 'bplain', s: 'bplain' } });    // clean solid brick SE corner pier
+  // 科艺楼 west wing (-146.8..-131.5, -167.3..-134.0): 1F green-roofed terrace podium + PURE SOLID RED-BRICK WEST OUTER WALL + OPEN 4-STOREY EAST COURTYARD CORRIDOR!
+  box(-146.8, -167.3, -139.7, -134.0, 4.6, { wall: 'bplain', roof: 'green', parapet: 0.6 });
+  box(-139.7, -167.3, -135.2, -134.0, H4, { wall: 'bplain', roof: 'light', parapet: 0.7 });
+  box(-135.2, -167.3, -131.5, -134.0, H4, { base: H4 - 1.3, wall: 'bplain', roof: 'light', parapet: 0.7 });
+  // 科艺楼 east wing (-74..-62.5, -167.3..-134.0): courtyard west 1F open colonnade + solid brick east core behind 演播厅 (planted pergola roof in 04_roofs.js)
+  box(-74.0, -167.3, -71.4, -134.0, H4, { base: 4.4, sides: { w: 'fin' }, roof: 'green' });
+  box(-71.4, -167.3, -62.5, -134.0, H4, { sides: { e: 'bplain', w: 'bplain' }, roof: 'green' });
+  // 科艺楼 north bar (-146..-62.5, -178.3..-167.3): 1F north pass-through (-124..-114) & OPEN 3F–4F south courtyard corridors (tv_d136_keyi_c top!)
+  box(-146.0, -178.3, -131.5, -167.3, H4, { sides: { w: 'bplain', s: 'bplain', n: 'bplain' }, roof: 'light' });
+  box(-131.5, -178.3, -124.0, -170.0, H4, { sides: { n: 'fin', s: 'bplain' }, roof: 'light' });
+  box(-124.0, -178.3, -114.0, -170.0, H4, { base: 4.2, sides: { n: 'fin', s: 'bplain' }, roof: 'light' }); // 1F north pass-through portal (plan_keyi_floors)
+  box(-114.0, -178.3, -74.0, -170.0, H4, { sides: { n: 'fin', s: 'bplain' }, roof: 'light' });
+  box(-131.5, -170.0, -124.0, -167.3, 8.2, { wall: 'bplain', roof: 'none' });
+  box(-124.0, -170.0, -114.0, -167.3, 8.2, { base: 4.2, wall: 'bplain', roof: 'none' });
+  box(-114.0, -170.0, -74.0, -167.3, 8.2, { wall: 'bplain', roof: 'none' });
+  box(-131.5, -170.0, -74.0, -167.3, H4, { base: H4 - 1.3, wall: 'bplain', roof: 'light' });        // open 3F–4F courtyard corridor roof overhang
+  box(-74.0, -178.3, -62.5, -167.3, H4, { sides: { e: 'bplain' }, roof: 'light' });
+  box(-62.5, -176.2, -54.8, -168.4, 13.0, { wall: 'bplain', roof: 'dark', parapet: 0.7 });          // NE brick stair/utility tower just north of 演播厅 (zoom_keyi_sign.jpg)
   // 科艺楼 courtyard blocks accurately matching DJI_0136 (d136_05/06/07):
   //   2-storey green-roofed north block (-124.5..-97.0, h=8.2) + recessed east glass bridge (-97.0..-74.0) + freestanding 2-storey dark-roof pavilion (-95.5..-78.5, h=8.6)
   box(-124.5, -167.3, -97.0, -156.5, 8.2, { wall: 'slit', roof: 'green', parapet: 0.5 });
   box(-97.0, -167.3, -74.0, -160.5, 8.2, { wall: 'cw', roof: 'green', parapet: 0.5 });
   box(-95.5, -158.0, -78.5, -142.5, 8.6, { wall: 'brick', sides: { s: 'cw' }, roof: 'dark', parapet: 0.6, equip: 2 });
-  box(-131.5, -162.5, -124.5, -153.5, 18.8, { wall: 'cw', roof: 'light', parapet: 0.5 });  // NW tall glass curtain-wall stair tower flush with 2F green-roofed block
+  box(-131.5, -162.5, -124.5, -153.5, 18.8, { wall: 'cw', roof: 'light', parapet: 0.5 });           // NW tall glass curtain-wall stair tower flush with 2F green-roofed block
 
   /* clock tower (lean-corrected -8.0 m: now stands ~6 m north of the 行政楼, separated by trees as in reality) */
   box(-37.5, -12, -29.5, -4, 11.7, { wall: 'bplain', roof: 'none' });
@@ -423,12 +503,73 @@ function buildSpecials(G, scene, dyn) {
     colonnade(-97.5, -93.8, -1, -101.2, -104.0);                                                       // back (north) entrance facing the pond
     // Solid windowless brick panel behind south 5F 「图书馆」 lettering (DJI_0374 & DJI_0133@18s — crisp day & night!)
     G.bplain.walls(1.4, -51.52, 10.6, -51.45, 17.45, 20.65, 4, 4);
-    // South-west tall recessed portal cutout flanking the colonnade just east of the Clock Tower wing (photos/lib.jpg & d133@18s)
-    G.misc.wall(-36.8, -51.46, -31.8, -51.46, 0.2, 7.6, 0, 1, 0, 1, glDark);
-    for (const x of [-36.8, -34.3, -31.8]) G.misc.box(x - 0.05, 0.2, -51.5, x + 0.05, 7.6, -51.42, mull, mull, true);
-    G.misc.box(-36.85, 7.55, -51.52, -31.75, 7.75, -51.42, C(PAL.cap), C(PAL.cap), false);
-    // North facade cantilevered 2F exterior walkway + west 3-storey recessed atrium balcony railings & pier (06_lib_pond_clock)
+    // South-west solid red-brick facade: 3×4 neat small square punched holes + accessible white-railed stone ramp & side steps (hd_0012_libt4.jpg left!)
+    const holeC = C([36, 32, 30]), rampRail = C([218, 222, 224]), tealG = C([56, 168, 186]);
+    for (let r = 0; r < 4; r++) for (let c = 0; c < 3; c++) {
+      const xh = -42.4 + c * 2.55, yh = 1.65 + r * 1.45;
+      G.misc.wall(xh, -51.46, xh + 0.62, -51.46, yh, yh + 0.56, 0, 1, 0, 1, holeC);
+    }
+    for (let k = 0; k < 10; k++) {
+      const xa = lerp(-44.6, -31.0, k / 10), xb = lerp(-44.6, -31.0, (k + 1) / 10), y = lerp(0.08, yP, (k + 1) / 10);
+      G.misc.box(xa, 0, -51.4, xb, y, -49.2, granS, granT, true);
+    }
+    G.misc.tube([-44.6, 1.0, -49.26], [-31.0, yP + 0.92, -49.26], 0.04, 5, rampRail, false);
+    for (let k = 0; k <= 5; k++) {
+      const rx = lerp(-44.6, -31.0, k / 5), ry = lerp(0.1, yP, k / 5);
+      G.misc.cyl(rx, -49.26, 0.03, 0.03, ry, ry + 0.92, 5, rampRail, rampRail);
+    }
+    for (let k = 0; k < 5; k++) {
+      const za = lerp(-49.2, -46.8, k / 5), zb = lerp(-49.2, -46.8, (k + 1) / 5), y = lerp(0.72, 0.08, (k + 1) / 5);
+      G.misc.box(-37.2, 0, za, -33.2, y, zb, granS, granT, true);                                       // narrow SW side stairs down to plaza
+    }
+    // Helper: framed recessed side double-door facing west (-1), east (+1), north (-2), or south (+2)
+    const sideDoor = (x0, z0, x1, z1, y0, y1, dir) => {
+      if (dir === -1) {
+        const xm = x0 + 0.08, zm = (z0 + z1) / 2;
+        G.misc.wall(xm, z0, xm, z1, y0, y1, 0, 1, 0, 1, glDark);
+        for (const z of [z0, zm, z1]) G.misc.box(xm - 0.05, y0, z - 0.05, xm + 0.05, y1, z + 0.05, frameL, frameL, true);
+        for (const y of [y0 + 2.45, y1 - 0.05]) G.misc.box(xm - 0.05, y - 0.05, z0, xm + 0.05, y + 0.05, z1, frameL, frameL, false);
+      } else if (dir === 1) {
+        const xm = x1 - 0.08, zm = (z0 + z1) / 2;
+        G.misc.wall(xm, z1, xm, z0, y0, y1, 0, 1, 0, 1, glDark);
+        for (const z of [z0, zm, z1]) G.misc.box(xm - 0.05, y0, z - 0.05, xm + 0.05, y1, z + 0.05, frameL, frameL, true);
+        for (const y of [y0 + 2.45, y1 - 0.05]) G.misc.box(xm - 0.05, y - 0.05, z0, xm + 0.05, y + 0.05, z1, frameL, frameL, false);
+      } else if (dir === -2) {
+        const zm = z0 + 0.08, xm = (x0 + x1) / 2;
+        G.misc.wall(x1, zm, x0, zm, y0, y1, 0, 1, 0, 1, glDark);
+        for (const x of [x0, xm, x1]) G.misc.box(x - 0.05, y0, zm - 0.05, x + 0.05, y1, zm + 0.05, frameL, frameL, true);
+        for (const y of [y0 + 2.45, y1 - 0.05]) G.misc.box(x0, y - 0.05, zm - 0.05, x1, y + 0.05, zm + 0.05, frameL, frameL, false);
+      }
+    };
     const nRail = C([158, 192, 196]);
+    // LIBRARY WEST SIDE ENTRANCES (clean_lib_west & tv_d132_45.jpg):
+    // 1) SW full-height open vertical slot (-47..-44.8, z -61.5..-57.8): 1F west entrance + steps + 2F & 4F glass-railed bridges
+    sideDoor(-44.86, -61.2, -44.8, -58.1, 0.35, 3.85, -1);
+    G.misc.box(-47.0, 0, -61.4, -44.8, 0.35, -57.9, granS, granT, true);
+    for (let k = 0; k < 3; k++) G.misc.box(-48.05 + k * 0.35, 0, -61.4, -47.7 + k * 0.35, 0.1 + k * 0.12, -57.9, granS, granT, true);
+    for (const y of [8.0, 15.8]) {
+      G.misc.box(-47.0, y - 0.35, -61.5, -44.8, y, -57.8, C(PAL.brick), granT, false);
+      G.misc.wall(-46.92, -61.5, -46.92, -57.8, y, y + 1.05, 0, 1, 0, 1, nRail);
+      G.misc.wall(-46.92, -57.8, -46.92, -61.5, y, y + 1.05, 0, 1, 0, 1, nRail);
+    }
+    // 2) West center recessed 1F side entrance (-47..-45.4, z -85.2..-81.8) + white granite steps to alley zebra crossing (tv_d132_45!)
+    sideDoor(-45.46, -85.0, -45.4, -82.0, 0.45, 3.85, -1);
+    G.misc.box(-47.0, 0, -85.2, -45.4, 0.45, -81.8, granS, granT, true);
+    for (let k = 0; k < 4; k++) G.misc.box(-48.6 + k * 0.4, 0, -85.2, -48.2 + k * 0.4, 0.1 + k * 0.11, -81.8, granS, granT, true);
+    // 3) NW recessed stairwell entrance (-94.2..-90.6), NW brick vestibule doorway (-99.6..-97.5) & NW tower small square windows (tv_d132_45 bottom-left!)
+    sideDoor(-45.46, -94.0, -45.4, -90.8, 0.35, 3.85, -1);
+    G.misc.box(-47.4, 0, -94.2, -45.4, 0.35, -90.6, granS, granT, true);
+    sideDoor(-46.2, -99.64, -43.4, -99.6, 0.3, 3.4, -2);
+    G.misc.box(-46.6, 0, -101.0, -43.0, 0.3, -99.6, granS, granT, true);
+    for (let r = 0; r < 6; r++) for (let c = 0; c < 4; c++) {
+      const yn = 5.4 + r * 2.45, xn = -44.6 + c * 2.45;
+      G.misc.wall(xn + 0.56, -97.54, xn, -97.54, yn, yn + 0.52, 0, 1, 0, 1, holeC);
+    }
+    // LIBRARY NE NORTH-FACING RECESSED 1F SIDE ENTRANCE (27.8..32.0, z -97.5..-94.6; plan_lib_1f_low)
+    sideDoor(28.0, -94.66, 31.8, -94.6, 0.48, 3.9, -2);
+    G.misc.box(27.8, 0, -97.5, 32.0, 0.48, -94.6, granS, granT, true);
+    for (let k = 0; k < 4; k++) G.misc.box(27.8, 0, -99.1 + k * 0.4, 32.0, 0.12 + k * 0.12, -98.7 + k * 0.4, granS, granT, true);
+    // North facade cantilevered 2F exterior walkway + west 3-storey recessed atrium balcony railings & pier (06_lib_pond_clock)
     G.misc.box(-31.0, 4.15, -99.15, 25.0, 4.55, -97.5, C(PAL.brick), granT, false);
     G.misc.wall(25.0, -99.1, -31.0, -99.1, 4.55, 5.55, 0, 1, 0, 1, nRail);
     G.misc.wall(-31.0, -99.1, 25.0, -99.1, 4.55, 5.55, 0, 1, 0, 1, nRail);
@@ -447,37 +588,57 @@ function buildSpecials(G, scene, dyn) {
       G.misc.wall(32.92, -78.5, 32.92, -93.5, y, y + 1.05, 0, 1, 0, 1, nRail);
       G.misc.wall(32.92, -93.5, 32.92, -78.5, y, y + 1.05, 0, 1, 0, 1, nRail);
     }
-    // library east recessed blue-green glass curtain wall overlooking 喷泉鱼池 & 2F annex (DJI_0044@92s)
-    G.misc.wall(33.06, -63.5, 33.06, -77.5, 0.2, 12.6, 0, 1, 0, 1, glDark);
-    for (let z = -77.5; z <= -63.49; z += 2.0) G.misc.box(33.02, 0.2, z - 0.04, 33.1, 12.6, z + 0.04, mull, mull, true);
-    for (const ym of [4.2, 8.4, 12.5]) G.misc.box(33.02, ym - 0.05, -77.5, 33.1, ym + 0.05, -63.5, mull, mull, false);
+    // Library EAST deeply recessed glazed side entrance overlooking 喷泉鱼池 (x 31.2..33.0, z -77.3..-63.5; clean_lib_east & plan_lib_1f_low)
+    G.misc.wall(31.28, -63.5, 31.28, -77.3, 0.2, 12.6, 0, 1, 0, 1, glDark);
+    for (let z = -77.3; z <= -63.49; z += 1.97) G.misc.box(31.24, 0.2, z - 0.04, 31.34, 12.6, z + 0.04, mull, mull, true);
+    for (const ym of [4.2, 8.4, 12.5]) G.misc.box(31.24, ym - 0.05, -77.3, 31.34, ym + 0.05, -63.5, mull, mull, false);
+    sideDoor(31.28, -68.0, 31.42, -64.8, 0.2, 3.1, 1);                                                 // recessed east double glass side door to 喷泉鱼池 walkway
+    sideDoor(31.28, -75.6, 31.42, -72.8, 0.2, 3.1, 1);
+    G.misc.box(31.2, 0, -77.3, 33.15, 0.22, -63.5, granS, granT, true);                                // pale granite threshold along east glazed side entrance
+    G.misc.box(33.0, 0, -77.6, 33.55, 8.4, -77.1, tealG, tealG, true);                                 // vertical cyan-teal glass seam where 2F annex meets Library (clean_lib_east)
     // 2-storey annex planted roof wooden deck pads (DJI_0044@92s, DJI_0132@72s & DJI_0113@5s) + NE corner small square brick holes
     const deckW = C([128, 86, 72]), yAn = 7.72, hDark = C([38, 34, 32]);
     for (const [xa, za, xb, zb] of [[36.8, -94.2, 48.2, -90.6], [41.2, -88.8, 51.8, -85.2], [36.2, -83.4, 47.4, -79.8]]) {
       G.misc.top(xa, za, xb, zb, yAn, 1, 1, deckW);
     }
     for (const y of [4.2, 5.7]) for (const x of [50.4, 52.0, 53.6]) G.misc.wall(x + 0.45, -97.54, x, -97.54, y, y + 0.48, 0, 1, 0, 1, hDark);
-    // Open square roof lightwell with brick crossbeams atop the Library–T4 bridge (DJI_0132_02 bottom-left)
-    G.misc.box(34.6, H5 - 1.18, -61.2, 41.4, H5 - 1.05, -53.8, C([38, 40, 44]), C([38, 40, 44]), false);
-    for (const x of [36.8, 39.2]) G.misc.box(x - 0.2, H5 - 1.15, -61.2, x + 0.2, H5 - 0.5, -53.8, C(PAL.brick), C(PAL.cap), false);
-    for (const z of [-59.0, -56.2]) G.misc.box(34.6, H5 - 1.15, z - 0.2, 41.4, H5 - 0.5, z + 0.2, C(PAL.brick), C(PAL.cap), false);
+    // Open square roof lightwell with brick crossbeams atop the Library–T4 bridge (tv_d132_35 bottom-left)
+    G.misc.box(34.6, H5 - 1.18, -61.2, 41.4, H5 - 1.05, -54.0, C([38, 40, 44]), C([38, 40, 44]), false);
+    for (const x of [36.8, 39.2]) G.misc.box(x - 0.2, H5 - 1.15, -61.2, x + 0.2, H5 - 0.5, -54.0, C(PAL.brick), C(PAL.cap), false);
+    for (const z of [-59.0, -56.4]) G.misc.box(34.6, H5 - 1.15, z - 0.2, 41.4, H5 - 0.5, z + 0.2, C(PAL.brick), C(PAL.cap), false);
   })();
 
-  /* --- Library–教学楼 4 open portal (5D5A2260.MP4 & DJI_0133@18s), 喷泉鱼池 + white stone arched footbridge + timber weir (DJI_0044@92s),
+  /* --- Library–教学楼 4 recessed junction & open portal (hd_0012_libt4, hd_2260_libt4 & MC plan_lib_1f_low),
+         喷泉鱼池 + white stone arched footbridge + timber weir (DJI_0044@92s),
          and 教学楼 4 completely OPEN 1F pass-through arcade w/ 3 wide segmental brick arches on both north & south faces (8K 0059) --- */
   (function () {
     const deck = C([196, 190, 180]), rail = C([150, 186, 190]), granS = C([178, 176, 170]), granT = C([216, 214, 208]);
-    // 1) Open 3-storey portal between Library (x=33) and 教学楼 4 (x=43, 5D5A2260.MP4):
-    //    tall south-facing brick pier (x 34.8..38.4) carrying vertical 教学楼4 lettering + wide open walk-through portal + 2F/3F walkways
-    G.bplain.walls(34.8, -52.6, 38.4, -51.5, 0, 12.6, 4, 4);
-    G.bplain.walls(34.8, -63.5, 38.4, -62.4, 0, 12.6, 4, 4);
+    const slitG = C([30, 40, 48]), holeC = C([36, 32, 30]), frL = C([188, 194, 198]);
+    // 1) Recessed Library–教学楼 4 junction (x 33..43, z -63.5..-52.8; hd_0012_libt4 & hd_2260_libt4):
+    //    - Upper 2 floors (12.6..H5): 4 iconic tall narrow vertical slits over west portal + 3 matching slits over east pier (south & north)
+    for (const sx of [33.6, 34.9, 36.2, 37.5, 39.4, 40.6, 41.8]) {
+      G.misc.wall(sx, -52.76, sx + 0.62, -52.76, 13.5, 18.8, 0, 1, 0, 1, slitG);
+      G.misc.wall(sx + 0.62, -63.54, sx, -63.54, 13.5, 18.8, 0, 1, 0, 1, slitG);
+    }
+    //    - East full-height brick corner pier (38.8..43.0, -55.4..-52.8): carries 「教学楼4」 on left + 3×4 small square punched holes on right (hd_2260_libt4!)
+    for (let r = 0; r < 4; r++) for (let c = 0; c < 3; c++) {
+      const xh = 40.95 + c * 0.62, yh = 5.0 + r * 1.65;
+      G.misc.wall(xh, -52.76, xh + 0.34, -52.76, yh, yh + 0.44, 0, 1, 0, 1, holeC);
+    }
+    //    - West 3-storey open portal (33.0..38.8, y 0..12.6): 1 slim full-height center divider brick pier + 2F/3F glass-railed walkways + pass-through stairs
+    G.bplain.walls(35.5, -53.9, 36.3, -52.8, 0, 12.6, 4, 4);
+    G.bplain.walls(35.5, -63.5, 36.3, -62.4, 0, 12.6, 4, 4);
     for (const y of [4.4, 8.5]) {
-      G.misc.box(33, y - 0.35, -62.4, 43, y, -52.6, deck, deck, false);
-      for (const z of [-62.4, -52.6]) {
-        G.misc.wall(33, z, 43, z, y, y + 1.05, 0, 1, 0, 1, rail);
-        G.misc.wall(43, z, 33, z, y, y + 1.05, 0, 1, 0, 1, rail);
+      G.misc.box(33.0, y - 0.35, -61.4, 43.0, y, -55.4, deck, deck, false);
+      for (const z of [-61.4, -55.4]) {
+        G.misc.wall(33.0, z, 38.8, z, y, y + 1.05, 0, 1, 0, 1, rail);
+        G.misc.wall(38.8, z, 33.0, z, y, y + 1.05, 0, 1, 0, 1, rail);
       }
     }
+    //    - Recessed 1F north stairwell doorway inside east junction pier + pale granite pass-through steps south of portal
+    G.misc.wall(38.76, -61.2, 38.76, -55.6, 0.1, 3.2, 0, 1, 0, 1, slitG);
+    for (const z of [-61.2, -58.4, -55.6]) G.misc.box(38.72, 0.1, z - 0.05, 38.8, 3.2, z + 0.05, frL, frL, true);
+    for (let k = 0; k < 3; k++) G.misc.box(33.0, 0, -52.8 + k * 0.42, 38.8, 0.34 - k * 0.1, -52.38 + k * 0.42, granS, granT, true);
     // 2) 喷泉鱼池 (x 33.12..54.0, z -77.1..-65.6): dark stone reflecting basin with pale granite rim & fountain water jets
     const slate = C([34, 44, 48]), poolW = C([42, 74, 72]), jetC = C([226, 240, 246]), rimC = C([192, 190, 184]);
     const fx0 = 33.12, fx1 = 54.0, fz0 = -77.1, fz1 = -65.6, yRim = -0.22;
@@ -570,30 +731,36 @@ function buildSpecials(G, scene, dyn) {
     }
   })();
 
-  /* --- 科艺楼 courtyard & open west sky-corridor (5D5A4381.MP4, DJI_0132@55s & DJI_0044@116s):
-         open-air glass-railed west wing frame, sunken grey granite courtyard square, 5 wide granite steps,
-         raised perimeter stone colonnade with round brick columns & warm wood double doors, and wheelchair ramp --- */
+  /* --- 科艺楼 / 艺术楼 courtyard, asymmetric west wall-vs-corridor, north 3F–4F open corridors & SE projecting entrance porch
+         (5D5A4381.MP4, tv_d136_keyi_c/n, tv_d132_58 & MC elev_keyi_ns/ew) --- */
   (function () {
     const granS = C([166, 164, 158]), granT = C([204, 202, 196]), railG = C([158, 194, 198]), steel = C([206, 210, 214]);
-    const wood = C([146, 94, 48]), dark = C([34, 34, 38]), bk = C(PAL.brick), capC = C(PAL.cap);
-    // 1) Open-air multi-level brick frame + glass balcony railings along 科艺楼 west wing (x -139.7..-131.5, z -167.3..-134.0)
-    const wx0 = -139.7, wx1 = -131.5, wz0 = -167.3, wz1 = -134.0;
+    const wood = C([146, 94, 48]), dark = C([34, 34, 38]), glD = C([32, 44, 54]), bk = C(PAL.brick), capC = C(PAL.cap), holeC = C([36, 32, 30]);
+    // 1) West wing courtyard EAST-SIDE open 4-storey corridor (x -135.2..-131.5, z -167.3..-134.0; west outer wall -139.7 is pure solid red brick!)
+    const wx0 = -135.2, wx1 = -131.5, wz0 = -167.3, wz1 = -134.0;
     for (const z of [-167.0, -161.2, -155.4, -149.6, -143.8, -138.0, -134.3]) {
-      G.bplain.walls(wx0, z - 0.35, wx0 + 0.75, z + 0.35, 0, H4 - 1.3, 4, 4);
-      G.bplain.walls(wx1 - 0.75, z - 0.35, wx1, z + 0.35, 0, H4 - 1.3, 4, 4);
+      G.bplain.walls(wx1 - 0.65, z - 0.32, wx1, z + 0.32, 0, H4 - 1.3, 4, 4);
     }
     for (const y of [4.1, 8.2, 12.3]) {
-      G.misc.box(wx0, y - 0.32, wz0, wx1, y, wz1, bk, granT, false);                                      // open corridor floor slabs
-      for (const x of [wx0 + 0.12, wx1 - 0.12]) {
-        G.misc.wall(x, wz0, x, wz1, y, y + 1.08, 0, 1, 0, 1, railG);
-        G.misc.wall(x, wz1, x, wz0, y, y + 1.08, 0, 1, 0, 1, railG);
-        G.misc.tube([x, y + 1.1, wz0], [x, y + 1.1, wz1], 0.04, 4, steel, false);
-      }
+      G.misc.box(wx0, y - 0.32, wz0, wx1, y, wz1, bk, granT, false);                                      // open courtyard corridor floor slabs
+      G.misc.wall(wx1 - 0.12, wz0, wx1 - 0.12, wz1, y, y + 1.08, 0, 1, 0, 1, railG);
+      G.misc.wall(wx1 - 0.12, wz1, wx1 - 0.12, wz0, y, y + 1.08, 0, 1, 0, 1, railG);
+      G.misc.tube([wx1 - 0.12, y + 1.1, wz0], [wx1 - 0.12, y + 1.1, wz1], 0.04, 4, steel, false);
+      G.misc.wall(wx0 + 0.05, wz1 - 1.0, wx0 + 0.05, wz0 + 1.0, y + 0.15, y + 2.85, 0, 1, 0, 1, glD);     // recessed glazed corridor windows facing east
     }
-    // 2) Raised perimeter stone colonnade deck (y = 0.78) along south (z -138.8..-134.0) & west (x -131.5..-126.2) courtyard sides
+    // 2) North bar courtyard SOUTH-SIDE open 3F (y=8.2) & 4F (y=12.4) corridor walkways overlooking the 2F green roof (tv_d136_keyi_c top!)
+    for (const y of [8.2, 12.4]) {
+      G.misc.box(-131.5, y - 0.30, -170.0, -74.0, y, -167.3, granS, C([222, 222, 218]), false);           // crisp pale concrete corridor deck
+      G.misc.wall(-131.5, -167.42, -74.0, -167.42, y, y + 1.05, 0, 1, 0, 1, railG);
+      G.misc.wall(-74.0, -167.42, -131.5, -167.42, y, y + 1.05, 0, 1, 0, 1, railG);
+      G.misc.tube([-131.5, y + 1.08, -167.42], [-74.0, y + 1.08, -167.42], 0.04, 4, steel, false);
+      G.misc.wall(-130.5, -169.94, -75.0, -169.94, y + 0.2, y + 2.9, 0, 1, 0, 1, glD);                    // recessed corridor glazing facing south
+    }
+    for (let x = -129.0; x <= -76.0; x += 7.5) G.bplain.walls(x - 0.32, -167.9, x + 0.32, -167.3, 8.2, H4 - 1.3, 4, 4);
+    // 3) Raised perimeter stone colonnade deck (y = 0.78) along south (recessed into -131.2!) & west courtyard sides + round brick columns (5D5A4381 & tv_d132_58)
     const yD = 0.78;
-    G.misc.box(-131.5, 0, -138.6, -74.0, yD, -134.0, granS, granT, true);
-    G.misc.box(-131.5, 0, -158.5, -126.4, yD, -138.6, granS, granT, true);
+    G.misc.box(-131.5, 0, -138.6, -74.0, yD, -131.2, granS, granT, true);
+    G.misc.box(-135.2, 0, -158.5, -126.4, yD, -138.6, granS, granT, true);
     // 5 wide grey granite steps descending from the south & west colonnades into the central courtyard square (5D5A4381.MP4)
     for (let k = 0; k < 5; k++) {
       const y = lerp(yD, 0, (k + 1) / 5);
@@ -611,46 +778,138 @@ function buildSpecials(G, scene, dyn) {
       const z = lerp(-154.0, -145.5, k / 4), y = lerp(yD, 0.04, k / 4);
       G.misc.cyl(-124.55, z, 0.03, 0.03, y, y + 0.92, 5, steel, steel);
     }
-    // Round red-brick colonnade columns & warm wooden double entrance doors under the south courtyard porch (5D5A4381.MP4)
-    for (let x = -124; x <= -80; x += 7.2) G.misc.cyl(x, -135.2, 0.44, 0.44, yD, 4.1, 12, bk, capC);
-    for (const dx of [-114.5, -96.5]) {
-      G.misc.wall(dx + 1.1, -134.12, dx - 1.1, -134.12, yD, yD + 2.65, 0, 1, 0, 1, wood);
-      G.misc.box(dx - 0.04, yD, -134.16, dx + 0.04, yD + 2.65, -134.08, dark, dark, true);
-      G.misc.box(dx - 1.15, yD + 2.6, -134.16, dx + 1.15, yD + 2.72, -134.06, dark, dark, false);
+    // Round red-brick colonnade columns UNDER the real south (-134.0..-131.2) & east (-74.0..-71.4) 1F overhangs + recessed wooden doors (5D5A4381 & tv_d136_keyi_n!)
+    for (let x = -128.0; x <= -77.0; x += 7.2) G.misc.cyl(x, -133.4, 0.42, 0.42, yD, 4.4, 12, bk, capC);
+    G.misc.wall(-75.0, -131.28, -130.5, -131.28, yD, 4.2, 0, 1, 0, 1, glD);
+    for (const dx of [-114.5, -96.5, -82.5]) {
+      G.misc.wall(dx + 1.1, -131.36, dx - 1.1, -131.36, yD, yD + 2.65, 0, 1, 0, 1, wood);
+      G.misc.box(dx - 0.04, yD, -131.40, dx + 0.04, yD + 2.65, -131.30, dark, dark, true);
+      G.misc.box(dx - 1.15, yD + 2.6, -131.40, dx + 1.15, yD + 2.72, -131.28, dark, dark, false);
     }
+    for (let z = -163.0; z <= -137.0; z += 6.5) G.misc.cyl(-73.4, z, 0.40, 0.40, 0.08, 4.4, 12, bk, capC);
+    G.misc.wall(-71.46, -165.0, -71.46, -136.0, 0.1, 4.2, 0, 1, 0, 1, glD);
+    // 4) SE projecting brick+skylight entrance porch (-70.6..-63.8, z -123.1..-119.8; tv_d136_keyi_c bottom-right & tv_d132_keyi_w!)
+    //    overhanging the recessed 1F glazed doorway & wide white granite steps descending to the 林荫路 zebra crossing + SW corner small holes
+    G.misc.box(-70.4, 12.2, -123.0, -64.0, 12.65, -120.0, steel, railG, false);                            // sloped glass skylight atop the SE projecting brick porch
+    for (let x = -70.0; x <= -64.4; x += 1.4) G.misc.box(x - 0.05, 12.6, -123.0, x + 0.05, 12.72, -120.0, steel, steel, false);
+    for (let r = 0; r < 4; r++) for (let c = 0; c < 4; c++) {
+      const xh = -69.8 + c * 1.48, yh = 5.2 + r * 1.65;
+      G.misc.wall(xh, -119.76, xh + 0.44, -119.76, yh, yh + 0.46, 0, 1, 0, 1, holeC);                     // small square punched holes on SE projecting porch
+    }
+    for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) {
+      const xh = -144.8 + c * 2.8, yh = 9.2 + r * 2.2;
+      G.misc.wall(xh, -123.06, xh + 0.48, -123.06, yh, yh + 0.48, 0, 1, 0, 1, holeC);                     // SW solid brick corner small square holes (tv_d136_keyi_c)
+    }
+    G.misc.wall(-70.4, -125.54, -64.0, -125.54, 0.65, 3.85, 0, 1, 0, 1, glD);                             // SE recessed 1F glazed double entrance doors
+    for (const x of [-70.4, -68.25, -66.15, -64.0]) G.misc.box(x - 0.05, 0.65, -125.58, x + 0.05, 3.85, -125.48, steel, steel, true);
+    G.misc.box(-70.6, 0, -125.6, -63.8, 0.65, -121.6, granS, granT, true);
+    for (let k = 0; k < 5; k++) G.misc.box(-70.6, 0, -121.6 + k * 0.46, -63.8, 0.65 - (k + 1) * 0.12, -121.14 + k * 0.46, granS, granT, true);
+    G.bplain.walls(-70.9, -121.6, -70.6, -119.3, 0, 0.72, 4, 4); G.bplain.walls(-63.8, -121.6, -63.5, -119.3, 0, 0.72, 4, 4);
+    // SE lakeside 1F entrance south of 演播厅 drum (x = -62.5, z -141.5..-137.5; elev_keyi_ew)
+    G.misc.wall(-62.46, -137.6, -62.46, -141.4, 0.35, 3.4, 0, 1, 0, 1, glD);
+    G.misc.box(-62.5, 0, -141.6, -61.0, 0.35, -137.4, granS, granT, true);
     // Wide stone staircase between 科艺楼 2F north block and freestanding 2F courtyard hall + east glass canopy skirt (d136_06/07)
     for (let k = 0; k < 6; k++) {
       const za = lerp(-159.5, -155.2, k / 6), zb = lerp(-159.5, -155.2, (k + 1) / 6), y = lerp(1.15, 0.08, (k + 1) / 6);
       G.misc.box(-101.8, 0, za, -95.6, y, zb, granS, granT, true);
     }
     G.misc.box(-78.5, 3.65, -157.8, -74.2, 3.82, -142.2, steel, railG, false);                             // glass canopy skirt east of courtyard hall
-    // Cantilevered glass skylight entrance box projecting from SE corner below the golden dome (d136_06 bottom-right)
-    G.misc.box(-62.6, 8.2, -129.0, -59.6, 11.4, -124.2, steel, railG, false);
   })();
 
-  /* --- 实验楼 south recessed brick screen gallery & structured courtyard (DJI_0136 d136_02/03 & DJI_0141_05):
-         recessed brick wall in front of L1 south facade; north L2 1F open colonnade, central & side granite stairs,
-         and long brick-walled raised hedge planters in the courtyard between L1 (-63.1) and L2 (-87.8) --- */
+  /* --- 实验楼 4-side entrances, symmetric north & south 1F round-column courtyard colonnades,
+         asymmetric west wall-vs-corridor low block & east 2F projecting brick block + SE slot (hd_0136_labs/labn, tv_d132_45 & MC) --- */
   (function () {
-    const granS = C([166, 164, 158]), granT = C([208, 206, 200]), hedge = C([62, 108, 50]), hedgeT = C([76, 126, 60]);
-    const bk = C(PAL.brick), capC = C(PAL.cap), darkS = C([36, 34, 34]);
-    // 1) Recessed low brick screen gallery along L1 south facade (d136_02 & DJI_0141_05)
+    const granS = C([166, 164, 158]), granT = C([216, 214, 208]), hedge = C([62, 108, 50]), hedgeT = C([76, 126, 60]);
+    const bk = C(PAL.brick), capC = C(PAL.cap), darkS = C([36, 34, 34]), glD = C([32, 44, 54]);
+    const steel = C([204, 208, 212]), railG = C([158, 194, 198]), unitW = C([232, 234, 234]), unitT = C([164, 168, 174]), wood = C([146, 94, 48]);
+    // 1) South outer face: low brick screen gallery (-132.5..-90.5) w/ 8 white AC condensers + SW recessed 1F doorway + SE wide open 1F portal (hd_0136_labs!)
     G.bplain.walls(-132.5, -53.1, -90.5, -50.8, 0, 3.4, 4, 4);
     G.misc.top(-132.5, -53.1, -90.5, -50.8, 3.4, 1, 1, capC);
     G.misc.wall(-131.5, -50.76, -91.5, -50.76, 2.55, 2.95, 0, 1, 0, 1, darkS);
-    // 2) Structured 实验楼 courtyard (-136.2..-74.0, -87.8..-63.1): raised north terrace along L2 + 1F colonnade columns + 3 granite stairs + long hedge planters
+    for (const ax of [-124.2, -120.4, -114.6, -111.0, -108.5, -103.5, -99.8, -93.6]) {
+      G.misc.box(ax, 3.4, -52.5, ax + 1.1, 4.35, -51.5, unitW, unitT, true);                               // 8 white AC condensers along gallery top (hd_0136_labs)
+    }
+    // SW open 1F entrance vestibule (-142.8..-136.2): recessed glazed lobby doors on east jamb + pale stone floor
+    G.misc.top(-142.8, -63.1, -136.2, -53.1, 0.08, 1, 1, granT);
+    G.misc.wall(-136.26, -59.5, -136.26, -54.5, 0.08, 3.4, 0, 1, 0, 1, glD);
+    for (const z of [-59.5, -57.0, -54.5]) G.misc.box(-136.3, 0.08, z - 0.05, -136.2, 3.4, z + 0.05, steel, steel, true);
+    // SE WIDE OPEN 1F PASS-THROUGH PORTAL (-90.5..-75.0, z -63.1..-53.1): round brick piers + paved pass-through floor
+    G.misc.top(-90.5, -63.1, -75.0, -53.1, 0.08, 1, 1, granT);
+    for (const x of [-89.6, -82.8, -75.8]) for (const z of [-62.3, -53.9]) G.misc.cyl(x, z, 0.36, 0.36, 0.08, 4.4, 12, bk, capC);
+    // 2) SYMMETRIC North (-90.6..-82.4) & South (-66.5..-60.3) courtyard raised 1F open colonnades on round red-brick columns (hd_0136_labn & tv_d132_45!)
     const yL = 1.05;
-    G.misc.box(-136.2, 0, -87.8, -74.0, yL, -82.4, granS, granT, true);
-    for (let x = -132.5; x <= -76.5; x += 6.2) G.bplain.walls(x - 0.36, -86.6, x + 0.36, -85.8, yL, 4.2, 4, 4);
+    // North courtyard colonnade (under north bar overhang -90.6..-87.8)
+    G.misc.box(-136.2, 0, -90.6, -74.0, yL, -82.4, granS, granT, true);
+    for (const cx of [-132.5, -124.2, -115.6, -108.5, -101.5, -94.0, -85.4, -77.0]) G.misc.cyl(cx, -88.3, 0.35, 0.35, yL, 4.4, 12, bk, capC);
+    for (const [xa, xb] of [[-135.5, -111.5], [-98.5, -74.5]]) G.misc.wall(xa, -90.54, xb, -90.54, yL, 4.2, 0, 1, 0, 1, glD);
+    for (const dx of [-124.0, -86.0]) G.misc.wall(dx - 1.0, -90.48, dx + 1.0, -90.48, yL, yL + 2.55, 0, 1, 0, 1, wood);
+    // South courtyard colonnade (under south bar overhang -63.1..-60.3; tv_d132_45 top!)
+    G.misc.box(-136.2, 0, -66.5, -90.5, yL, -60.3, granS, granT, true);
+    for (const cx of [-132.5, -124.2, -115.6, -108.5, -101.5, -94.0]) G.misc.cyl(cx, -62.5, 0.35, 0.35, yL, 4.4, 12, bk, capC);
+    G.misc.wall(-91.0, -60.36, -135.5, -60.36, yL, 4.2, 0, 1, 0, 1, glD);
+    // Matching 3 granite staircases & 2 raised brick hedge planters on BOTH north & south courtyard edges
     for (const [xa, xb] of [[-135.4, -129.6], [-110.8, -99.2], [-82.0, -75.6]]) {
       for (let k = 0; k < 6; k++) {
         const za = lerp(-82.4, -79.4, k / 6), zb = lerp(-82.4, -79.4, (k + 1) / 6), y = lerp(yL, 0.08, (k + 1) / 6);
         G.misc.box(xa, 0, za, xb, y, zb, granS, granT, true);
       }
     }
+    for (const [xa, xb] of [[-135.4, -129.6], [-110.8, -99.2]]) {
+      for (let k = 0; k < 6; k++) {
+        const zb = lerp(-66.5, -69.5, k / 6), za = lerp(-66.5, -69.5, (k + 1) / 6), y = lerp(yL, 0.08, (k + 1) / 6);
+        G.misc.box(xa, 0, za, xb, y, zb, granS, granT, true);
+      }
+    }
     for (const [xa, xb] of [[-129.4, -111.2], [-98.8, -82.4]]) {
       G.bplain.walls(xa, -82.4, xb, -79.4, 0, yL + 0.12, 4, 4);
       G.misc.box(xa + 0.3, yL + 0.12, -82.1, xb - 0.3, yL + 0.68, -79.7, hedge, hedgeT, true);
+    }
+    for (const [xa, xb] of [[-129.4, -111.2], [-98.8, -90.8]]) {
+      G.bplain.walls(xa, -69.5, xb, -66.5, 0, yL + 0.12, 4, 4);
+      G.misc.box(xa + 0.3, yL + 0.12, -69.2, xb - 0.3, yL + 0.68, -66.8, hedge, hedgeT, true);
+    }
+    // 3) West 2F low block (-146.8..-136.2, -87.8..-63.1): OPEN 1F round-column colonnade + OPEN 2F EAST COURTYARD CORRIDOR (west outer face is PURE SOLID BRICK!)
+    G.misc.top(-146.8, -87.8, -136.2, -63.1, 0.08, 1, 1, granT);
+    G.misc.box(-138.6, 4.08, -87.8, -136.2, 4.42, -63.1, bk, granT, false);                               // 2F open courtyard corridor slab
+    G.misc.wall(-136.32, -87.8, -136.32, -63.1, 4.42, 5.48, 0, 1, 0, 1, railG);
+    G.misc.wall(-136.32, -63.1, -136.32, -87.8, 4.42, 5.48, 0, 1, 0, 1, railG);
+    G.misc.tube([-136.32, 5.5, -87.8], [-136.32, 5.5, -63.1], 0.04, 4, steel, false);
+    G.misc.wall(-138.54, -64.0, -138.54, -87.0, 4.55, 7.6, 0, 1, 0, 1, glD);                              // recessed 2F courtyard glazing
+    for (let z = -85.6; z <= -65.2; z += 5.1) {
+      G.misc.cyl(-146.1, z, 0.36, 0.36, 0.08, 4.4, 12, bk, capC);
+      G.misc.cyl(-136.8, z, 0.36, 0.36, 0.08, KL - 1.0, 12, bk, capC);                                    // courtyard round columns rising through 1F & 2F corridor
+    }
+    for (let k = 0; k < 3; k++) G.misc.box(-148.0 + k * 0.4, 0, -75.5, -147.6 + k * 0.4, 0.08 + k * 0.08, -68.5, granS, granT, true);
+    // 4) North bar entrances: central-west wide open 1F pass-through (-111..-99) & NE projecting 2F brick porch + steps (-75.5..-68.5; tv_d132_45!)
+    G.misc.top(-111.0, -99.0, -99.0, -90.6, 0.08, 1, 1, granT);
+    G.misc.wall(-110.94, -91.2, -110.94, -98.4, 0.08, 3.6, 0, 1, 0, 1, glD);                              // recessed west vestibule glazing inside central portal
+    G.misc.wall(-99.06, -98.4, -99.06, -91.2, 0.08, 3.6, 0, 1, 0, 1, glD);                                // recessed east vestibule glazing inside central portal
+    G.misc.wall(-68.7, -96.66, -75.3, -96.66, 0.65, 3.85, 0, 1, 0, 1, glD);                               // NE recessed 1F glazed double entrance doors
+    for (const x of [-75.3, -73.1, -70.9, -68.7]) G.misc.box(x - 0.05, 0.65, -96.72, x + 0.05, 3.85, -96.60, steel, steel, true);
+    G.misc.box(-75.5, 0, -101.6, -68.5, 0.65, -96.6, granS, granT, true);
+    for (let k = 0; k < 5; k++) G.misc.box(-75.5, 0, -101.6 - (k + 1) * 0.48, -68.5, 0.65 - (k + 1) * 0.12, -101.6 - k * 0.48, granS, granT, true);
+    G.bplain.walls(-75.8, -104.0, -75.5, -101.6, 0, 0.72, 4, 4); G.bplain.walls(-68.5, -104.0, -68.2, -101.6, 0, 0.72, 4, 4);
+    for (let r = 0; r < 2; r++) for (let c = 0; c < 4; c++) {
+      const xh = -74.6 + c * 1.55, yh = 5.2 + r * 1.7;
+      G.misc.wall(xh + 0.44, -101.64, xh, -101.64, yh, yh + 0.46, 0, 1, 0, 1, darkS);                     // small square holes on NE projecting porch
+    }
+    for (let r = 0; r < 3; r++) for (let c = 0; c < 4; c++) {
+      const xh = -67.6 + c * 1.25, yh = 10.6 + r * 1.55;
+      G.misc.wall(xh + 0.42, -99.04, xh, -99.04, yh, yh + 0.44, 0, 1, 0, 1, darkS);                       // NE corner brick small square holes (tv_d132_45!)
+    }
+    // 5) East wing: courtyard west 1F round-column colonnade + east alley side door (-86.2..-82.6) + SE vertical open slot (-65.4..-63.1; clean_lab_east!)
+    for (let z = -84.5; z <= -66.5; z += 6.0) G.misc.cyl(-73.4, z, 0.36, 0.36, 0.08, 4.4, 12, bk, capC);
+    G.misc.wall(-71.46, -86.5, -71.46, -64.5, 0.08, 4.2, 0, 1, 0, 1, glD);
+    G.misc.wall(-64.34, -82.8, -64.34, -86.0, 0.4, 3.8, 0, 1, 0, 1, glD);                                 // east side recessed 1F door north of 2F brick projection
+    G.misc.box(-64.4, 0, -86.2, -62.2, 0.4, -82.6, granS, granT, true);
+    for (let k = 0; k < 3; k++) G.misc.box(-62.2 + k * 0.36, 0, -86.2, -61.84 + k * 0.36, 0.3 - k * 0.09, -82.6, granS, granT, true);
+    // SE vertical open slot (-64.4..-62.6, z -65.4..-63.1): 1F doorway + steps + 2F/3F/4F open floor decks & railings
+    G.misc.wall(-64.34, -63.2, -64.34, -65.3, 0.35, 3.8, 0, 1, 0, 1, glD);
+    G.misc.box(-64.4, 0, -65.4, -62.0, 0.35, -63.1, granS, granT, true);
+    for (const y of [4.2, 8.4, 12.6]) {
+      G.misc.box(-64.4, y - 0.3, -65.4, -62.6, y, -63.1, bk, granT, false);
+      G.misc.wall(-62.68, -63.1, -62.68, -65.4, y, y + 1.0, 0, 1, 0, 1, railG);
+      G.misc.wall(-62.68, -65.4, -62.68, -63.1, y, y + 1.0, 0, 1, 0, 1, railG);
     }
   })();
 
@@ -665,14 +924,16 @@ function buildSpecials(G, scene, dyn) {
     seams.position.copy(dome.position); seams.scale.setScalar(1.002); scene.add(seams);
   })();
 
-  /* --- under the bridge between the 科教中心 and the library (-3.5 m, 2023-12 footage): a three-storey void with tall brick columns
-         on its south side and two glass-railed walkways crossing it at the upper floors --- */
+  /* --- under the bridge between the 科教中心 and the library (-3.5 m, tv_d132_45 top-left & 2023-12 footage):
+         open 1F road portal below + 3 glass-railed corridor levels (y=4.4, 8.2, 12.0) w/ terracotta spandrel bands --- */
   (function () {
-    const deck = C([196, 190, 180]), rail = C([150, 186, 190]);
+    const deck = C([196, 190, 180]), rail = C([150, 186, 190]), bk = C(PAL.brick);
     for (const x of [-57.4, -52.4]) G.bplain.walls(x, -52.8, x + 0.9, -51.9, 0, 15.8, 4, 4);
-    for (const y of [7.9, 11.8]) {
-      G.misc.box(-62, y - 0.35, -62.1, -47, y, -58.9, deck, deck, false);
-      G.misc.wall(-62, -58.9, -47, -58.9, y, y + 1.1, 0, 1, 0, 1, rail); G.misc.wall(-47, -58.9, -62, -58.9, y, y + 1.1, 0, 1, 0, 1, rail);
+    for (const y of [4.4, 8.2, 12.0]) {
+      G.misc.box(-62, y - 0.55, -62.1, -47, y, -51.9, bk, deck, false);
+      for (const z of [-62.0, -52.0]) {
+        G.misc.wall(-62, z, -47, z, y, y + 1.05, 0, 1, 0, 1, rail); G.misc.wall(-47, z, -62, z, y, y + 1.05, 0, 1, 0, 1, rail);
+      }
     }
   })();
 
@@ -886,12 +1147,6 @@ function buildSpecials(G, scene, dyn) {
     for (let k = 0; k < 4; k++) {
       const za = lerp(-120.4, -118.2, k / 4), zb = lerp(-120.4, -118.2, (k + 1) / 4), y = lerp(0.06, 0.65, (k + 1) / 4);
       G.misc.box(-48.5, 0, za, -45.2, y, zb, darkS, granT, true);
-    }
-    // 3) flanking entrance steps into 实验楼 (south) and 科艺楼 (north) at the east end of the avenue (v46_175 & v136_18)
-    for (let k = 0; k < 4; k++) {
-      const y = (k + 1) * 0.16;
-      G.misc.box(-69.5, 0, -102.2 + k * 0.55, -63.0, y, -101.65 + k * 0.55, darkS, granT, true);       // 实验楼 north steps
-      G.misc.box(-69.5, 0, -120.6 - k * 0.55, -63.0, y, -120.05 - k * 0.55, darkS, granT, true);       // 科艺楼 south steps
     }
   })();
 
@@ -1903,54 +2158,121 @@ function buildSpecials(G, scene, dyn) {
     // Raised brick planter / retaining lawn terrace along south edge of T3–T4 road courtyard (stops cleanly west of the 3rd courtyard brick pavilion at x=85)
     G.bplain.walls(56.0, -34.2, 83.5, -28.0, 0, 0.85, 4, 4);
     G.misc.top(56.3, -33.9, 83.2, -28.3, 0.88, 1, 1, hedgeT);
-    const yPl = 1.05;                                                                                    // 1F raised plinth elevation (~1.05 m, 7 granite steps)
-    // Raised 1F entrance plinths, exterior 7-step granite staircases (west & courtyard sides), jamb piers & canopies
-    for (const [z0, z1, zMid] of [[-2.5, 10.2, 3.2], [34.0, 47.2, 40.2]]) {
-      G.bplain.walls(43.0, z0, 47.0, zMid - 2.6, 0, 4.6, 4, 4);
-      G.bplain.walls(43.0, zMid + 2.6, 47.0, z1, 0, 4.6, 4, 4);
-      // Raised 1F walk-through deck (x 41.2..47.0, y 0..yPl) so you climb the granite stairs up to 1F and walk through to the courtyard!
-      G.misc.box(41.2, 0, zMid - 2.6, 47.0, yPl, zMid + 2.6, granS, granT, true);
+    const yPl = 1.05, glD = C([32, 44, 54]), frL = C([192, 198, 202]), wood = C([146, 94, 48]);
+    // 2b) Wide open 1F west corridor portals (-1.2..8.8 & 35.4..45.6; clean_teach_west & tv_d140_15):
+    //     slim 1.3 m brick end piers, broad ~10 m 7-step granite staircases on BOTH west & courtyard sides, and full-width grey canopies!
+    for (const [z0, z1, za, zb] of [[-2.5, 10.2, -1.2, 8.8], [34.0, 47.2, 35.4, 45.6]]) {
+      G.bplain.walls(43.0, z0, 47.0, za, 0, 4.6, 4, 4);
+      G.bplain.walls(43.0, zb, 47.0, z1, 0, 4.6, 4, 4);
+      G.misc.box(41.2, 0, za, 47.0, yPl, zb, granS, granT, true);
       for (let k = 0; k < 7; k++) {
         const xa = lerp(38.2, 41.2, k / 7), xb = lerp(38.2, 41.2, (k + 1) / 7), y = lerp(0, yPl, (k + 1) / 7);
-        G.misc.box(xa, 0, zMid - 2.6, xb, Math.max(0.14, y), zMid + 2.6, granS, granT, true);            // west entrance steps climbing up
+        G.misc.box(xa, 0, za, xb, Math.max(0.14, y), zb, granS, granT, true);                            // broad west entrance steps climbing up
         const ca = lerp(47.0, 49.8, k / 7), cb = lerp(47.0, 49.8, (k + 1) / 7), yc = lerp(yPl, 0, (k + 1) / 7);
-        G.misc.box(ca, 0, zMid - 2.6, cb, Math.max(0.14, yc), zMid + 2.6, granS, granT, true);           // courtyard steps descending
+        G.misc.box(ca, 0, za, cb, Math.max(0.14, yc), zb, granS, granT, true);                           // broad courtyard steps descending
       }
-      // Brick cheek retaining walls flanking each west staircase
-      G.bplain.walls(38.2, zMid - 3.0, 41.2, zMid - 2.6, 0, yPl + 0.15, 4, 4);
-      G.bplain.walls(38.2, zMid + 2.6, 41.2, zMid + 3.0, 0, yPl + 0.15, 4, 4);
-      G.misc.box(40.7, 4.42, zMid - 2.9, 43.0, 4.60, zMid + 2.9, C([150, 152, 156]), C([176, 178, 180]), false);
-      for (const dz of [-2.6, 2.6]) G.misc.tube([40.9, 4.60, zMid + dz], [42.95, 5.8, zMid + dz], 0.03, 4, white, false);
+      G.bplain.walls(38.2, za - 0.35, 41.2, za, 0, yPl + 0.15, 4, 4);
+      G.bplain.walls(38.2, zb, 41.2, zb + 0.35, 0, yPl + 0.15, 4, 4);
+      G.misc.box(40.7, 4.42, za - 0.3, 43.0, 4.60, zb + 0.3, C([150, 152, 156]), C([176, 178, 180]), false);
+      for (const zt of [za + 0.2, (za + zb) / 2, zb - 0.2]) G.misc.tube([40.9, 4.60, zt], [42.95, 5.8, zt], 0.03, 4, white, false);
     }
-    // Wide granite steps on the south end next to the South Gate bridge (photos/teach.jpg bottom-right)
-    G.misc.box(41.2, 0, 43.2, 43.0, yPl, 47.0, granS, granT, true);
-    for (let k = 0; k < 7; k++) {
-      const xa = lerp(38.2, 41.2, k / 7), xb = lerp(38.2, 41.2, (k + 1) / 7), y = lerp(0, yPl, (k + 1) / 7);
-      G.misc.box(xa, 0, 43.2, xb, Math.max(0.14, y), 47.0, granS, granT, true);
+    // 2c) Recessed 1F west entrances into BOTH 4F stair blocks (-7.8..-3.0 & 28.6..33.4; hd_0012_libt4 bottom-right & tv_d140_15!)
+    for (const [zD0, zD1] of [[-7.8, -3.0], [28.6, 33.4]]) {
+      const zM = (zD0 + zD1) / 2;
+      G.misc.wall(45.14, zD0 + 0.1, 45.14, zD1 - 0.1, 0.85, 3.9, 0, 1, 0, 1, glD);
+      for (const z of [zD0 + 0.1, zM, zD1 - 0.1]) G.misc.box(45.08, 0.85, z - 0.05, 45.18, 3.9, z + 0.05, frL, frL, true);
+      G.misc.box(45.08, 3.2, zD0 + 0.1, 45.18, 3.3, zD1 - 0.1, frL, frL, false);
+      G.misc.box(42.0, 0, zD0, 45.2, 0.85, zD1, granS, granT, true);
+      for (let k = 0; k < 6; k++) {
+        const xa = lerp(39.4, 42.0, k / 6), xb = lerp(39.4, 42.0, (k + 1) / 6), y = lerp(0, 0.85, (k + 1) / 6);
+        G.misc.box(xa, 0, zD0, xb, Math.max(0.12, y), zD1, granS, granT, true);
+      }
+      G.misc.box(40.4, 3.95, zD0 - 0.25, 43.0, 4.12, zD1 + 0.25, steel, glPane, false);                  // cantilevered glass-and-steel canopy
+      for (const zt of [zD0 + 0.2, zD1 - 0.2]) G.misc.tube([40.6, 4.12, zt], [42.95, 5.25, zt], 0.03, 4, white, false);
     }
-    // Low brick retaining plinth & trimmed green hedges along the raised 1F west terrace between staircases (DJI_20251210_0022/23)
-    for (const [za, zb] of [[-26.0, -3.0], [6.4, 34.0]]) {
+    // 2d) T1 SW recessed 1F glazed foyer south of South Gate abutment (41..47, 54.6..59.2; clean_teach_west far right)
+    G.misc.box(42.4, 0, 54.6, 47.0, 0.55, 59.2, granS, granT, true);
+    G.misc.wall(42.46, 54.65, 42.46, 57.75, 0.55, 3.9, 0, 1, 0, 1, glD);
+    G.misc.wall(42.45, 54.66, 46.95, 54.66, 0.55, 3.9, 0, 1, 0, 1, glD);
+    for (const x of [42.45, 44.7, 46.95]) G.misc.box(x - 0.05, 0.55, 54.62, x + 0.05, 3.9, 54.72, frL, frL, true);
+    for (let k = 0; k < 4; k++) G.misc.box(42.4, 0, 59.2 + k * 0.4, 47.0, 0.55 - (k + 1) * 0.12, 59.6 + k * 0.4, granS, granT, true);
+    // 2e) T3, T2 & T1 raised 1F SOUTH OPEN COLONNADE CORRIDORS + exterior courtyard granite steps (MC clean_teach_t3_south & plan_teach_1f_low!)
+    for (const [xA, xB, zIn, zOut, stairs] of [
+      [54.0, 104.0, -17.9, -15.3, [[56.0, 62.6], [96.8, 103.0]]],
+      [54.0, 104.0, 18.6, 21.2, [[56.0, 62.6], [96.8, 103.0]]],
+      [47.0, 104.0, 56.6, 59.2, [[56.0, 62.6], [78.0, 84.6], [96.8, 103.0]]]
+    ]) {
+      const yC = 0.85;
+      G.misc.box(xA, 0, zIn, xB, yC, zOut, granS, granT, true);                                          // raised 1F south corridor terrace
+      G.misc.wall(xA + 0.4, zIn + 0.06, xB - 0.4, zIn + 0.06, yC, 4.1, 0, 1, 0, 1, glD);                 // recessed 1F classroom strip glazing
+      for (let x = xA + 1.2; x <= xB - 0.8; x += 7.6) {
+        G.bplain.walls(x - 0.42, zOut - 0.85, x + 0.42, zOut, yC, 4.2, 4, 4);                            // colonnade brick piers along south rim
+        if (x + 3.8 < xB - 2.0) G.misc.wall(x + 2.8, zIn + 0.11, x + 4.6, zIn + 0.11, yC, yC + 2.45, 0, 1, 0, 1, wood); // recessed wooden classroom doors
+      }
+      for (const [sx0, sx1] of stairs) {
+        for (let k = 0; k < 5; k++) {
+          const za = zOut + k * 0.42, zb = zOut + (k + 1) * 0.42, y = lerp(yC, 0.08, (k + 1) / 5);
+          G.misc.box(sx0, 0, za, sx1, y, zb, granS, granT, true);                                        // wide granite stairs down to courtyard / driveway
+        }
+      }
+    }
+    // 2f) EAST SPINE OPEN 1F COLONNADES across BOTH southern courtyards (104..115, -15.3..10.2 & 21.2..47.2; MC clean_teach_east!)
+    //     + T3 & T2 east end wall small square windows & recessed 1F stairwell doorways
+    for (const [z0, z1, zp1, zp2] of [[-15.3, 10.2, -7.2, 1.6], [21.2, 47.2, 29.4, 38.2]]) {
+      G.misc.top(104.0, z0, 115.0, z1, 0.08, 1, 1, granT);
+      // Continuous pale granite east terrace kerb + 2 low steps along the lakeside road
+      G.misc.box(115.0, 0, z0, 115.9, 0.36, z1, granS, granT, true);
+      G.misc.box(115.9, 0, z0, 116.5, 0.18, z1, granS, granT, true);
+      // Slim structural brick piers dividing each open 1F courtyard span into 3 wide bays
+      for (const zp of [zp1, zp2]) {
+        G.bplain.walls(104.0, zp - 0.55, 105.4, zp + 0.55, 0.08, 4.4, 4, 4);
+        G.bplain.walls(113.6, zp - 0.55, 115.0, zp + 0.55, 0.08, 4.4, 4, 4);
+      }
+      // Recessed 1F glazed room bay in the south third ONLY (zp2..z1, x=104..111.6), keeping north 2/3 completely OPEN walk-through + shaded east arcade!
+      G.bplain.walls(104.0, zp2 + 0.55, 111.6, z1, 0.08, 4.4, 4, 4);
+      G.misc.wall(111.65, z1 - 0.6, 111.65, zp2 + 1.0, 0.36, 3.8, 0, 1, 0, 1, glD);
+      for (let z = zp2 + 1.0; z <= z1 - 0.5; z += 2.2) G.misc.box(111.62, 0.36, z - 0.04, 111.72, 3.8, z + 0.04, frL, frL, true);
+    }
+    for (const [zE0, zE1] of [[-26.3, -15.3], [10.2, 21.2]]) {
+      const zM = (zE0 + zE1) / 2;
+      for (const yw of [3.6, 9.6]) for (let k = 0; k < 4; k++) {
+        const zw = lerp(zE0 + 1.5, zE1 - 1.5, k / 3);
+        G.misc.wall(115.04, zw + 0.45, 115.04, zw - 0.45, yw, yw + 0.95, 0, 1, 0, 1, holeC);             // neat 2×4 small square windows on east spine ends
+      }
+      G.misc.wall(115.04, zM + 1.35, 115.04, zM - 1.35, 0.3, 3.1, 0, 1, 0, 1, glD);                      // east stairwell 1F exit door
+      G.misc.box(115.0, 0, zM - 1.6, 116.4, 0.3, zM + 1.6, granS, granT, true);
+    }
+    // 2g) Recessed 1F glazed doors & pale granite entrance steps on north courtyard faces of all three 2F brick pavilions (85..97)
+    for (const zN of [-34.2, -1.5, 35.0]) {
+      G.misc.wall(94.2, zN - 0.04, 87.8, zN - 0.04, 0.48, 3.25, 0, 1, 0, 1, glD);
+      for (const x of [87.8, 91.0, 94.2]) G.misc.box(x - 0.05, 0.48, zN - 0.08, x + 0.05, 3.25, zN + 0.02, frL, frL, true);
+      G.misc.box(87.4, 0, zN - 1.2, 94.6, 0.48, zN, granS, granT, true);
+      for (let k = 0; k < 3; k++) G.misc.box(87.4, 0, zN - 1.2 - (k + 1) * 0.38, 94.6, 0.48 - (k + 1) * 0.14, zN - 1.2 - k * 0.38, granS, granT, true);
+    }
+    // Low brick retaining plinth & trimmed green hedges along the raised 1F west terrace cleanly split around EVERY staircase (hd_0012_libt4)
+    for (const [za, zb] of [[-25.8, -19.6], [-18.6, -8.4], [9.4, 12.6], [18.8, 28.0]]) {
       G.bplain.walls(40.2, za, 43.0, zb, 0, 0.92, 4, 4);
       G.misc.box(40.4, 0.92, za + 0.2, 42.8, 1.48, zb - 0.2, hedgeC, hedgeT, true);
     }
     // 3) Neat grids of small square holes on the SOUTH 2/3 ONLY of T1, T2, T3 west end walls (leaving north 1/3 clean for 教学楼1/2/3 lettering; photos/teach.jpg!)
-    for (const [xw, zH0, zH1, yMax] of [[43.0, -22.2, -16.0, 14.5], [43.0, 14.3, 20.5, 14.5], [41.0, 51.6, 58.2, 19.6]]) {
+    for (const [xw, zH0, zH1, yMax, zSkip1F] of [[43.0, -22.2, -16.0, 14.5, 99], [43.0, 14.3, 20.5, 14.5, 99], [41.0, 51.6, 58.2, 19.6, 54.2]]) {
       for (let y = 2.4; y <= yMax; y += 3.85) {
         for (let z = zH0; z <= zH1; z += 1.45) {
+          if (y < 5.0 && z >= zSkip1F) continue;
           G.misc.wall(xw - 0.03, z, xw - 0.03, z + 0.56, y, y + 0.56, 0, 1, 0, 1, holeC);
           G.misc.wall(xw - 0.03, z, xw - 0.03, z + 0.56, y + 1.0, y + 1.56, 0, 1, 0, 1, holeC);
         }
       }
     }
-    // 4) Low glass-roofed stairwell/courtyard pavilions & campus noticeboards along the west walkway (0022/23/24_D.MP4)
-    for (const [za, zb] of [[6.6, 11.4], [31.6, 36.4]]) {
+    // 4) Low glass-roofed stairwell/courtyard pavilions (relocated clear of staircases to T3 & T2 west fronts per clean_teach_west!) & campus noticeboards
+    for (const [za, zb] of [[-24.2, -19.2], [13.2, 18.2]]) {
       G.misc.box(36.8, 0, za, 39.6, 0.85, zb, granS, granT, true);
       G.misc.box(36.8, 2.45, za, 39.6, 2.62, zb, steel, glPane, false);
       for (const x of [36.88, 39.52]) for (const z of [za + 0.08, zb - 0.08]) G.misc.box(x - 0.06, 0.85, z - 0.06, x + 0.06, 2.45, z + 0.06, steel, steel, true);
       G.misc.wall(36.84, za, 36.84, zb, 0.85, 2.45, 0, 1, 0, 1, glPane);
     }
     for (let z = -14; z <= 34; z += 6.2) {
-      if (Math.abs(z - 3.2) < 4.5 || Math.abs(z - 40.2) < 4.5) continue;
+      if ((z > -9 && z < 10) || (z > 27 && z < 47)) continue;
       G.misc.box(35.2, 0.6, z - 1.6, 35.42, 2.25, z + 1.6, steel, boardBg, true);
       G.misc.wall(35.18, z - 1.48, 35.18, z + 1.48, 0.72, 2.12, 0, 1, 0, 1, boardBg);
       for (const dz of [-1.5, 1.5]) G.misc.cyl(35.31, z + dz, 0.05, 0.05, 0, 2.35, 5, steel, steel);
@@ -2073,7 +2395,7 @@ function buildLettering(scene, dyn) {
     parts.forEach(([s, o], i) => { add(s, cx + tx * d, cz + tz * d, cx + tx * (d + ws[i]), cz + tz * (d + ws[i]), y0, y0 + h, o); d += ws[i] + gap; });
   };
   // 教学楼 1–3 on the blank solid-brick NORTH 1/3 strip of each west end wall (zero window overlap; photos/teach.jpg & 5D5A2260);
-  // 教学楼 4 on the tall SOUTH-facing brick pier of the Library–T4 portal (5D5A2260.MP4)
+  // 教学楼 4 on the east full-height brick corner pier of the recessed Library–T4 junction (hd_2260_libt4 & hd_0012_libt4!)
   [['教学楼3', -24.6, 14.9], ['教学楼2', 11.9, 14.9], ['教学楼1', 49.0, 20.2]].forEach(([s, zc, yTop]) => {
     const x = s === '教学楼1' ? 41 - e : 43 - e;
     const h = 8 * (Array.from(s).length * 103.68 + 38.4) / 453.1;
@@ -2081,7 +2403,7 @@ function buildLettering(scene, dyn) {
   });
   {
     const h4 = 8 * (4 * 103.68 + 38.4) / 453.1;
-    add('教学楼4', 35.85, -51.5 + e, 37.35, -51.5 + e, 12.1 - h4, 12.1, white);
+    add('教学楼4', 39.25, -52.8 + e, 40.55, -52.8 + e, 12.0 - h4, 12.0, white);
   }
   add('图书馆', 2.6, -51.5 + e, 9.4, -51.5 + e, 18.1, 19.9, { color: '#f4efe6', weight: 700, serif: true });
   add('科教中心', -69.25, -51.5 + e, -68.12, -51.5 + e, 13.0, 16.8, { color: '#f4efe6', vertical: true, weight: 700, serif: true });

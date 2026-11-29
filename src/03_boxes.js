@@ -53,11 +53,14 @@ function emitBoxes(G, rng) {
       const blk = [];
       for (const B of BOXES) {
         if (B === A) continue;
+        // When a lower roofed neighbour B abuts a taller wall A, B's own parapet against A is culled,
+        // so B only solidly covers A up to B's roof membrane (B.h - B.parapet) — eliminating any seam gap!
+        const bh = (B.roof !== 'none' && B.parapet > 0 && B.h < A.h - 0.05) ? (B.h - B.parapet) : B.h;
         let lo, hi, touch;
-        if (side === 's') { touch = B.z0 <= A.z1 + EPS && B.z1 > A.z1 + EPS; lo = Math.max(A.x0, B.x0); hi = Math.min(A.x1, B.x1); if (touch && hi - lo > 0.02) blk.push([lo - A.x0, hi - A.x0, B.base, B.h]); }
-        else if (side === 'n') { touch = B.z1 >= A.z0 - EPS && B.z0 < A.z0 - EPS; lo = Math.max(A.x0, B.x0); hi = Math.min(A.x1, B.x1); if (touch && hi - lo > 0.02) blk.push([A.x1 - hi, A.x1 - lo, B.base, B.h]); }
-        else if (side === 'e') { touch = B.x0 <= A.x1 + EPS && B.x1 > A.x1 + EPS; lo = Math.max(A.z0, B.z0); hi = Math.min(A.z1, B.z1); if (touch && hi - lo > 0.02) blk.push([A.z1 - hi, A.z1 - lo, B.base, B.h]); }
-        else { touch = B.x1 >= A.x0 - EPS && B.x0 < A.x0 - EPS; lo = Math.max(A.z0, B.z0); hi = Math.min(A.z1, B.z1); if (touch && hi - lo > 0.02) blk.push([lo - A.z0, hi - A.z0, B.base, B.h]); }
+        if (side === 's') { touch = B.z0 <= A.z1 + EPS && B.z1 > A.z1 + EPS; lo = Math.max(A.x0, B.x0); hi = Math.min(A.x1, B.x1); if (touch && hi - lo > 0.02) blk.push([lo - A.x0, hi - A.x0, B.base, bh]); }
+        else if (side === 'n') { touch = B.z1 >= A.z0 - EPS && B.z0 < A.z0 - EPS; lo = Math.max(A.x0, B.x0); hi = Math.min(A.x1, B.x1); if (touch && hi - lo > 0.02) blk.push([A.x1 - hi, A.x1 - lo, B.base, bh]); }
+        else if (side === 'e') { touch = B.x0 <= A.x1 + EPS && B.x1 > A.x1 + EPS; lo = Math.max(A.z0, B.z0); hi = Math.min(A.z1, B.z1); if (touch && hi - lo > 0.02) blk.push([A.z1 - hi, A.z1 - lo, B.base, bh]); }
+        else { touch = B.x1 >= A.x0 - EPS && B.x0 < A.x0 - EPS; lo = Math.max(A.z0, B.z0); hi = Math.min(A.z1, B.z1); if (touch && hi - lo > 0.02) blk.push([lo - A.z0, hi - A.z0, B.base, bh]); }
       }
       const cuts = [0, len];
       for (const b of blk) { cuts.push(clamp(b[0], 0, len), clamp(b[1], 0, len)); }

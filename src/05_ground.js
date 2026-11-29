@@ -100,7 +100,7 @@ function paintWorld(ctx, level, rng, view) {
     [-47, -51.5, 36, -40], [-45, 39.5, 43, 58.2], [-27, 55.2, 29, 112], [-58.6, 17.8, -30.5, 30.8], [-30.5, -40, -16.5, 40], [17.5, -40, 36.5, 40],
     [36, -51.5, 43, 47.2], [115, -51.5, 127, 68], [28, 58.5, 120, 69.5], [149, -47, 160, 11.8], [153, -47.5, 312, -40], [160, -55.4, 226, -46.5], [160, -117.5, 168, -52.4], [219, -117.5, 232, -46], [224, -236, 232, -46],
     [100, -214, 224, -131.6], [95, -124, 131, -101], [90, -101, 141, -90.5], [115, -63.9, 131, -55.4], [149, -63.9, 168, -55.4], [115, -55.4, 127.5, -46.4], [-49, -127.5, 97, -117.5], [-47, -117.5, 33, -97.5], [-66, -120.5, -47, -108.8], [93, -240, 100, -117], [160, 11.8, 300, 16.5], [293, -48, 346, 16.5],
-    [271, -230, 285, -50], [381, -202, 398.5, -78], [-146.8, -53.1, -75, -48.5], [-62.5, -133.8, -47, -120.8], [-62, -51.5, -47, -33], [-148, -184.8, -60, -179.3],
+    [271, -230, 285, -50], [381, -202, 398.5, -78], [-146.8, -53.1, -75, -48.5], [-62.6, -108.8, -47, -51.5], [-62.5, -133.8, -47, -120.8], [-62, -51.5, -47, -33], [-148, -184.8, -60, -179.3],
     [-110, -51.5, -60, -45], [-123, -12, -94, -7.5], [100, -135.2, 168, -117.5], [232, -216, 271, -212], [311, -52, 346, -40]
   ];
   for (const p of paved) R(ctx, p[0], p[1], p[2], p[3], pave);
@@ -131,8 +131,10 @@ function paintWorld(ctx, level, rng, view) {
     // from the south gate round the teaching comb, over the road bridge, past the sports halls and out through the 东门
     strokeLine(ctx, [[121, 66], [121, -42.5], [160, -42.5], [176, -44], [330, -44], [343, -41.6], [350, -38.8], [366, -26.6]], 6.5, 'rgb(128,130,134)');
     strokeLine(ctx, [[36.5, -41.8], [104, -41.8], [127.5, -42.5]], 6.5, 'rgb(120,122,126)');                 // straight campus road through the comb to the car bridge
-    // walk-throughs of the teaching comb: from the lawn-side path through the west gallery, across each courtyard, out through the spine
-    strokeLine(ctx, [[36.5, 3.2], [98, 3.2], [104, -2.8], [121, -2.8]], 3, pave); strokeLine(ctx, [[36.5, 40.2], [99, 40.2], [104, 33.2], [121, 33.2]], 3, pave);
+    // walk-throughs of the teaching comb: wide west 1F entrances through courtyards and out through the open east spine colonnades
+    strokeLine(ctx, [[36.5, 3.8], [104, 3.8], [121, 3.8]], 4.2, pave); strokeLine(ctx, [[36.5, 40.5], [104, 40.5], [121, 40.5]], 4.2, pave);
+    R(ctx, 104, -15.3, 121, 10.2, pave); R(ctx, 104, 21.2, 121, 47.2, pave);
+    R(ctx, 54, -17.9, 104, -14.2, pave); R(ctx, 54, 18.6, 104, 22.3, pave); R(ctx, 47, 56.6, 104, 62.0, pave);
     // stone forecourt of the 行政楼 (-2.2 m)
     R(ctx, -58.6, 17.8, -30.5, 30.8, 'rgb(204,200,190)'); ctx.fillStyle = paveDark; for (let x = -58.6; x < -32; x += 4.4) ctx.fillRect(x + 2.2, 17.8, 2.2, 13);
     // recessed stone-bordered parking bays on both sides of the road to 东门 (DJI_0136 d136_15.jpg)
@@ -156,8 +158,10 @@ function paintWorld(ctx, level, rng, view) {
        rings of the 科教中心, then across the transition steps and along the library north promenade to the bridge */
     strokeLine(ctx, [[-153.4, -114.8], [-62, -114.8]], 4.6, cRoad);
     R(ctx, -60.5, -116.8, -56.5, -112.8, brickP);
-    // zebra crossing at the east mouth of the avenue (z_v46_175_stairs.jpg)
-    ctx.fillStyle = 'rgba(255,255,255,0.82)'; for (let z = -117.0; z <= -112.6; z += 0.9) ctx.fillRect(-64.2, z, 2.2, 0.42);
+    // zebra crossing at the east mouth of the avenue (tv_d132_45.jpg) + alley crossing outside Library west side entrance
+    ctx.fillStyle = 'rgba(255,255,255,0.82)';
+    for (let z = -117.0; z <= -112.6; z += 0.9) ctx.fillRect(-72.8, z, 2.2, 0.42);
+    for (let x = -56.6; x <= -51.4; x += 0.9) ctx.fillRect(x, -84.6, 0.42, 2.2);
     // north library striped brick-and-stone promenade (photos/pond.jpg, DJI_0132@72s & DJI_0044@92s)
     R(ctx, -47, -127.5, 79, -121.6, 'rgb(208,204,194)');
     R(ctx, 33, -104.2, 58.5, -97.5, lawn);                                                      // lawn strip between annex north facade and promenade
@@ -166,13 +170,21 @@ function paintWorld(ctx, level, rng, view) {
       R(ctx, x + 2.4, -117.8, x + 4.2, -104.2, 'rgb(192,188,180)');
     }
     strokeLine(ctx, [[-62, -114.8], [-51.8, -114.0], [-45, -119.5], [70, -119.5], [78.5, -121.2]], 3.6, 'rgb(162,160,154)');
-    // 科艺楼 sunken stone courtyard plaza & central lawn bed (5D5A4381.MP4 & DJI_0136 d136_06)
+    // 科艺楼 sunken stone courtyard plaza, central lawn bed, SE entrance steps pad & north pass-through (5D5A4381 & tv_d132_58)
     R(ctx, -132.0, -159.0, -74.0, -134.0, 'rgb(194,192,186)');
     R(ctx, -118.0, -152.5, -104.5, -144.5, lawn);
-    // 实验楼 structured stone courtyard plaza + 2 neat south lawn strips + west south entrance pad (DJI_0136 d136_02/03)
-    R(ctx, -136.2, -87.8, -74.0, -63.1, 'rgb(192,190,184)');
-    R(ctx, -133.0, -70.2, -111.5, -64.4, lawn); R(ctx, -98.5, -70.2, -77.0, -64.4, lawn);
-    R(ctx, -143.5, -53.1, -136.2, -46.8, 'rgb(206,204,198)');
+    R(ctx, -73.0, -123.5, -62.5, -114.8, 'rgb(206,204,198)');
+    R(ctx, -124.2, -184.8, -113.8, -166.5, 'rgb(196,194,188)');
+    // 实验楼 structured stone courtyard plaza, geometric lawn beds & 4-side open pass-through walkways (hd_0136_labs/labn, tv_d132_45 & MC)
+    R(ctx, -146.8, -99.0, -136.2, -53.1, 'rgb(196,194,188)');                                      // west open 1F colonnade + SW & NW pass-through walk
+    R(ctx, -136.2, -90.6, -74.0, -60.3, 'rgb(194,192,186)');                                       // courtyard stone deck
+    R(ctx, -111.2, -114.8, -98.8, -79.4, 'rgb(142,144,146)');                                      // central north pass-through driveway from 林荫路 into courtyard (tv_d132_45)
+    R(ctx, -90.8, -64.5, -75.0, -45.5, 'rgb(198,196,190)');                                        // SE wide open 1F pass-through portal connecting south road to courtyard
+    R(ctx, -153.4, -76.5, -146.2, -67.5, 'rgb(198,196,190)');                                      // west side entrance apron connecting west road to colonnade
+    R(ctx, -75.8, -114.8, -68.2, -98.5, 'rgb(206,204,198)');                                       // NE north entrance stone walk to zebra crossing
+    R(ctx, -134.0, -78.4, -112.4, -67.8, lawn);                                                    // west courtyard lawn bed (clearing BOTH north & south colonnades!)
+    R(ctx, -97.6, -78.4, -85.5, -73.6, lawn); R(ctx, -97.6, -72.0, -76.5, -67.8, lawn);            // east split lawn beds around east stone court (hd_0136_labn & tv_d132_45)
+    R(ctx, -143.5, -53.1, -136.2, -45.5, 'rgb(206,204,198)');                                      // SW south entrance stone pad (hd_0136_labs.jpg)
     // 校史馆 white-stone garden plazas, sweeping S-curved west stone path & geometric square relief-wall courtyard (DJI_0135_02, DJI_0141_02, DJI_0132_02)
     const whiteS = 'rgb(214,212,206)', hedgeG = 'rgb(74,126,56)';
     R(ctx, -108.5, -36.5, -88.0, -25.5, whiteS);                                                  // NE square stone terrace of 校史馆

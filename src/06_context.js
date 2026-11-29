@@ -133,9 +133,9 @@ function buildTrees(scene, rng, quality) {
     [380.0, -204, 398.5, -71.5], [396.2, -190.5, 434.0, -99.5], [336, -236, 364, -214],                                                    // 风雨跑道, East Sports Courts (with crown margin), Big Screen sightline
     [113, -65.2, 170, -54.0], [126, -47.5, 153.5, -37.5],                                                                                  // the two bridges to the canteen
     [74, -128.5, 97, -113.5], [32, -104, 59, -62],                                                                                         // lotus-pond bridge + waterside pavilion, 喷泉鱼池 & 2F annex
-    [-136.2, -123.1, -62.6, -99.0], [-66, -122.5, -44.5, -106.5], [-47, -127.6, 77, -97.5],                                                // the avenue, transition stairs, pond quay and north library steps
+    [-136.2, -123.1, -62.6, -99.0], [-66, -122.5, -44.5, -106.5], [-47, -127.6, 77, -97.5], [-63.2, -106.5, -46.5, -51.5],                 // the avenue, transition stairs, pond quay, north library steps & Lab–Library alley
     [25, -51.5, 44.5, 48],                                                                                                                 // 教学楼 west corridor & walkway (tidy avenue placed below)
-    [-59.6, 17.3, -29.5, 31.4], [40, 0.2, 48, 6.2], [40, 37.2, 48, 43.2], [103, -7.4, 122, 1.8], [103, 28.6, 122, 37.8], [47, 1.7, 100, 4.7], [47, 38.7, 100, 41.7],   // 行政楼 forecourt, teaching walk-throughs
+    [-59.6, 17.3, -29.5, 31.4], [40, -13.0, 48, 10.5], [40, 24.0, 48, 47.0], [41, 56.5, 116, 65.5], [103, -16.0, 121, 11.0], [103, 20.5, 121, 48.0], [47, 1.7, 100, 4.7], [47, 38.7, 100, 41.7],   // 行政楼 forecourt, teaching 1F west, south & east entrances
     [312, -48.5, 346, -39.5], [342, -45, 372, -22], [280, -57.5, 314, -47], [98, 84, 110, 98], [69.5, 115, 77.5, 122],                     // road to the 东门, garden beds, 东南门, hut
     [-47, -51.5, 36, -40], [-27, 92, 29, 112]];
   const WATER_CAMPUS_RING = WATER_CAMPUS.concat([WATER_CAMPUS[0]]);
@@ -170,17 +170,21 @@ function buildTrees(scene, rng, quality) {
   T.push([156.2, -187.8, 0.36, 0]); T.push([163.8, -184.2, 0.36, 0]);
   // 4 slender ornamental trees lining the north driveway edge of Gymnasium East Grand Plaza (zoom_egate_gym.jpg & photos/egate.jpg)
   for (const [x, z, sc] of [[308, -37.2, 0.44], [317, -37.2, 0.46], [326, -37.2, 0.44], [335, -37.2, 0.42]]) T.push([x, z, sc, 0]);
-  // the avenue between the two rings of the 科教中心 (-2.8 m, 2024-09 fly-over): young plane trees on each side; one row along the pond quay
-  for (let x = -131; x <= -67; x += 6.4) { T.push([x, -120.1, 0.5 + rg() * 0.08, 0]); T.push([x + 3.2, -109.4, 0.5 + rg() * 0.08, 0]); }
+  // the avenue between the two rings of the 科教中心 (-2.8 m, tv_d132_45.jpg): young plane trees on each side, keeping zebra-crossing porches & central Lab portal clear!
+  for (let x = -131; x <= -67; x += 6.4) {
+    if (x < -74.5 || x > -62.0) T.push([x, -120.1, 0.5 + rg() * 0.08, 0]);
+    const xs = x + 3.2;
+    if ((xs < -112.0 || xs > -98.0) && (xs < -76.5 || xs > -62.0)) T.push([xs, -109.4, 0.5 + rg() * 0.08, 0]);
+  }
   for (let x = -42; x <= 70; x += 7.5) T.push([x, -120.4, 0.6 + rg() * 0.1, 0]);
   // three embankment trees lining the east edge of the 2F library annex beside the lotus pond (satellite & DJI_0044@92s)
   for (const [x, z, sc] of [[57.0, -93.2, 0.52], [57.0, -86.6, 0.56], [56.9, -80.4, 0.48]]) T.push([x, z, sc, 0]);
   // tidy camphor avenue along the east edge of the central lawn, keeping the 教学楼 west corridor unobstructed (DJI_0133@18s & DJI_0139)
   for (let z = -36; z <= 36; z += 9.0) T.push([22.5, z, 0.58 + rg() * 0.08, 0]);
-  // 科艺楼 sunken courtyard ornamental trees (DJI_0136 d136_06: flanking the NW glass tower) & 实验楼 courtyard trees (d136_03)
-  for (const [x, z, sc] of [[-128.0, -148.5, 0.56], [-118.5, -150.0, 0.52], [-119.5, -76.0, 0.48], [-92.5, -76.0, 0.44]]) T.push([x, z, sc, 0]);
-  // Tidy ginkgo avenue along 实验楼 south lawn strip (DJI_0136 d136_02 & DJI_0141_05) + perimeter trees beside 校史馆 garden (DJI_0141_02)
-  for (let x = -132; x <= -80; x += 8.6) T.push([x, -49.2, 0.54 + rg() * 0.08, 0]);
+  // 科艺楼 sunken courtyard ornamental trees (DJI_0136 d136_06: flanking the NW glass tower) & 实验楼 courtyard trees (hd_0136_labn.jpg)
+  for (const [x, z, sc] of [[-128.0, -148.5, 0.56], [-118.5, -150.0, 0.52], [-121.0, -74.0, 0.46], [-91.5, -75.0, 0.44]]) T.push([x, z, sc, 0]);
+  // Tidy ginkgo avenue along 实验楼 south lawn strip (hd_0136_labs.jpg: clear of SW entrance pad & SE open pass-through portal!)
+  for (const x of [-131.5, -123.0, -114.5, -106.0, -97.5, -91.2, -74.5]) T.push([x, -49.2, 0.54 + rg() * 0.08, 0]);
   for (const [x, z, sc] of [[-89.5, -1.5, 0.62], [-76.0, -8.5, 0.52], [-50.5, -16.0, 0.55], [-49.5, -28.0, 0.56]]) T.push([x, z, sc, 0]);
   // trees in the newly restored 6 m gap between the clock tower (-12..-4) and the 行政楼 (1.8..17.8)
   T.push([-33.8, -1.1, 0.85, 0]); T.push([-29.8, -0.9, 0.72, 0]);
