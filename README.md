@@ -10,7 +10,8 @@
 
 ## 怎么看
 
-- 到 [Releases](https://github.com/Mr-Drinking/Yinzhou-High-School-3D-Campus/releases/latest) 下载 `Yinzhou_High_School_3D_Campus_v1.5.html`（或最新版本的离线单文件），双击打开，不依赖网络。
+- 在线浏览：<https://mr-drinking.github.io/Yinzhou-High-School-3D-Campus/>
+- 离线单文件：到 [Releases](https://github.com/Mr-Drinking/Yinzhou-High-School-3D-Campus/releases/latest) 下载 `Yinzhou_High_School_3D_Campus_v1.5.html`（或最新版本），双击打开，不依赖网络。
 - 电脑：左键拖动旋转，右键拖动平移，滚轮缩放，双击放大。
 - 手机和平板：单指拖动地图，双指捏合缩放、拧转旋转，双指并排上下滑调俯仰。左下角的「单指：拖动 / 旋转」可以把单指改成旋转视角。
 
