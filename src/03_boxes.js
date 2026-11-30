@@ -13,6 +13,9 @@ const STYLES = {
   brick: { bay: 8, fh: 7.8, tb: 1, tf: 1, centred: true },
   bplain: { bay: 4, fh: 4, tb: 1, tf: 1, fixed: true },
   perf: { bay: 4, fh: 4, tb: 1, tf: 1, fixed: true },
+  punch: { bay: 4, fh: 4, tb: 1, tf: 1, fixed: true },
+  terra: { bay: 4, fh: 4, tb: 1, tf: 1, fixed: true },
+  lattice: { bay: 1.6, fh: 1.6, tb: 1, tf: 1, fixed: true },
   tower: { bay: 8, fh: 2.6, tb: 1, tf: 1 },
   gym: { bay: 1.6, fh: 19, tb: 4, tf: 1 },
   glass: { bay: 1.0, fh: 2.0, tb: 2, tf: 2 },
@@ -23,6 +26,7 @@ const STYLES = {
 };
 const H5 = 20.6, H4 = 16.7, H3 = 12.8, HD = 17.6, HD6 = 20.9, KL = 8.9; // HD: 5F 公寓楼 1–6; HD6: 6F northern dorms; KL: 2F blocks of 科教中心
 const SHOP_Z = -135.2;                                               // south face of the dormitory row and of the low block with the 小卖部 (lean-corrected)
+const DORM_UNDERCROFTS = [];                                         // [x0, za, x1, zb] of each dormitory block whose ground floor is an open undercroft (filled by defineCampus)
 
 function box(x0, z0, x1, z1, h, o) {
   const b = Object.assign({

@@ -10,15 +10,23 @@ const BOULEVARDS = [
   { name: 'canal-w', c: [[-1200, -880], [-784, -509], [-631, -368], [-476, -243], [-409, -188], [-354, -139], [-291, -88]], sep: 0, hw: 4.2 },
   { name: 'bank-w', c: [[-841, 448], [-627, 236], [-484, 68], [-347, -132]], sep: 0, hw: 3.6 }
 ];
-/* water bodies (x,z). The pond, fountain fish pond, lotus pond and river through the campus form one polygon. */
-const WATER_CAMPUS = [[-49, -127.5], [80.0, -127.5], [80.0, -117.0], [60.5, -117.0], [58.5, -97.5], [58.5, -77.5], [33.5, -77.5], [33.5, -65.2], [131, -65.2], [131, 24], [190, 26], [266, 88], [277, 75], [229, 34], [221, 17], [149, 16],
+/* water bodies (x,z). The pond, fountain fish pond, lotus pond and river through the campus form one polygon; it now runs on
+   south-east along the campus edge to 金达南路, where it goes under the road (Esri imagery). */
+const WATER_CAMPUS = [[-49, -127.5], [80.0, -127.5], [80.0, -117.0], [60.5, -117.0], [58.5, -97.5], [58.5, -77.5], [33.5, -77.5], [33.5, -65.2], [131, -65.2], [131, 24], [190, 26], [281, 97], [293, 82], [229, 34], [221, 17], [149, 16],
 [149, -72], [152, -72], [152, -112], [136, -112], [136, -93.5], [91.5, -93.5], [91.5, -117.0], [89.0, -117.0], [89.0, -156], [80, -158], [70, -162], [63, -167], [57, -172],
 [50, -174.5], [41, -174], [29, -172.5], [16, -171], [4, -172.5], [-9, -176], [-24, -184], [-43.7, -197], [-75.9, -228.5], [-99.8, -250], [-107, -233], [-44.3, -178.5], [-40.5, -172], [-38.4, -164.8], [-38.3, -158.4], [-39.8, -151.1], [-43.3, -143.5], [-47.4, -138.7], [-49.6, -134]];
 const WATER_ARM = [[-141, -285], [-160, -293.8], [-171.5, -306.5], [-181, -318], [-192, -309], [-169.2, -292.9], [-150, -275.5]];
-const WATER_NE = [[72, -443.5], [192.6, -363.5], [414.2, -215.7], [454.2, -188.6], [470, -181.5], [463, -172.6], [352.6, -243.3], [224.5, -326.7], [87.8, -415.3], [72, -425.6]];
+const WATER_NE = [[72, -443.5], [192.6, -363.5], [414.2, -215.7], [454.2, -188.6], [486.5, -170.4], [479.5, -161.5], [352.6, -243.3], [224.5, -326.7], [87.8, -415.3], [72, -425.6]];
+/* a long strip of water along a centre line (offsetLine is in 01_core) */
+const stripPoly = (c, w) => offsetLine(c, -w / 2).concat(offsetLine(c, w / 2).reverse());
+/* the north river comes out on the far side of 金达南路 and runs south-east to the canal along the big factory (Esri imagery) */
+const WATER_LINK = stripPoly([[508, -147], [545, -122], [582, -97], [622, -72], [662, -51], [705, -34], [760, -25], [818, -20]], 9);
 const WATER_BIG = [[-1700, 1330], [-881, 483], [-715, 321], [-550, 130], [-455, 5], [-342, -159], [-207, -320], [-62, -500], [108, -712], [197, -828], [292, -940], [640, -1330], [560, -1390], [218, -988], [175, -883], [-108, -537], [-292, -306], [-394, -193], [-464, -93], [-552, 50], [-716, 242], [-926, 454], [-1760, 1270]];
 const WATER_SW = [[-455, 5], [-428, 29], [-386, 64], [-333, 89], [-297, 106], [-236, 140], [-156, 197], [-127, 218], [-126, 231], [-186, 314], [-184, 321], [-120, 370], [-9, 456], [40, 492], [31, 502], [-58, 435], [-141, 371], [-198, 324], [-200, 312], [-192, 298], [-138, 227], [-139, 221], [-207, 173], [-257, 139], [-289, 120], [-335, 99], [-370, 88], [-426, 47], [-462, 13]];
-const WATER_SE = [[-78, 1179], [-17, 1107], [34, 1038], [270, 727], [376, 587], [585, 309], [635, 244], [646, 252], [291, 724], [120, 948], [-55, 1184]];
+const WATER_SE = [[-78, 1179], [-17, 1107], [34, 1038], [270, 727], [376, 587], [585, 309], [635, 244], [700, 150], [760, 61], [808, -16], [838, -62], [866, -106],
+  [878, -99], [850, -55], [820, -9], [772, 68], [712, 158], [646, 252], [291, 724], [120, 948], [-55, 1184]];   // carries on north along the factory's west side
+/* canals drawn as a continuous surface over every ground level (no seam where the detailed square ends); the campus waters stay sunken */
+const FLAT_WATER = [WATER_BIG, WATER_SW, WATER_ARM, WATER_SE, WATER_LINK];
 /* car park and the open lot north-east of it, traced from satellite imagery after a student's markings; the car park polygon
    includes the lane to its vehicle entrance on 金达南路 */
 const PARKING = [[53.5, 134.5], [75, 114.5], [86, 108], [99.5, 97], [107, 86.5], [109, 75], [115.5, 70], [132, 58.5], [171.5, 86], [169.5, 91], [154, 121.5],
@@ -61,9 +69,16 @@ function paintWorld(ctx, level, rng, view) {
   ctx.restore();
   /* hills and farmland towards the east / south-east horizon */
   if (level >= 1) {
+    // patchwork of fields along the street grid (these used to be soft round green discs that read as crop circles from above)
+    const fr = mulberry32(57), fields = ['rgba(88,124,74,0.85)', 'rgba(110,138,82,0.8)', 'rgba(128,140,90,0.75)', 'rgba(96,130,70,0.8)', 'rgba(140,146,104,0.7)'];
     for (const [x, z, r] of [[2500, 900, 900], [3100, 200, 800], [2300, 1900, 1000], [3200, -900, 700], [900, 2900, 900], [-2600, 2400, 800]]) {
-      const g = ctx.createRadialGradient(x, z, r * 0.2, x, z, r); g.addColorStop(0, 'rgba(78,116,72,0.95)'); g.addColorStop(1, 'rgba(78,116,72,0)');
-      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, z, r, 0, TAU); ctx.fill();
+      ctx.save(); ctx.translate(x, z); ctx.rotate(ROT);
+      for (let k = 0; k < 70; k++) {
+        const u = (fr() - 0.5) * 2 * r, v = (fr() - 0.5) * 2 * r * 0.8, w = 60 + fr() * 170, d = 40 + fr() * 120;
+        if (Math.abs(u) + Math.abs(v) * 0.9 > r * 1.15) continue;
+        ctx.fillStyle = fields[(fr() * fields.length) | 0]; ctx.fillRect(u - w / 2, v - d / 2, w, d);
+      }
+      ctx.restore();
     }
   }
   /* riverside park strip between the big canal and 下应南路 */
@@ -73,7 +88,7 @@ function paintWorld(ctx, level, rng, view) {
   fillPoly(ctx, [[75, -470], [470, -205], [560, -330], [640, -420], [430, -560], [240, -650]], 'rgb(158,160,150)');                                       // 洋江水岸
   fillPoly(ctx, [[-98, 150], [20, 240], [150, 340], [60, 470], [-226, 260]], 'rgb(156,158,150)');                                                          // south towers
   /* water painted flat (the detailed level cuts real holes on top of this) */
-  for (const w of [WATER_BIG, WATER_SW, WATER_SE, WATER_NE, WATER_ARM, WATER_CAMPUS]) { fillPoly(ctx, w, water); }
+  for (const w of [WATER_BIG, WATER_SW, WATER_SE, WATER_LINK, WATER_NE, WATER_ARM, WATER_CAMPUS]) { fillPoly(ctx, w, water); }
   if (level >= 1) { ctx.lineWidth = 3; ctx.strokeStyle = 'rgb(120,128,112)'; tracePoly(ctx, WATER_BIG); ctx.stroke(); }
 
   /* ---- campus ground ---- */
@@ -84,7 +99,10 @@ function paintWorld(ctx, level, rng, view) {
   if (level === 0) {
     // wild lot mottling
     ctx.save(); tracePoly(ctx, WILDLOT); ctx.clip();
-    for (let k = 0; k < 900; k++) { ctx.fillStyle = 'rgba(' + (70 + rng() * 60 | 0) + ',' + (120 + rng() * 50 | 0) + ',' + (48 + rng() * 30 | 0) + ',0.5)'; ctx.beginPath(); ctx.arc(110 + rng() * 180, 20 + rng() * 135, 1 + rng() * 3.5, 0, TAU); ctx.fill(); }
+    // rough grass: fine tufts and a few worn tracks instead of large round blotches
+    for (let k = 0; k < 2600; k++) { ctx.fillStyle = 'rgba(' + (74 + rng() * 50 | 0) + ',' + (118 + rng() * 44 | 0) + ',' + (50 + rng() * 26 | 0) + ',0.32)'; ctx.fillRect(110 + rng() * 180, 20 + rng() * 135, 0.3 + rng() * 0.9, 0.3 + rng() * 0.9); }
+    strokeLine(ctx, [[150, 128], [176, 110], [206, 96], [236, 92]], 1.1, 'rgba(150,140,110,0.45)');
+    strokeLine(ctx, [[176, 110], [188, 72], [196, 46]], 0.9, 'rgba(150,140,110,0.4)');
     ctx.restore();
     // parking bays
     ctx.save(); tracePoly(ctx, PARKING); ctx.clip(); ctx.translate(150, 138); ctx.rotate(ROT);
@@ -99,7 +117,7 @@ function paintWorld(ctx, level, rng, view) {
   const paved = [
     [-47, -51.5, 36, -40], [-45, 39.5, 43, 58.2], [-27, 55.2, 29, 112], [-58.6, 17.8, -30.5, 30.8], [-30.5, -40, -16.5, 40], [17.5, -40, 36.5, 40],
     [36, -51.5, 43, 47.2], [115, -51.5, 127, 68], [28, 58.5, 120, 69.5], [149, -47, 160, 11.8], [153, -47.5, 312, -40], [160, -55.4, 226, -46.5], [160, -117.5, 168, -52.4], [219, -117.5, 232, -46], [224, -236, 232, -46],
-    [100, -214, 224, -131.6], [95, -124, 131, -101], [90, -101, 141, -90.5], [115, -63.9, 131, -55.4], [149, -63.9, 168, -55.4], [115, -55.4, 127.5, -46.4], [-49, -127.5, 97, -117.5], [-47, -117.5, 33, -97.5], [-66, -120.5, -47, -108.8], [93, -240, 100, -117], [160, 11.8, 300, 16.5], [293, -48, 346, 16.5],
+    [95, -124, 131, -101], [90, -101, 141, -90.5], [115, -63.9, 131, -55.4], [149, -63.9, 168, -55.4], [115, -55.4, 127.5, -46.4], [-49, -127.5, 97, -117.5], [-47, -117.5, 33, -97.5], [-66, -120.5, -47, -108.8], [93, -240, 100, -117], [160, 11.8, 300, 16.5], [293, -48, 346, 16.5],
     [271, -230, 285, -50], [381, -202, 398.5, -78], [-146.8, -53.1, -75, -48.5], [-62.6, -108.8, -47, -51.5], [-62.5, -133.8, -47, -120.8], [-62, -51.5, -47, -33], [-148, -184.8, -60, -179.3],
     [-110, -51.5, -60, -45], [-123, -12, -94, -7.5], [100, -135.2, 168, -117.5], [232, -216, 271, -212], [311, -52, 346, -40]
   ];
@@ -110,11 +128,12 @@ function paintWorld(ctx, level, rng, view) {
     for (let x = -27; x < 29; x += 6.2) ctx.fillRect(x + 3.1, 55.5, 3.1, 56.5);
     for (let x = -47; x < 36; x += 6) ctx.fillRect(x + 3, -44.8, 3, 4.8);
     for (let x = -45; x < 43; x += 6.2) ctx.fillRect(x + 3.1, 39.5, 3.1, 16);
-    // lotus-pond sundial square red-brick & grey-granite striped paving + central square lawn bed (DJI_0132@76s)
-    for (let x = 96; x < 136; x += 4.0) {
-      R(ctx, x, -119.0, x + 2.5, -96.0, 'rgb(166,128,118)');
-      R(ctx, x + 2.5, -119.0, x + 4.0, -96.0, 'rgb(192,188,180)');
-    }
+    // lotus-pond garden square: red-brown brick paving laid between a grid of pale granite bands, a lawn bed, and the hedged
+    // planting beds around the disc sculpture (DJI_20261130 0054@5–39s; the earlier red-and-white stripes were wrong)
+    R(ctx, 96, -119.0, 136, -96.0, 'rgb(158,104,88)');
+    ctx.fillStyle = 'rgba(120,74,62,0.35)'; for (let x = 96.6; x < 136; x += 0.9) ctx.fillRect(x, -119.0, 0.06, 23);
+    for (let z = -118.6; z < -96; z += 0.45) ctx.fillRect(96, z, 40, 0.05);
+    ctx.fillStyle = 'rgb(196,192,184)'; for (let x = 96; x <= 136; x += 5) ctx.fillRect(x - 0.18, -119.0, 0.36, 23); for (let z = -119; z <= -96; z += 5) ctx.fillRect(96, z - 0.18, 40, 0.36);
     R(ctx, 113.0, -108.5, 123.2, -98.5, lawn);
     // Canteen west waterfront red-and-white striped promenade + pale granite coping + low green planters (full_v26_62_12_pond & MC archive)
     R(ctx, 152.0, -116.5, 168.0, -64.4, 'rgb(206,204,198)');
@@ -145,7 +164,7 @@ function paintWorld(ctx, level, rng, view) {
   }
   /* lawns */
   const lawns = [[-15.5, -40, 17, 39.5], [-12, 58.7, 18, 91], [-135, -48, -124, -28], [-106, -48, -62, -27], [-90, -25, -62, -9], [-186.4, -103.6, -156.2, -54.8], [-186.4, -154.8, -156.2, -127.4], [-158.6, -125.2, -156.2, -103.8], [60, -240, 92, -191.5],
-  [100, -131.6, 146.5, -119.5], [176, -131.6, 219, -118.5], [398, -210, 440, -188], [300, -250, 390, -232], [60, 72, 112, 100], [-60, -32, -46, -10]];
+  [100, -214, 224, -131.6], [100, -131.6, 146.5, -119.5], [176, -131.6, 219, -118.5], [398, -210, 440, -188], [300, -250, 390, -232], [60, 72, 112, 100], [-60, -32, -46, -10]];
   for (const p of lawns) R(ctx, p[0], p[1], p[2], p[3], lawn);
   if (level === 0) {
     // mowing stripes on the main lawn
@@ -210,6 +229,15 @@ function paintWorld(ctx, level, rng, view) {
     R(ctx, -173.8, -127.1, -172.3, -99.2, pale);
     R(ctx, -185.4, -124.6, -174.4, -105.6, 'rgb(126,102,80)');                                 // soil of the fenced plot
     for (const q of [[-171.4, -124.4, -158.8, -105.7], [-163.4, -144.2, -157.6, -128.0], [-171.4, -135.6, -163.4, -128.0]]) R(ctx, q[0], q[1], q[2], q[3], rape);
+    /* dormitory courtyards are lawns crossed by stone paths (DJI_20261130 0038–0040, 0044@24s); paving only under and around the
+       blocks (their open ground floors), along the central lane and from the side roads to each stair porch */
+    const dApron = 'rgb(186,183,174)', dSlab = 'rgb(200,198,190)';
+    for (const [x0, za, x1, zb] of DORM_UNDERCROFTS) if (za > -215) R(ctx, x0 - 1.4, za - 1.0, x1 + 1.4, zb + 1.2, dApron);
+    for (const za of [-207.6, -176.6, -145.3]) { R(ctx, 100, za - 4.2, 110.6, za - 2.4, dSlab); R(ctx, 214.0, za - 4.2, 224, za - 2.4, dSlab); }
+    R(ctx, 145.6, -214, 174.4, -207.6, dApron); R(ctx, 158.5, -196.3, 161.5, -176.6, dSlab); R(ctx, 152, -165.6, 168, -145.3, dApron);
+    for (const z of [-190.6, -159.6]) for (const x of [118, 128, 138, 186, 196, 206]) R(ctx, x, z - 0.6, x + 1.6, z + 0.6, dSlab);   // stepping-stone slabs across the lawns
+    R(ctx, 212.2, -122.4, 221.2, -111.2, pave);                                                                                        // apron of the refuse station east of the gateway
+    R(ctx, 167.4, -135.2, 176.6, -117.5, pave);                                                                                        // paving under the shop–canteen gateway and its passages
     // the road from the pond bridge through the expanded dormitory gate to the courts; forecourt extends to 女寝入口 (143.6..152.0)
     R(ctx, 143.2, -135.2, 167.4, -117.5, pave); R(ctx, 157.5, -122.2, 167.4, -117.5, 'rgb(176,128,112)');
     strokeLine(ctx, [[90.5, -121.3], [104, -122.5], [128, -124.8], [228, -124.8]], 4.2, cRoad);
@@ -299,7 +327,10 @@ function paintWorld(ctx, level, rng, view) {
   })();
   /* east of the track (2026-09-28 nadir still & satellite): green rubber apron with two long-jump runways and 3D sand pits,
      and the blue lanes of the 风雨跑道 (x 386.5..397.5, z -200..-80) well clear of 金达南路 */
-  R(ctx, 380.5, -202, 386.5, -78, 'rgb(72,150,112)'); R(ctx, 386.5, -200.5, 397.8, -79.5, 'rgb(54,100,192)');
+  R(ctx, 380.5, -202, 386.5, -78, 'rgb(72,150,112)'); R(ctx, 386.5, -200.5, 395.1, -79.5, 'rgb(54,100,192)');
+  // fenced walkways (the user: paths between railings from the sports hall road up to the field): one between the 风雨跑道 and the
+  // east courts (DJI_20261130 0050@14–19s), one up the west side past the basketball courts (0048@0–3s)
+  R(ctx, 395.6, -202, 398.6, -70, 'rgb(118,120,124)'); R(ctx, 271.4, -93, 276.0, -47.6, 'rgb(176,174,168)');
   if (level === 0) {
     R(ctx, 382.4, -192.5, 384.9, -148.0, 'rgb(58,104,190)'); R(ctx, 382.4, -132.0, 384.9, -87.5, 'rgb(58,104,190)');
     R(ctx, 381.8, -200.5, 385.5, -192.5, 'rgb(212,190,144)'); R(ctx, 381.8, -87.5, 385.5, -79.5, 'rgb(212,190,144)');
@@ -419,7 +450,8 @@ function paintWorld(ctx, level, rng, view) {
     }
   }
   // junction pads and crossings
-  for (const [x, z, r] of [[-284, -86, 30], [182, 262, 34], [379, -14, 25], [222, -688, 34], [713, -448, 34]]) { ctx.fillStyle = asphalt; ctx.beginPath(); ctx.arc(x, z, r, 0, TAU); ctx.fill(); }
+  // ordinary crossroads (Esri imagery shows no roundabouts): a square of asphalt aligned with the street grid
+  for (const [x, z, r] of [[-284, -86, 22], [182, 262, 24], [379, -14, 19], [222, -688, 24], [713, -448, 24]]) { ctx.save(); ctx.translate(x, z); ctx.rotate(ROT); ctx.fillStyle = asphalt; ctx.fillRect(-r, -r, 2 * r, 2 * r); ctx.restore(); }
   if (level === 0) {
     const zebra = (x, z, ang, len, wid) => { ctx.save(); ctx.translate(x, z); ctx.rotate(ang); ctx.fillStyle = 'rgba(255,255,255,0.88)'; for (let s = -len / 2; s < len / 2; s += 1.1) ctx.fillRect(s, -wid / 2, 0.55, wid); ctx.restore(); };
     zebra(8, 131, ROT, 26, 5);                                // in front of the main gate
@@ -476,7 +508,7 @@ function buildGround(scene, quality, dyn) {
   const tex2 = makeGroundTexture(1024, OUT.x0, OUT.z0, OUT.span, 2, 13);
   const mk = t => new THREE.MeshStandardMaterial({ map: t, roughness: 0.96, metalness: 0 });
   // inner ground with holes for water
-  const m = 1.5, holesRaw = [WATER_CAMPUS, WATER_NE, WATER_ARM, clipPoly(WATER_BIG, IN.x0 + m, IN.z0 + m, IN.x0 + IN.span - m, IN.z0 + IN.span - m), clipPoly(WATER_SW, IN.x0 + m, IN.z0 + m, IN.x0 + IN.span - m, IN.z0 + IN.span - m)].filter(h => h.length > 2);
+  const holesRaw = [WATER_CAMPUS, WATER_NE];                                            // sunken campus waters; the canals beyond are FLAT_WATER
   const V2 = p => new THREE.Vector2(p[0], p[1]);
   const contour = [[IN.x0, IN.z0], [IN.x0 + IN.span, IN.z0], [IN.x0 + IN.span, IN.z0 + IN.span], [IN.x0, IN.z0 + IN.span]];
   const all = contour.concat(...holesRaw), tris = THREE.ShapeUtils.triangulateShape(contour.map(V2), holesRaw.map(h => h.map(V2)));
@@ -522,7 +554,50 @@ function buildGround(scene, quality, dyn) {
       if (area > 0) BG.wall(a[0], a[1], b[0], b[1], yW - 0.4, 0, 0, 1, 0, 1, bankCol); else BG.wall(b[0], b[1], a[0], a[1], yW - 0.4, 0, 0, 1, 0, 1, bankCol);
     }
   }
+  /* the river ends at 金达南路: concrete culvert headwalls with a dark opening where the campus river and the north river go
+     under the road (Esri imagery), and where the north river comes out again on the far side */
+  const culvert = (a, b, y0, y1, o0, o1) => {
+    const con = C([168, 166, 160]), dark = C([22, 26, 26]), dx = b[0] - a[0], dz = b[1] - a[1], L = Math.hypot(dx, dz), nx = -dz / L, nz = dx / L;
+    for (const s of [1, -1]) {
+      const ox = nx * 0.2 * s, oz = nz * 0.2 * s;
+      if (s > 0) BG.wall(a[0] + ox, a[1] + oz, b[0] + ox, b[1] + oz, y0, y1, 0, 1, 0, 1, con); else BG.wall(b[0] + ox, b[1] + oz, a[0] + ox, a[1] + oz, y0, y1, 0, 1, 0, 1, con);
+    }
+    BG.quad([a[0] - nx * 0.2, y1, a[1] - nz * 0.2], [b[0] - nx * 0.2, y1, b[1] - nz * 0.2], [b[0] + nx * 0.2, y1, b[1] + nz * 0.2], [a[0] + nx * 0.2, y1, a[1] + nz * 0.2], null, con);
+    const p0 = [lerp(a[0], b[0], 0.22), lerp(a[1], b[1], 0.22)], p1 = [lerp(a[0], b[0], 0.78), lerp(a[1], b[1], 0.78)];
+    for (const s of [1, -1]) {
+      const ox = nx * 0.23 * s, oz = nz * 0.23 * s;
+      if (s > 0) BG.wall(p0[0] + ox, p0[1] + oz, p1[0] + ox, p1[1] + oz, o0, o1, 0, 1, 0, 1, dark); else BG.wall(p1[0] + ox, p1[1] + oz, p0[0] + ox, p0[1] + oz, o0, o1, 0, 1, 0, 1, dark);
+    }
+  };
+  culvert([281, 97], [293, 82], yW - 0.4, 0.45, yW + 0.02, -0.3);
+  culvert([486.5, -170.4], [479.5, -161.5], yW - 0.4, 0.45, yW + 0.02, -0.3);
   const wm = WG.mesh(waterMat, { cast: false }); scene.add(wm);
-  scene.add(BG.mesh(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95 }), { cast: false }));
+  /* the canals beyond the campus: one water surface laid just over the ground and carried across the edge of the detailed square,
+     framed by a strip of stone bank (they used to stop dead at that edge and turn into flat paint) */
+  const FG = new Geo(), bankBand = C([146, 142, 130]), yF = 0.05, flatMat = waterMat.clone();
+  flatMat.polygonOffset = true; flatMat.polygonOffsetFactor = -2; flatMat.polygonOffsetUnits = -4; flatMat.userData.keepEnv = true;
+  const MX0 = MID.x0, MZ0 = MID.z0, MX1 = MID.x0 + MID.span, MZ1 = MID.z0 + MID.span;
+  for (const P0 of FLAT_WATER) {
+    const P = clipPoly(P0, MX0, MZ0, MX1, MZ1);
+    if (P.length < 3) continue;
+    const t2 = THREE.ShapeUtils.triangulateShape(P.map(V2), []), base = FG.count;
+    for (const p of P) FG._v([p[0], yF, p[1]], [0, 1, 0], p[0] / 14, p[1] / 14);
+    for (const t of t2) {
+      const a = P[t[0]], b = P[t[1]], c = P[t[2]], cross = (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
+      if (cross > 0) FG.i.push(base + t[0], base + t[2], base + t[1]); else FG.i.push(base + t[0], base + t[1], base + t[2]);
+    }
+    let area = 0; for (let i = 0; i < P.length; i++) { const a = P[i], b = P[(i + 1) % P.length]; area += a[0] * b[1] - b[0] * a[1]; }
+    const onEdge = (a, b) => (Math.abs(a[0] - b[0]) < 1e-6 && (Math.abs(a[0] - MX0) < 1e-6 || Math.abs(a[0] - MX1) < 1e-6)) || (Math.abs(a[1] - b[1]) < 1e-6 && (Math.abs(a[1] - MZ0) < 1e-6 || Math.abs(a[1] - MZ1) < 1e-6));
+    for (let i = 0; i < P.length; i++) {
+      const a = P[i], b = P[(i + 1) % P.length], dx = b[0] - a[0], dz = b[1] - a[1], L = Math.hypot(dx, dz);
+      if (L < 0.05 || onEdge(a, b)) continue;
+      const s = area > 0 ? 1 : -1, ox = dz / L * 1.6 * s, oz = -dx / L * 1.6 * s;                      // outward, 1.6 m wide bank
+      BG.quad([a[0], yF + 0.01, a[1]], [a[0] + ox, yF + 0.01, a[1] + oz], [b[0] + ox, yF + 0.01, b[1] + oz], [b[0], yF + 0.01, b[1]], null, bankBand);
+    }
+  }
+  const flatMesh = FG.mesh(flatMat, { cast: false }); scene.add(flatMesh);
+  culvert([508 - 4.5 * 0.562, -147 + 4.5 * 0.828], [508 + 4.5 * 0.562, -147 - 4.5 * 0.828], -0.3, 0.75, 0.05, 0.55);   // the north river's outfall east of the road
+  const bankMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 });
+  scene.add(BG.mesh(bankMat, { cast: false }));
   return { IN, MID, OUT };
 }

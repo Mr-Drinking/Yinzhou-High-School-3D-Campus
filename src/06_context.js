@@ -93,7 +93,7 @@ function buildContext(G, scene, rng, quality) {
       if (r > 3700) continue;
       if (x > -470 && x < 640 && z > -610 && z < 320) continue;                    // surveyed neighbourhood is modelled by hand
       if (x < -100 && x > -960 && z < -80 && z > -940 && inPoly(x, z, [[-120, -560], [-292, -330], [-394, -215], [-470, -115], [-640, -200], [-900, -520], [-700, -900], [-330, -900]])) continue;
-      if (inPoly(x, z, WATER_BIG) || inPoly(x, z, WATER_SE) || inPoly(x, z, WATER_SW)) continue;
+      if (inPoly(x, z, WATER_BIG) || inPoly(x, z, WATER_SE) || inPoly(x, z, WATER_SW) || inPoly(x, z, WATER_LINK)) continue;
       let onRoad = false; for (const [c, w] of roads) if (distToPolyline(x, z, c) < w) { onRoad = true; break; }
       if (onRoad) continue;
       // green wedges (fields / hills) thin the city towards the south-east
@@ -137,6 +137,7 @@ function buildTrees(scene, rng, quality) {
     [25, -51.5, 44.5, 48],                                                                                                                 // 教学楼 west corridor & walkway (tidy avenue placed below)
     [-59.6, 17.3, -29.5, 31.4], [40, -13.0, 48, 10.5], [40, 24.0, 48, 47.0], [41, 56.5, 116, 65.5], [103, -16.0, 121, 11.0], [103, 20.5, 121, 48.0], [47, 1.7, 100, 4.7], [47, 38.7, 100, 41.7],   // 行政楼 forecourt, teaching 1F west, south & east entrances
     [312, -48.5, 346, -39.5], [342, -45, 372, -22], [280, -57.5, 314, -47], [98, 84, 110, 98], [69.5, 115, 77.5, 122],                     // road to the 东门, garden beds, 东南门, hut
+    [270.8, -93, 276.8, -47], [395.4, -202, 398.8, -70], [210, -125, 222, -110],                                                         // fenced walkways, refuse station
     [-47, -51.5, 36, -40], [-27, 92, 29, 112]];
   const WATER_CAMPUS_RING = WATER_CAMPUS.concat([WATER_CAMPUS[0]]);
   const trackOval = (x, z) => { const T2 = TRACK, dz = Math.max(0, Math.abs(z - T2.cz) - T2.half); return Math.hypot(x - T2.cx, dz) < T2.R + 5.8; };
@@ -146,7 +147,7 @@ function buildTrees(scene, rng, quality) {
     for (const l of lawns) if (x > l[0] && x < l[2] && z > l[1] && z < l[3]) return true;
     if (trackOval(x, z)) return true;
     if (inPoly(x, z, WATER_CAMPUS) || distToPolyline(x, z, WATER_CAMPUS_RING) < 2.4) return true;
-    if (inPoly(x, z, WATER_BIG) || inPoly(x, z, WATER_NE) || inPoly(x, z, WATER_SE) || inPoly(x, z, WATER_SW) || inPoly(x, z, WATER_ARM)) return true;
+    if (inPoly(x, z, WATER_BIG) || inPoly(x, z, WATER_NE) || inPoly(x, z, WATER_SE) || inPoly(x, z, WATER_SW) || inPoly(x, z, WATER_ARM) || inPoly(x, z, WATER_LINK)) return true;
     if (inPoly(x, z, PARKING) || inPoly(x, z, WILDLOT)) return true;
     if (Math.hypot(x - 132.5, Math.max(0, Math.abs(z + 310) - 25)) < 31.5) return true;               // 蓝青 track
     for (const b of BOULEVARDS) {
@@ -170,6 +171,10 @@ function buildTrees(scene, rng, quality) {
   T.push([156.2, -187.8, 0.36, 0]); T.push([163.8, -184.2, 0.36, 0]);
   // 4 slender ornamental trees lining the north driveway edge of Gymnasium East Grand Plaza (zoom_egate_gym.jpg & photos/egate.jpg)
   for (const [x, z, sc] of [[308, -37.2, 0.44], [317, -37.2, 0.46], [326, -37.2, 0.44], [335, -37.2, 0.42]]) T.push([x, z, sc, 0]);
+  // young ginkgo trees between the steel figures on the strip north of the sports halls (DJI_20261130 0046, 0047)
+  for (const x of [170.5, 183.0, 195.8, 208.4, 235.6, 249.0, 262.0, 270.5]) T.push([x, -38.7, 0.38 + rg() * 0.05, 0]);
+  // dormitory courtyards: a few more lawn trees (0038–0040)
+  for (const [x, z] of [[116, -186], [132, -152], [190, -188], [206, -153], [124, -158], [198, -184]]) T.push([x, z, 0.5 + rg() * 0.1, 0]);
   // the avenue between the two rings of the 科教中心 (-2.8 m, tv_d132_45.jpg): young plane trees on each side, keeping zebra-crossing porches & central Lab portal clear!
   for (let x = -131; x <= -67; x += 6.4) {
     if (x < -74.5 || x > -62.0) T.push([x, -120.1, 0.5 + rg() * 0.08, 0]);

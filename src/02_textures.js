@@ -301,6 +301,36 @@ function texPerf(seed) {
   }
   return S.done(1.8);
 }
+/* brick wall pierced by small deep square windows in a staggered grid (the passage between 小卖部 and the canteen, the canteen
+   annex; DJI_20261130 0043@9–15s, 0052). tile = 4 m x 4 m */
+function texPunch(seed) {
+  const rng = mulberry32(seed), S = facadeSet(256, 256);
+  paintBrick(S.a, 0, 0, 256, 256, PAL.brick, rng, 16, 4, 0.15);
+  for (let r = 0; r < 4; r++) for (let c = 0; c < 4; c++) {
+    if ((r + c) & 1) continue;
+    const s = 26, x = c * 64 + 19, y = r * 64 + 19;
+    S.a.fillStyle = rgb(shade(PAL.brick, -0.32)); S.a.fillRect(x - 6, y - 6, s + 12, s + 12);   // deep brick reveal
+    paintGlass(S.a, x, y, s, s, rng, -0.15);
+    S.a.fillStyle = rgb([176, 178, 176]); S.a.fillRect(x, y, s, 2); S.a.fillRect(x, y + s - 2, s, 2); S.a.fillRect(x, y, 2, s); S.a.fillRect(x + s - 2, y, 2, s);
+    S.a.fillStyle = 'rgba(0,0,0,0.35)'; S.a.fillRect(x - 6, y - 6, s + 12, 5);
+    S.depth(x - 6, y - 6, s + 12, s + 12, 70); S.depth(x, y, s, s, 25);
+    if (rng() < 0.35) S.light(x, y, s, s, PAL.lit, 0.75);
+  }
+  return S.done(2.0);
+}
+/* diamond brick lattice screen (花格墙): bricks laid on the diagonal, the openings are see-through (alpha). tile = 1.6 m x 1.6 m */
+function texLattice(seed) {
+  const rng = mulberry32(seed), N = 256, c = makeCanvas(N, N), x = c.getContext('2d'), n = 5, step = N / n;
+  x.lineCap = 'butt';
+  for (const dir of [1, -1]) for (let k = -n; k <= 2 * n; k++) {
+    x.strokeStyle = rgb(shade(PAL.brick, (rng() - 0.5) * 0.18)); x.lineWidth = 15;
+    x.beginPath(); x.moveTo(k * step, 0); x.lineTo(k * step + dir * N, N); x.stroke();
+  }
+  // mortar joints along the bars
+  x.strokeStyle = 'rgba(70,40,30,0.35)'; x.lineWidth = 1.2;
+  for (const dir of [1, -1]) for (let k = -n; k <= 2 * n; k++) { x.beginPath(); x.moveTo(k * step, 0); x.lineTo(k * step + dir * N, N); x.stroke(); }
+  return toTex(c);
+}
 /* clock-tower shaft: a row of four small openings per 2.6 m course. tile = 8 m x 2.6 m */
 function texTower(seed) {
   const rng = mulberry32(seed), S = facadeSet(512, 168);
@@ -313,10 +343,26 @@ function texTower(seed) {
   return S.done(1.6);
 }
 
-/* gymnasium: brick base, band of tall fins above. tile = 4 bays (1.6 m) x full height */
+/* smooth terracotta rain-screen panels in staggered courses with thin dark joints (the 体育中心 halls; DJI_20261130 0045, 0049) */
+const TERRA = [184, 112, 84];
+function paintTerra(ctx, x, y, w, h, rng, ph, pw) {
+  ctx.fillStyle = rgb(TERRA); ctx.fillRect(x, y, w, h);
+  for (let yy = y, r = 0; yy < y + h; yy += ph, r++) for (let xx = x - ((r & 1) ? pw / 2 : 0); xx < x + w; xx += pw) {
+    ctx.fillStyle = rgb(shade(TERRA, (rng() - 0.5) * 0.08)); ctx.fillRect(Math.max(x, xx) + 1, yy + 1, Math.min(pw, x + w - xx) - 2, ph - 2);
+  }
+  ctx.fillStyle = 'rgba(70,36,24,0.35)';
+  for (let yy = y; yy < y + h; yy += ph) ctx.fillRect(x, yy, w, 1);
+}
+function texTerra(seed) {
+  const rng = mulberry32(seed), S = facadeSet(256, 256);
+  paintTerra(S.a, 0, 0, 256, 256, rng, 32, 128);
+  for (let k = 0; k < 6; k++) { S.a.fillStyle = 'rgba(60,30,20,' + (0.02 + rng() * 0.04) + ')'; S.a.fillRect(rng() * 256, 0, 10 + rng() * 30, 256); }
+  return S.done(0.6);
+}
+/* gymnasium: terracotta-panel base, band of tall fins above. tile = 4 bays (1.6 m) x full height */
 function texGym(seed) {
   const rng = mulberry32(seed), S = facadeSet(512, 512), bay = 128;
-  paintBrick(S.a, 0, 0, 512, 512, PAL.brick, rng, 16, 4, 0.14);
+  paintTerra(S.a, 0, 0, 512, 512, rng, 16, 96);
   const y0 = 44, hh = 228;                                  // fin band (upper part)
   S.a.fillStyle = rgb([40, 44, 52]); S.a.fillRect(0, y0, 512, hh); S.depth(0, y0, 512, hh, 30);
   S.light(0, y0 + 10, 512, hh - 10, PAL.lit, 0.5);
@@ -443,36 +489,36 @@ function texWaterNormal() {
 const FONT_SERIF = '"Noto Serif SC","Songti SC","STSong","SimSun","Source Han Serif SC",serif';
 const FONT_SANS = '"PingFang SC","HarmonyOS Sans SC","MiSans","Microsoft YaHei","Noto Sans CJK SC","Noto Sans SC",sans-serif';
 
-/* the tower's emblem panels (2024 DJI_0381 / DJI_0374): warm pale-stone square with a darker terracotta-bronze
-   recessed medallion backing the crisp stone relief ring, geometric seal glyph and "1952" beneath it. */
-const TOWER_STONE = [226, 206, 194];
+/* the tower's emblem panels (DJI_0140 2023-12 close fly-round): a square of pale pink stone carrying, in low relief of the same
+   stone, a thin ring around the school's seal glyph (an upturned bowl, a framed block, a cross-bar, nested arches with flared
+   feet) and "1952" — no dark medallion behind it; the relief reads by its lit upper edges and soft shadows */
+const TOWER_STONE = [228, 202, 190];
 const TOWER_DIAL = [238, 232, 224];
 function drawEmblem(c) {
   const x = c.getContext('2d'), W = c.width, base = TOWER_STONE, u = W / 100;
   x.fillStyle = rgb(base); x.fillRect(0, 0, W, W);
-  x.strokeStyle = rgba(shade(base, -0.32), 0.92); x.lineWidth = W * 0.02; x.strokeRect(W * 0.02, W * 0.02, W * 0.96, W * 0.96);
-  // darker recessed bronze-terracotta medallion circle so the carved stone seal pops cleanly from across the lawn
-  const g = x.createRadialGradient(48 * u, 46 * u, 6 * u, 50 * u, 50 * u, 42 * u);
-  g.addColorStop(0, rgb([154, 96, 76])); g.addColorStop(1, rgb([124, 74, 58]));
-  x.fillStyle = g; x.beginPath(); x.arc(50 * u, 50 * u, 41.5 * u, 0, TAU); x.fill();
+  const r = mulberry32(7);
+  for (let k = 0; k < 900; k++) { x.fillStyle = rgba(shade(base, (r() - 0.5) * 0.12), 0.35); x.fillRect(r() * W, r() * W, 1 + r() * 2, 1 + r() * 2); }
+  x.strokeStyle = rgba(shade(base, -0.22), 0.7); x.lineWidth = W * 0.012; x.strokeRect(W * 0.012, W * 0.012, W * 0.976, W * 0.976);
   const glyph = col => {
     x.strokeStyle = col; x.fillStyle = col; x.lineJoin = 'miter'; x.lineCap = 'butt';
-    x.lineWidth = 3.6 * u; x.beginPath(); x.arc(50 * u, 50 * u, 41 * u, 0, TAU); x.stroke();
-    x.lineWidth = 4.4 * u;
+    x.lineWidth = 2.4 * u; x.beginPath(); x.arc(50 * u, 51 * u, 44 * u, 0, TAU); x.stroke();                   // thin ring
+    x.beginPath(); x.moveTo(23 * u, 18 * u); x.quadraticCurveTo(50 * u, 46 * u, 77 * u, 18 * u);                 // upturned bowl (crescent)
+    x.quadraticCurveTo(50 * u, 33 * u, 23 * u, 18 * u); x.fill();
+    x.lineWidth = 4.6 * u;
     const pl = pts => { x.beginPath(); pts.forEach((p, i) => i ? x.lineTo(p[0] * u, p[1] * u) : x.moveTo(p[0] * u, p[1] * u)); x.stroke(); };
-    pl([[25, 21], [37, 33], [63, 33], [75, 21]]);                                  // bowl on top
-    pl([[31, 21], [69, 21]]);
-    x.strokeRect(32 * u, 38 * u, 36 * u, 13 * u); pl([[50, 38], [50, 51]]);           // two squares
-    pl([[24, 56], [76, 56]]);
-    pl([[30, 77], [30, 61], [70, 61], [70, 77]]);                                  // nested arches below
-    pl([[39, 77], [39, 67], [61, 67], [61, 77]]);
-    pl([[50, 67], [50, 74]]);
-    x.font = '700 ' + (8.8 * u) + 'px ' + FONT_SERIF; x.textAlign = 'center'; x.textBaseline = 'middle';
-    x.fillText('1952', 50 * u, 85 * u);
+    pl([[33, 53], [33, 37.5], [67, 37.5], [67, 53]]);                                 // frame
+    x.strokeRect(42 * u, 42 * u, 16 * u, 7.5 * u);                                    // framed block
+    pl([[22, 57.5], [78, 57.5]]);                                                     // cross-bar
+    pl([[21, 79], [29.5, 79], [29.5, 63], [70.5, 63], [70.5, 79], [79, 79]]);         // outer arch with flared feet
+    pl([[38.5, 79], [38.5, 69.5], [61.5, 69.5], [61.5, 79]]);                         // inner arch
+    pl([[50, 69.5], [50, 76]]);
+    x.font = '700 ' + (6.6 * u) + 'px ' + FONT_SERIF; x.textAlign = 'center'; x.textBaseline = 'middle';
+    x.fillText('1952', 50 * u, 87.5 * u);
   };
-  x.save(); x.translate(1.2 * u, 1.4 * u); glyph('rgba(46,24,18,0.68)'); x.restore();              // crisp cast shadow
-  x.save(); x.translate(-0.5 * u, -0.6 * u); glyph('rgba(255,246,238,0.85)'); x.restore();         // lit upper rim
-  glyph(rgb([238, 224, 212]));
+  x.save(); x.translate(1.1 * u, 1.2 * u); glyph('rgba(122,82,68,0.42)'); x.restore();                // soft relief shadow
+  x.save(); x.translate(-0.5 * u, -0.55 * u); glyph('rgba(255,242,234,0.9)'); x.restore();           // lit upper edges
+  glyph(rgb(shade(base, 0.02)));
 }
 /* clock dial matching the real tower (DJI_0373 / DJI_0374): crisp pale ivory-stone square, carved double rings, 12 dark-framed sage glass hour bars */
 function drawClockDial(c) {
@@ -503,6 +549,17 @@ function drawClockDial(c) {
     x.fillStyle = g; x.fillRect(-hw, y0, hw * 2, hl);
     x.fillStyle = 'rgba(42,54,46,0.26)';
     for (let k = 1; k < 5; k++) x.fillRect(-hw, y0 + hl * k / 5, hw * 2, Math.max(1, W * 0.003));
+    x.restore();
+  }
+}
+/* night glow of the dial: only the 12 hour bars light up (the stone face stays dark; the hands glow through their own material) */
+function drawClockGlow(c) {
+  const x = c.getContext('2d'), W = c.width, cx = W / 2, cy = W / 2, R = W * 0.44;
+  x.fillStyle = '#000'; x.fillRect(0, 0, W, W);
+  for (let i = 0; i < 12; i++) {
+    const q = (i % 3 === 0), hw = W * (q ? 0.032 : 0.022), y0 = -R * 0.945, hl = R * 0.27;
+    x.save(); x.translate(cx, cy); x.rotate(i * TAU / 12);
+    x.fillStyle = rgb([252, 238, 204]); x.fillRect(-hw, y0, hw * 2, hl);
     x.restore();
   }
 }
