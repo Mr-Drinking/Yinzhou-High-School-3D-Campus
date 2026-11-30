@@ -4,6 +4,7 @@
 const BOXES = [];
 const STYLES = {
   fin: { bay: 1.45, fh: 3.9, tb: 4, tf: 2 },
+  corr: { bay: 3.6, fh: 3.9, tb: 2, tf: 2 },
   dorm: { bay: 3.6, fh: 3.3, tb: 2, tf: 2 },
   slit: { bay: 1.25, fh: 3.225, tb: 4, tf: 2 },
   cw: { bay: 6, fh: 6, tb: 1, tf: 1, fixed: true },

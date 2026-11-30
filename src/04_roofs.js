@@ -96,24 +96,12 @@ function buildRoofs(G, rng) {
   // north bar
   strip(-145, -77, -177.2, -174.4, yK); strip(-145, -77, -173.4, -170.6, yK); tray([[-145.2, -173.9], [-76.2, -173.9]], yK);
   ac(-72, -174.8, yK, 2.2, 2, 1.1);
-  // 科艺楼 rooftop green gardens with timber deck paths & open brick pergola beams (DJI_0132@55s & DJI_0044@116s)
+  // 科艺楼 skylight strip along the north corridor roof rim of the south observatory bar (-134.5..-96.0, z -133.9..-132.2;
+  // both recessed 4F green-turf terrace gardens & open colonnade frames now live at their true y=12.15 m terrace floor in 04_campus.js!)
   (function () {
-    const turfC = C([86, 134, 68]), deckC = C([116, 76, 62]), bk = C(shade(PAL.brick, -0.02)), cap = C(PAL.cap);
     const glFrame = C([62, 66, 70]), glPane = C([158, 178, 184]);
-    // 1) South observatory bar west half (-134.5..-96.0, DJI_0136 d136_05/06): sunken green roof terrace + wooden deck + 2 brick cross-beams + glass skylight strip
-    G.misc.top(-134.5, -132.2, -96.0, -124.2, yK + 0.04, 1, 1, turfC);
-    G.misc.top(-131.0, -129.6, -116.0, -127.0, yK + 0.08, 1, 1, deckC);
-    G.misc.top(-116.0, -131.0, -101.0, -128.4, yK + 0.08, 1, 1, deckC);
-    for (const x of [-134.5, -121.7, -108.8, -96.0]) G.misc.box(x - 0.30, yK + 0.85, -132.4, x + 0.30, H4, -123.5, bk, cap, false);
-    G.misc.box(-134.5, yK + 0.85, -124.2, -96.0, H4, -123.5, bk, cap, false);
-    // narrow skylight corridor along the north rim of the observatory bar (-134.5..-96.0, z -134.0..-132.2)
     G.misc.box(-134.5, yK, -133.9, -96.0, yK + 0.55, -132.2, glFrame, glPane, false);
     for (let x = -134.0; x <= -96.5; x += 2.2) G.misc.box(x - 0.08, yK + 0.55, -133.9, x + 0.08, yK + 0.65, -132.2, glFrame, glFrame, false);
-    // 2) East wing behind 演播厅 (-73.2..-63.2, z -166.5..-134.8): green planted terrace + stepped timber deck + open brick cross-beams
-    G.misc.top(-73.0, -166.5, -63.4, -134.8, yK + 0.04, 1, 1, turfC);
-    G.misc.top(-71.2, -163.0, -68.4, -148.0, yK + 0.08, 1, 1, deckC);
-    G.misc.top(-69.0, -150.0, -66.2, -138.0, yK + 0.08, 1, 1, deckC);
-    for (let z = -166.0; z <= -135.5; z += 6.1) G.misc.box(-73.6, yK + 0.85, z - 0.28, -62.8, H4, z + 0.28, bk, cap, false);
   })();
   // 行政楼 (-2.2 m): one pipe run with short branches
   tray([[-87, 9.4], [-42, 9.4]], H3 - 1.1, 0.24);

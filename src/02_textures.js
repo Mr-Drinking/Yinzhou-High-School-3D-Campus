@@ -98,43 +98,100 @@ function texFin(seed, litRatio) {
   return S.done(2.6);
 }
 
-/* dormitories: balcony grid. tile = 2 rooms x 2 floors */
-function texDorm(seed, litRatio) {
-  const rng = mulberry32(seed), S = facadeSet(512, 512), bay = 256, fl = 256, sp = 84, pier = 30;
-  const cloth = [[224, 92, 80], [240, 240, 236], [70, 110, 190], [246, 200, 80], [60, 60, 70], [140, 190, 150], [236, 150, 170]];
+/* recessed classroom corridor interior wall (sits 2.4-2.8 m inside real 3D open corridors on Teaching 1-4, Lab & Keyi).
+   tile = 2 bays (7.2 m) x 2 floors (7.8 m): warm pale plaster dado + wide corridor transom windows + wooden classroom doors */
+function texCorrIn(seed, litRatio) {
+  const rng = mulberry32(seed), S = facadeSet(512, 512), bay = 256, fl = 256;
   for (let f = 0; f < 2; f++) {
-    const y0 = S.H - (f + 1) * fl, hw = fl - sp;
-    paintBrick(S.a, 0, y0, S.W, fl, PAL.brick, rng, 16, 4, 0.14);
+    const y0 = S.H - (f + 1) * fl;
+    // warm pale off-white corridor interior plaster (distinct from outer red brick, glows warmly under corridor soffit)
+    S.a.fillStyle = rgb([206, 198, 188]); S.a.fillRect(0, y0, S.W, fl);
+    S.a.fillStyle = rgb([182, 174, 164]); S.a.fillRect(0, y0 + fl - 84, S.W, 84); // lower corridor wainscot dado
+    S.a.fillStyle = rgb([128, 118, 110]); S.a.fillRect(0, y0 + fl - 12, S.W, 12); // skirting baseboard
+    S.a.fillStyle = 'rgba(0,0,0,0.12)'; S.a.fillRect(0, y0 + fl - 85, S.W, 3);
     for (let b = 0; b < 2; b++) {
-      const gx = b * bay + pier / 2, gw = bay - pier;
-      S.a.fillStyle = rgb([44, 40, 40]); S.a.fillRect(gx, y0, gw, hw);            // balcony recess
-      S.depth(gx, y0, gw, hw, 20);
-      // back wall with door + window
-      S.a.fillStyle = rgb([92, 70, 62]); S.a.fillRect(gx + 6, y0 + 30, gw - 12, hw - 30);
-      paintGlass(S.a, gx + gw * 0.12, y0 + 44, gw * 0.34, hw - 44, rng, -0.1);
-      paintGlass(S.a, gx + gw * 0.56, y0 + 44, gw * 0.3, hw * 0.5, rng, -0.1);
-      // clothes rail
-      const n = 2 + (rng() * 5 | 0);
-      for (let k = 0; k < n; k++) {
-        const cw = 10 + rng() * 14, ch = 22 + rng() * 26, cx = gx + 14 + rng() * (gw - 40);
-        S.a.fillStyle = rgb(shade(cloth[rng() * cloth.length | 0], -0.18)); S.a.fillRect(cx, y0 + 16, cw, ch);
+      const bx = b * bay, lit = rng() < litRatio, warm = rng() < 0.88 ? PAL.lit : PAL.litCool;
+      const hasDoor = ((b + f) & 1) === 0;
+      // classroom corridor high transom windows
+      const wx0 = hasDoor ? bx + 98 : bx + 18, wx1 = bx + bay - 18, wy = y0 + 38, wh = 128;
+      paintGlass(S.a, wx0, wy, wx1 - wx0, wh, rng, 0.04);
+      S.depth(wx0, wy, wx1 - wx0, wh, 55);
+      S.a.fillStyle = rgb([66, 70, 76]);
+      S.a.fillRect(wx0 - 4, wy - 4, wx1 - wx0 + 8, 5); S.a.fillRect(wx0 - 4, wy + wh, wx1 - wx0 + 8, 6);
+      const nw = hasDoor ? 2 : 3;
+      for (let k = 0; k <= nw; k++) S.a.fillRect(lerp(wx0, wx1, k / nw) - 2, wy, 4, wh);
+      S.a.fillRect(wx0, wy + wh * 0.34, wx1 - wx0, 3);
+      if (lit) {
+        S.light(wx0 + 2, wy + 2, wx1 - wx0 - 4, wh - 4, warm, 0.72 + rng() * 0.24);
+        for (let k = 0; k <= nw; k++) { S.e.fillStyle = 'rgba(0,0,0,0.45)'; S.e.fillRect(lerp(wx0, wx1, k / nw) - 2, wy, 4, wh); }
       }
-      // AC unit
-      S.a.fillStyle = rgb([206, 206, 200]); S.a.fillRect(gx + gw - 46, y0 + hw - 34, 34, 28);
-      S.a.fillStyle = 'rgba(0,0,0,0.25)'; S.a.fillRect(gx + gw - 40, y0 + hw - 28, 22, 16);
-      let g = S.a.createLinearGradient(0, y0, 0, y0 + 60); g.addColorStop(0, 'rgba(0,0,0,0.7)'); g.addColorStop(1, 'rgba(0,0,0,0)');
-      S.a.fillStyle = g; S.a.fillRect(gx, y0, gw, 60);
-      if (rng() < litRatio) {
-        const w = rng() < 0.7 ? PAL.lit : PAL.litCool, o = 0.6 + rng() * 0.4;
-        S.light(gx + gw * 0.12, y0 + 44, gw * 0.34, hw - 44, w, o); S.light(gx + gw * 0.56, y0 + 44, gw * 0.3, hw * 0.5, w, o);
-        S.light(gx + 6, y0 + 30, gw - 12, hw - 30, w, 0.12);
+      // wooden classroom door with upper glass vision pane
+      if (hasDoor) {
+        const dx = bx + 18, dw = 68, dy = y0 + 86, dh = fl - 96;
+        S.a.fillStyle = rgb([58, 50, 44]); S.a.fillRect(dx - 4, dy - 4, dw + 8, dh + 4);
+        S.a.fillStyle = rgb(shade([148, 96, 54], (rng() - 0.5) * 0.14)); S.a.fillRect(dx, dy, dw, dh);
+        S.depth(dx, dy, dw, dh, 90);
+        paintGlass(S.a, dx + 14, dy + 14, dw - 28, 46, rng, 0.05);
+        if (lit) S.light(dx + 14, dy + 14, dw - 28, 46, warm, 0.65);
+        // narrow transom pane above door
+        paintGlass(S.a, dx, y0 + 38, dw, 38, rng, 0.04);
+        if (lit) S.light(dx, y0 + 38, dw, 38, warm, 0.65);
       }
     }
-    // balcony front (brick parapet) with a slim top rail
-    S.a.fillStyle = rgba([226, 214, 204], 0.55); S.a.fillRect(0, y0 + hw, S.W, 4);
-    S.a.fillStyle = 'rgba(0,0,0,0.25)'; S.a.fillRect(0, y0 + hw + 4, S.W, 3);
+    // soft ceiling soffit ambient occlusion along top of each corridor floor
+    const g = S.a.createLinearGradient(0, y0, 0, y0 + 54);
+    g.addColorStop(0, 'rgba(0,0,0,0.52)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+    S.a.fillStyle = g; S.a.fillRect(0, y0, S.W, 54);
   }
-  return S.done(2.4);
+  return S.done(1.6);
+}
+
+/* dormitories: recessed balcony back wall (sits 1.65 m inside real 3D brick party walls, slabs & balustrades).
+   tile = 2 rooms (7.2 m) x 2 floors (6.6 m): warm pale balcony plaster + full-height sliding glass balcony door + room window */
+function texDorm(seed, litRatio) {
+  const rng = mulberry32(seed), S = facadeSet(512, 512), bay = 256, fl = 256;
+  for (let f = 0; f < 2; f++) {
+    const y0 = S.H - (f + 1) * fl;
+    // warm pale plastered interior balcony wall (contrasts crisply inside the 3D red-brick balcony alcoves)
+    S.a.fillStyle = rgb([198, 184, 172]); S.a.fillRect(0, y0, S.W, fl);
+    S.a.fillStyle = rgb([174, 158, 146]); S.a.fillRect(0, y0 + fl - 26, S.W, 26); // tiled balcony plinth
+    for (let b = 0; b < 2; b++) {
+      const bx = b * bay, lit = rng() < litRatio, warm = rng() < 0.72 ? PAL.lit : PAL.litCool;
+      // subtle dark seam behind 3D brick party wall lines
+      S.a.fillStyle = 'rgba(40,26,22,0.34)'; S.a.fillRect(bx, y0, 14, fl); S.a.fillRect(bx + bay - 14, y0, 14, fl);
+      // full-height sliding glass balcony door (left half of room bay)
+      const dx = bx + 28, dw = 104, dy = y0 + 34, dh = fl - 46;
+      S.a.fillStyle = rgb([64, 68, 74]); S.a.fillRect(dx - 4, dy - 4, dw + 8, dh + 4);
+      paintGlass(S.a, dx, dy, dw, dh, rng, -0.06); S.depth(dx, dy, dw, dh, 45);
+      // paired dorm window (right half of room bay)
+      const wx = bx + 146, ww = 84, wy = y0 + 38, wh = 128;
+      S.a.fillStyle = rgb([64, 68, 74]); S.a.fillRect(wx - 4, wy - 4, ww + 8, wh + 8);
+      paintGlass(S.a, wx, wy, ww, wh, rng, -0.06); S.depth(wx, wy, ww, wh, 45);
+      // occasional light curtains inside door/window
+      if (rng() < 0.45) {
+        S.a.fillStyle = rgba([220, 212, 198], 0.48);
+        S.a.fillRect(dx, dy, dw * (0.28 + rng() * 0.35), dh);
+        S.a.fillRect(wx + ww * 0.55, wy, ww * 0.45, wh);
+      }
+      // crisp aluminium door & window mullions
+      S.a.fillStyle = rgb([188, 192, 196]);
+      S.a.fillRect(dx + dw / 2 - 2, dy, 4, dh); S.a.fillRect(dx, dy + dh * 0.24, dw, 3);
+      S.a.fillRect(wx + ww / 2 - 2, wy, 4, wh); S.a.fillRect(wx, wy + wh * 0.34, ww, 3);
+      if (lit) {
+        const o = 0.65 + rng() * 0.35;
+        S.light(dx + 3, dy + 3, dw - 6, dh - 6, warm, o);
+        S.light(wx + 3, wy + 3, ww - 6, wh - 6, warm, o);
+        S.e.fillStyle = 'rgba(0,0,0,0.45)';
+        S.e.fillRect(dx + dw / 2 - 2, dy, 4, dh); S.e.fillRect(wx + ww / 2 - 2, wy, 4, wh);
+        S.light(bx + 16, y0 + 28, bay - 32, fl - 38, warm, 0.14); // soft warm bounce on balcony back plaster
+      }
+    }
+    // deep soffit ambient-occlusion shadow under the balcony ceiling slab above
+    const g = S.a.createLinearGradient(0, y0, 0, y0 + 68);
+    g.addColorStop(0, 'rgba(0,0,0,0.62)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+    S.a.fillStyle = g; S.a.fillRect(0, y0, S.W, 68);
+  }
+  return S.done(1.8);
 }
 
 /* library upper floors (as filmed): an even grid of narrow punched windows, four rows above the colonnade.
