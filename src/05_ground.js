@@ -157,7 +157,9 @@ function paintWorld(ctx, level, rng, view) {
     // stone forecourt of the 行政楼 (-2.2 m)
     R(ctx, -58.6, 17.8, -30.5, 30.8, 'rgb(204,200,190)'); ctx.fillStyle = paveDark; for (let x = -58.6; x < -32; x += 4.4) ctx.fillRect(x + 2.2, 17.8, 2.2, 13);
     // recessed stone-bordered parking bays on both sides of the road to 东门 (DJI_0136 d136_15.jpg)
-    for (let k = 0; k < 6; k++) { R(ctx, 282 + k * 5.3, -56.2, 286.2 + k * 5.3, -48.6, 'rgb(168,166,160)'); R(ctx, 282.4 + k * 5.3, -55.7, 285.8 + k * 5.3, -49.1, 'rgb(126,128,132)'); }
+    // grass-paver bays north of the road, between the bleachers cage and the track fence (0048@7–19s)
+    for (let k = 0; k < 3; k++) { R(ctx, 292.8 + k * 5.3, -55.4, 297.0 + k * 5.3, -48.6, 'rgb(188,186,180)'); R(ctx, 293.2 + k * 5.3, -54.9, 296.6 + k * 5.3, -49.1, 'rgb(96,122,78)'); }
+    R(ctx, 276.4, -61.6, 292.2, -52.0, 'rgb(150,154,150)');
     for (let k = 0; k < 5; k++) { R(ctx, 315 + k * 5.0, -38.8, 319.0 + k * 5.0, -32.2, 'rgb(168,166,160)'); R(ctx, 315.4 + k * 5.0, -38.4, 318.6 + k * 5.0, -32.6, 'rgb(126,128,132)'); }
     strokeLine(ctx, [[228, -46], [228, -232]], 6, 'rgb(128,130,134)');
     strokeLine(ctx, [[96.5, -120], [96.5, -238]], 5, 'rgb(128,130,134)');

@@ -495,30 +495,31 @@ const FONT_SANS = '"PingFang SC","HarmonyOS Sans SC","MiSans","Microsoft YaHei",
 const TOWER_STONE = [228, 202, 190];
 const TOWER_DIAL = [238, 232, 224];
 function drawEmblem(c) {
-  const x = c.getContext('2d'), W = c.width, base = TOWER_STONE, u = W / 100;
-  x.fillStyle = rgb(base); x.fillRect(0, 0, W, W);
+  /* the crest on the tower as photographed (DJI_0140@13s/22s): a near-white stone panel carrying a pale rose relief — a thick
+     ring, and inside it a stylised 「甬」: a heavy top stroke whose ends sweep up to points, a box of two square cells, a long
+     cross-bar, two legs splaying out below with an inner inverted V and a short centre stroke, and 「1952」 at the foot */
+  const x = c.getContext('2d'), W = c.width, u = W / 100, panel = [240, 232, 230], relief = [226, 186, 186];
+  x.fillStyle = rgb(panel); x.fillRect(0, 0, W, W);
   const r = mulberry32(7);
-  for (let k = 0; k < 900; k++) { x.fillStyle = rgba(shade(base, (r() - 0.5) * 0.12), 0.35); x.fillRect(r() * W, r() * W, 1 + r() * 2, 1 + r() * 2); }
-  x.strokeStyle = rgba(shade(base, -0.22), 0.7); x.lineWidth = W * 0.012; x.strokeRect(W * 0.012, W * 0.012, W * 0.976, W * 0.976);
+  for (let k = 0; k < 900; k++) { x.fillStyle = rgba(shade(panel, (r() - 0.5) * 0.08), 0.35); x.fillRect(r() * W, r() * W, 1 + r() * 2, 1 + r() * 2); }
+  x.strokeStyle = rgba(shade(panel, -0.2), 0.6); x.lineWidth = W * 0.01; x.strokeRect(W * 0.01, W * 0.01, W * 0.98, W * 0.98);
+  const poly = pts => { x.beginPath(); pts.forEach((p, i) => i ? x.lineTo(p[0] * u, p[1] * u) : x.moveTo(p[0] * u, p[1] * u)); x.closePath(); };
   const glyph = col => {
     x.strokeStyle = col; x.fillStyle = col; x.lineJoin = 'miter'; x.lineCap = 'butt';
-    x.lineWidth = 2.4 * u; x.beginPath(); x.arc(50 * u, 51 * u, 44 * u, 0, TAU); x.stroke();                   // thin ring
-    x.beginPath(); x.moveTo(23 * u, 18 * u); x.quadraticCurveTo(50 * u, 46 * u, 77 * u, 18 * u);                 // upturned bowl (crescent)
-    x.quadraticCurveTo(50 * u, 33 * u, 23 * u, 18 * u); x.fill();
-    x.lineWidth = 4.6 * u;
-    const pl = pts => { x.beginPath(); pts.forEach((p, i) => i ? x.lineTo(p[0] * u, p[1] * u) : x.moveTo(p[0] * u, p[1] * u)); x.stroke(); };
-    pl([[33, 53], [33, 37.5], [67, 37.5], [67, 53]]);                                 // frame
-    x.strokeRect(42 * u, 42 * u, 16 * u, 7.5 * u);                                    // framed block
-    pl([[22, 57.5], [78, 57.5]]);                                                     // cross-bar
-    pl([[21, 79], [29.5, 79], [29.5, 63], [70.5, 63], [70.5, 79], [79, 79]]);         // outer arch with flared feet
-    pl([[38.5, 79], [38.5, 69.5], [61.5, 69.5], [61.5, 79]]);                         // inner arch
-    pl([[50, 69.5], [50, 76]]);
-    x.font = '700 ' + (6.6 * u) + 'px ' + FONT_SERIF; x.textAlign = 'center'; x.textBaseline = 'middle';
-    x.fillText('1952', 50 * u, 87.5 * u);
+    x.lineWidth = 4.6 * u; x.beginPath(); x.arc(50 * u, 51 * u, 43 * u, 0, TAU); x.stroke();                   // the ring
+    poly([[17, 21], [21, 18.5], [28, 29.5], [72, 29.5], [80, 15.5], [84, 18], [76, 36.5], [24, 36.5]]); x.fill();   // top stroke, ends swept up
+    x.beginPath(); x.rect(30 * u, 40 * u, 40 * u, 19 * u); x.rect(36 * u, 45 * u, 11.5 * u, 9 * u); x.rect(52.5 * u, 45 * u, 11.5 * u, 9 * u); x.fill('evenodd');  // box of two cells
+    x.fillRect(21 * u, 61.5 * u, 58 * u, 6 * u);                                                                 // cross-bar
+    poly([[30, 67.5], [35.5, 67.5], [31.5, 83], [25, 83]]); x.fill();                                           // legs splaying out
+    poly([[64.5, 67.5], [70, 67.5], [75, 83], [68.5, 83]]); x.fill();
+    x.fillRect(47.6 * u, 67.5 * u, 4.8 * u, 7 * u);                                                             // centre stroke
+    x.lineWidth = 4.4 * u; x.beginPath(); x.moveTo(37.5 * u, 83 * u); x.lineTo(50 * u, 73.5 * u); x.lineTo(62.5 * u, 83 * u); x.stroke();   // inner inverted V
+    x.font = '700 ' + (6 * u) + 'px ' + FONT_SERIF; x.textAlign = 'center'; x.textBaseline = 'middle';
+    x.fillText('1952', 50 * u, 89.5 * u);
   };
-  x.save(); x.translate(1.1 * u, 1.2 * u); glyph('rgba(122,82,68,0.42)'); x.restore();                // soft relief shadow
-  x.save(); x.translate(-0.5 * u, -0.55 * u); glyph('rgba(255,242,234,0.9)'); x.restore();           // lit upper edges
-  glyph(rgb(shade(base, 0.02)));
+  x.save(); x.translate(1.2 * u, 1.4 * u); glyph('rgba(140,96,92,0.5)'); x.restore();                  // relief shadow
+  x.save(); x.translate(-0.45 * u, -0.5 * u); glyph('rgba(255,248,246,0.9)'); x.restore();           // lit upper edges
+  glyph(rgb(relief));
 }
 /* clock dial matching the real tower (DJI_0373 / DJI_0374): crisp pale ivory-stone square, carved double rings, 12 dark-framed sage glass hour bars */
 function drawClockDial(c) {
