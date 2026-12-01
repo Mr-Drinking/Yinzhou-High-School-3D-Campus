@@ -9,7 +9,7 @@ from playwright.sync_api import sync_playwright
 HERE = os.path.dirname(os.path.abspath(__file__))
 SCR = os.path.dirname(HERE)
 VIEWS = {
-    'home': {'t': [44, 0, -69.4], 'd': 294.7, 'az': 0.0243, 'el': 0.4071, 'fov': 46.3},
+    'home': {'t': [-1, 4, 22], 'd': 162, 'az': 0, 'el': 0.42, 'fov': 44},
     'wide': {'t': [120, 0, -130], 'd': 900, 'az': 0.5, 'el': 0.7},
     'top': {'t': [120, 0, -130], 'd': 1000, 'az': 0.0, 'el': 1.5},
     'gate': {'t': [0, 8, 41.2], 'd': 150, 'az': -0.18, 'el': 0.3},

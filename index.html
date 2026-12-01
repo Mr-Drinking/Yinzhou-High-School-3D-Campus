@@ -1228,43 +1228,56 @@ function defineCampus() {
   box(43, -63.5, 104, -60.9, H5, { base: H5 - 1.3, wall: 'bplain', roof: 'dark', parapet: 1.1 });        // T4 north open-corridor roof overhang
   box(43, -60.9, 104, -51.5, H5, { id: 'T4', base: 4.4, fh: 3.8, vbase: 0.6, sides: { n: 'corr', s: 'fin' } }); // T4 five floors, OPEN 1F arcade + recessed north corridor wall
   box(104, -63.5, 115, -51.5, H5, { base: 4.4 });                      // its east end (ground floor: a crossroads of corridors, buildSpecials)
-  box(104, -51.5, 108, -49.2, H4, { wall: 'brick' });                  // east spine, four floors: a pier with the east-end corridor's way through,
-  box(111.4, -51.5, 115, -49.2, H4, { wall: 'brick' });
-  box(108, -51.5, 111.4, -49.2, H4, { base: 3.6, wall: 'brick' });
+  box(104, -51.5, 107.2, -49.2, H4, { wall: 'brick' });                 // east spine, four floors: wide open east-end corridor pass-through (107.2..112.2)
+  box(112.2, -51.5, 115, -49.2, H4, { wall: 'brick' });
+  box(107.2, -51.5, 112.2, -49.2, H4, { base: 4.4, wall: 'brick' });
   box(104, -49.2, 115, -33.8, H4, { base: 4.4 });                      //   the bridge over the campus road (aligned with the road bridge),
-  box(104, -33.8, 115, -26.3, H4, { base: 4.4, sides: { e: 'fin' } });   //   north of T3: open underneath like the road span (MC east elevation)
-  box(104, -26.3, 115, -15.3, H4, { sides: { e: 'bplain' } });         //   T3 east stairwell end (small square windows + 1F door in buildSpecials)
+  box(104, -33.8, 115, -26.3, H4, { base: 4.4, sides: { e: 'fin' } });   //   north of T3: wide 11 m open piloti underneath (d2_0003@60–75s)
+  box(104, -26.3, 109.5, -15.3, H4, { base: 4.4, sides: { w: 'bplain' } }); //   T3 wide east 1F corridor underpass (5.5 m clear!)
+  box(109.5, -26.3, 115, -15.3, H4, { sides: { e: 'bplain' } });         //   T3 east stairwell block (5.5 m wide)
   box(104, -15.3, 106.4, 10.2, H4, { base: H4 - 1.3, wall: 'bplain', roof: 'dark', parapet: 1.1 });              // east spine west 2F–4F open courtyard corridor overhang (T3–T2)
-  box(106.4, -15.3, 115, 10.2, H4, { base: 4.4, fh: 3.8, vbase: 0.6, sides: { e: 'fin', w: 'corr' } });          // east spine core (T3–T2 courtyard)
-  box(104, 10.2, 115, 21.2, H4, { sides: { e: 'bplain' } });           //   T2 east stairwell end
+  box(106.4, -15.3, 115, 10.2, H4, { base: 4.4, fh: 3.8, vbase: 0.6, sides: { e: 'fin', w: 'corr' } });          // east spine core (T3–T2 courtyard, wide 11 m open 1F piloti)
+  box(104, 10.2, 109.5, 21.2, H4, { base: 4.4, sides: { w: 'bplain' } }); //   T2 wide east 1F corridor underpass (5.5 m clear!)
+  box(109.5, 10.2, 115, 21.2, H4, { sides: { e: 'bplain' } });           //   T2 east stairwell block
   box(104, 21.2, 106.4, 47.2, H4, { base: H4 - 1.3, wall: 'bplain', roof: 'dark', parapet: 1.1 });               // east spine west 2F–4F open courtyard corridor overhang (T2–T1)
-  box(106.4, 21.2, 115, 47.2, H4, { base: 4.4, fh: 3.8, vbase: 0.6, sides: { e: 'fin', w: 'corr' } });           // east spine core (T2–T1 courtyard)
-  box(104, 47.2, 115, 59.2, H4, { sides: { e: 'bplain' } });           //   T1 east end
+  box(106.4, 21.2, 115, 47.2, H4, { base: 4.4, fh: 3.8, vbase: 0.6, sides: { e: 'fin', w: 'corr' } });           // east spine core (T2–T1 courtyard, wide 11 m open 1F piloti)
+  box(104, 47.2, 109.5, 56.6, H4, { base: 4.4, sides: { w: 'bplain', s: 'corr' } }); //   T1 wide east 1F corridor underpass + recessed 2F–4F balcony back wall
+  box(104, 56.6, 109.5, 59.2, H4, { base: H4 - 1.3, wall: 'bplain', roof: 'dark', parapet: 1.1 });               //   T1 SE 2F–4F open glass-railed balcony bay above 1F portal (d2_0003@26s)
+  box(109.5, 47.2, 115, 61.8, H4, { sides: { e: 'bplain', s: 'bplain', w: 'bplain' } }); //   T1 protruding SE stairwell at south end of east corridor (d2_0003@26s, photos/segate.jpg)
   // West corridor roof slabs only (H4-1.1..H4): unbroken 2F–4F open corridors, road brick arch & wide 1F entrances/steps built in buildSpecials!
   box(43, -51.5, 47, -26.3, H4, { base: H4 - 1.1, wall: 'bplain', roof: 'light', parapet: 0.7 });
   box(43, -2.5, 47, 10.2, H4, { base: H4 - 1.1, wall: 'bplain', roof: 'light', parapet: 0.7 });
   box(43, 34.0, 47, 47.2, H4, { base: H4 - 1.1, wall: 'bplain', roof: 'light', parapet: 0.7 });
-  // 教学楼 3, 2, 1: real 2.6 m deep OPEN 1F–4F south corridors (roof overhang base: H4-1.3; core south face 'corr') vs NORTH classroom walls ('fin' + projecting AC boxes);
-  // west end walls use plain brick so small-hole grids sit ONLY on south 2/3, keeping north 1/3 clean for lettering (photos/teach.jpg)
-  box(43, -26.3, 54, -15.3, H4, { id: 'T3', sides: { w: 'bplain' } });
+  // 教学楼 3, 2, 1: real 2.6 m deep OPEN 1F–4F south corridors connecting straight into both west (43..47) & east (104..109.5) 1F corridors;
+  // west ends (43..47) open at 1F for the continuous north–south 1F west corridor (d2_0002@5–60s); west end walls use plain brick for lettering + small holes
+  box(43, -26.3, 47, -15.3, H4, { id: 'T3', base: 4.2, sides: { w: 'bplain' } });
+  box(47, -26.3, 54, -17.9, H4, { sides: { w: 'bplain' } });
+  box(47, -17.9, 54, -15.3, H4, { base: 4.2, sides: { w: 'bplain' } });  //   open 1F south corridor continues west to meet 1F west corridor!
   box(54, -26.3, 104, -17.9, H4, { fh: 3.8, vbase: 0.4, sides: { s: 'corr', n: 'fin' } });
   box(54, -17.9, 104, -15.3, H4, { base: H4 - 1.3, wall: 'bplain', roof: 'dark', parapet: 1.1 });
-  box(43, 10.2, 54, 21.2, H4, { id: 'T2', sides: { w: 'bplain' } });
+  box(43, 10.2, 47, 21.2, H4, { id: 'T2', base: 4.2, sides: { w: 'bplain' } });
+  box(47, 10.2, 54, 18.6, H4, { sides: { w: 'bplain' } });
+  box(47, 18.6, 54, 21.2, H4, { base: 4.2, sides: { w: 'bplain' } });    //   open 1F south corridor continues west to meet 1F west corridor!
   box(54, 10.2, 104, 18.6, H4, { fh: 3.8, vbase: 0.4, sides: { s: 'corr', n: 'fin' } });
   box(54, 18.6, 104, 21.2, H4, { base: H4 - 1.3, wall: 'bplain', roof: 'dark', parapet: 1.1 });
   box(47, 47.2, 104, 56.6, H4, { id: 'T1', fh: 3.8, vbase: 0.4, sides: { s: 'corr', n: 'fin' } });
   box(47, 56.6, 104, 59.2, H4, { base: H4 - 1.3, wall: 'bplain', roof: 'dark', parapet: 1.1 });
-  // Tall SW stair tower (~1 floor higher than T1; 05_teach_bridges & clean_teach_west) with recessed 1F glazed SW foyer south of the South Gate abutment
-  box(41, 47.2, 47, 54.6, 21.8, { wall: 'brick', sides: { w: 'bplain', s: 'bplain' } });
-  box(41, 54.6, 47, 59.2, 21.8, { base: 4.0, wall: 'brick', sides: { w: 'bplain', s: 'bplain' } });
-  box(41, 57.8, 42.4, 59.2, 4.0, { wall: 'bplain', roof: 'none' });
-  // Courtyard west 4F brick service/stair blocks (FLUSH height H4, tv_d140_15 & hd_0012_libt4):
-  // west faces carry vertical-fin windows (fin), with 2.2 m recessed 1F west entrances + glass canopies at their south ends (-7.8..-3.0 & 28.6..33.4)
+  // Tall protruding SW stair tower (~1 floor higher than T1; photos/gate.jpg, d2_0002@40–91s):
+  // north half (47.2..59.2) bridges over the 1F west corridor (43.2..47.0); south half (59.2..65.6) protrudes 6.4 m south past T1 as the stairwell head
+  box(41, 47.2, 47, 59.2, 21.8, { base: 4.2, wall: 'brick', sides: { w: 'bplain', s: 'bplain' } });
+  box(41, 47.2, 43.2, 59.2, 4.2, { wall: 'bplain', roof: 'none' });
+  box(41, 59.2, 47, 65.6, 21.8, { base: 4.2, wall: 'brick', sides: { w: 'bplain', s: 'bplain', e: 'bplain' } });
+  box(41, 61.6, 47, 65.6, 4.2, { wall: 'bplain', roof: 'none' });        // solid stairwell south mass; 59.2..61.6 opens west to the gate yard & stairwell door (d2_0002@48–55s)
+  // Courtyard west 4F brick service/stair blocks (FLUSH height H4, tv_d140_15, hd_0012_libt4 & d2_0002@5–40s):
+  // 43..47 raised to base 4.2 for the continuous 1F west corridor; zD0..zD1 ALSO open through 47..54 so the west canopy stairs pass right through into the corridor & courtyard!
   for (const [zA, zD0, zD1, zB] of [[-15.3, -7.8, -3.0, -2.5], [21.2, 28.6, 33.4, 34.0]]) {
-    box(45.2, zA, 54, zB, H4, { wall: 'brick', sides: { w: 'bplain' }, roof: 'light', parapet: 1.1 });
-    box(43, zA, 45.2, zD0, H4, { wall: 'bplain', sides: { w: 'fin' }, roof: 'light', parapet: 1.1 });
-    box(43, zD0, 45.2, zD1, H4, { base: 4.0, wall: 'bplain', sides: { w: 'fin' }, roof: 'light', parapet: 1.1 });
-    box(43, zD1, 45.2, zB, H4, { wall: 'bplain', sides: { w: 'bplain' }, roof: 'light', parapet: 1.1 });
+    box(47.0, zA, 54, zD0, H4, { wall: 'brick', sides: { w: 'bplain' }, roof: 'light', parapet: 1.1 });
+    box(47.0, zD0, 54, zD1, H4, { base: 4.2, wall: 'brick', sides: { w: 'bplain' }, roof: 'light', parapet: 1.1 });
+    box(47.0, zD1, 54, zB, H4, { wall: 'brick', sides: { w: 'bplain' }, roof: 'light', parapet: 1.1 });
+    box(45.2, zA, 47.0, zB, H4, { base: 4.2, wall: 'brick', sides: { w: 'bplain' }, roof: 'light', parapet: 1.1 });
+    box(43, zA, 45.2, zD0, H4, { base: 4.2, wall: 'bplain', sides: { w: 'fin' }, roof: 'light', parapet: 1.1 });
+    box(43, zD0, 45.2, zD1, H4, { base: 4.2, wall: 'bplain', sides: { w: 'fin' }, roof: 'light', parapet: 1.1 });
+    box(43, zD1, 45.2, zB, H4, { base: 4.2, wall: 'bplain', sides: { w: 'bplain' }, roof: 'light', parapet: 1.1 });
   }
   // Two-storey brick courtyard pavilions on the east side of all three courtyards (DJI_0132@98s, DJI_0139@3s & MC archive)
   box(85, -34.2, 97, -26.3, 7.6, { wall: 'brick', roof: 'mid', parapet: 0.5 });
@@ -2238,6 +2251,73 @@ function buildSpecials(G, scene, dyn) {
     };
     rail([[x1 - 1.4, zN - 0.15], [x0 - 0.15, zN - 0.15]], 0.12);
     rail([[x0 - 0.15, zN - 0.15], [x0 - 0.15, zS + 0.16], [x1 - 4.4, zS + 0.16]], 0.45);
+  })();
+
+  /* --- South curved underground car park entrance / 南门地库入口 (user satellite & d2_0002@95–105s, d2_0003@5–15s):
+         C-shaped 2-lane grooved concrete ramp sweeping south → east → north-east from the 车入口 driveway down into the woods
+         south of 教学楼 1, bordered by curved terracotta-brick retaining parapets, pale granite copings, stainless tubular guardrails,
+         a yellow-and-black speed bump + drainage grate at the mouth, and the blue P underground garage sign --- */
+  (function () {
+    const s = GARAGE_RAMP_S_SPEC, deep = -3.8, yPar = 0.56, yCap = 0.64, wPar = 0.28;
+    const floorC = C([166, 168, 166]), grooveC = C([132, 134, 134]), laneC = C([222, 222, 214]);
+    const retW = C([162, 114, 100]), retD = C([138, 94, 82]), capT = C([208, 206, 200]), capS = C([172, 170, 164]);
+    const steel = C([208, 212, 216]), dark = C([20, 22, 24]), barY = C([228, 186, 44]), signB = C([34, 86, 152]);
+    const pt = (r, a) => [s.cx + r * Math.cos(a), s.cz + r * Math.sin(a)];
+    const yAt = t => t >= 0.86 ? deep : deep * (t / 0.86);
+    const n = s.n;
+    for (let k = 0; k < n; k++) {
+      const t0 = k / n, t1 = (k + 1) / n, aA = lerp(s.a0, s.a1, t0), aB = lerp(s.a0, s.a1, t1);
+      const yA = yAt(t0), yB = yAt(t1);
+      const oA = pt(s.rOut, aA), oB = pt(s.rOut, aB), iA = pt(s.rIn, aA), iB = pt(s.rIn, aB);
+      const o2A = pt(s.rOut + wPar, aA), o2B = pt(s.rOut + wPar, aB), i2A = pt(s.rIn - wPar, aA), i2B = pt(s.rIn - wPar, aB);
+      // Sloping 2-lane concrete floor + painted centre lane divider + anti-skid ribs
+      G.misc.quad([oA[0], yA, oA[1]], [oB[0], yB, oB[1]], [iB[0], yB, iB[1]], [iA[0], yA, iA[1]], null, floorC);
+      const rMid = (s.rIn + s.rOut) / 2;
+      const m0A = pt(rMid + 0.09, aA), m0B = pt(rMid + 0.09, aB), m1A = pt(rMid - 0.09, aA), m1B = pt(rMid - 0.09, aB);
+      G.misc.quad([m0A[0], yA + 0.02, m0A[1]], [m0B[0], yB + 0.02, m0B[1]], [m1B[0], yB + 0.02, m1B[1]], [m1A[0], yA + 0.02, m1A[1]], null, laneC);
+      if (k % 2 === 1 && k < n - 1) {
+        const aG = lerp(aA, aB, 0.25), yG = lerp(yA, yB, 0.25) + 0.02;
+        const gO0 = pt(s.rOut - 0.15, aA), gO1 = pt(s.rOut - 0.15, aG), gI1 = pt(s.rIn + 0.15, aG), gI0 = pt(s.rIn + 0.15, aA);
+        G.misc.quad([gO0[0], yA + 0.02, gO0[1]], [gO1[0], yG, gO1[1]], [gI1[0], yG, gI1[1]], [gI0[0], yA + 0.02, gI0[1]], null, grooveC);
+      }
+      // Curved retaining walls (inner faces down to ramp floor, outer parapet faces 0..yPar, granite coping tops)
+      G.misc.quad([oB[0], yB, oB[1]], [oA[0], yA, oA[1]], [oA[0], yPar, oA[1]], [oB[0], yPar, oB[1]], null, retW);      // outer wall facing in
+      G.misc.quad([o2A[0], 0, o2A[1]], [o2B[0], 0, o2B[1]], [o2B[0], yPar, o2B[1]], [o2A[0], yPar, o2A[1]], null, retD);// outer parapet lawn side
+      G.misc.quad([o2A[0], yCap, o2A[1]], [o2B[0], yCap, o2B[1]], [oB[0], yCap, oB[1]], [oA[0], yCap, oA[1]], null, capT);
+      G.misc.quad([o2A[0], yPar, o2A[1]], [o2B[0], yPar, o2B[1]], [o2B[0], yCap, o2B[1]], [o2A[0], yCap, o2A[1]], null, capS);
+      G.misc.quad([iA[0], yA, iA[1]], [iB[0], yB, iB[1]], [iB[0], yPar, iB[1]], [iA[0], yPar, iA[1]], null, retW);      // inner wall facing ramp
+      G.misc.quad([i2B[0], 0, i2B[1]], [i2A[0], 0, i2A[1]], [i2A[0], yPar, i2A[1]], [i2B[0], yPar, i2B[1]], null, retD);// inner parapet island side
+      G.misc.quad([iA[0], yCap, iA[1]], [iB[0], yCap, iB[1]], [i2B[0], yCap, i2B[1]], [i2A[0], yCap, i2A[1]], null, capT);
+      G.misc.quad([i2B[0], yPar, i2B[1]], [i2A[0], yPar, i2A[1]], [i2A[0], yCap, i2A[1]], [i2B[0], yCap, i2B[1]], null, capS);
+      // Curved silver stainless-steel tubular guardrails along both outer & inner copings (d2_0002@95–100s, d2_0003@5–10s)
+      for (const rRail of [s.rOut + wPar * 0.5, s.rIn - wPar * 0.5]) {
+        const rA = pt(rRail, aA), rB = pt(rRail, aB);
+        G.misc.cyl(rA[0], rA[1], 0.028, 0.028, yCap, yCap + 0.96, 5, steel, steel);
+        if (k === n - 1) G.misc.cyl(rB[0], rB[1], 0.028, 0.028, yCap, yCap + 0.96, 5, steel, steel);
+        for (const yr of [yCap + 0.14, yCap + 0.54, yCap + 0.96]) G.misc.tube([rA[0], yr, rA[1]], [rB[0], yr, rB[1]], 0.026, 5, steel, false);
+        const rM = pt(rRail, (aA + aB) / 2);
+        G.misc.cyl(rM[0], rM[1], 0.016, 0.016, yCap + 0.14, yCap + 0.96, 4, steel, steel);
+      }
+    }
+    // End wall & dark underground garage portal at bottom east end (a = a1) + top coping & railing across portal head
+    const o1 = pt(s.rOut, s.a1), i1 = pt(s.rIn, s.a1);
+    G.misc.wall(i1[0], i1[1], o1[0], o1[1], deep, yPar, 0, 1, 0, 1, C([172, 170, 164]));
+    const ux = (o1[0] - i1[0]) / (s.rOut - s.rIn), uz = (o1[1] - i1[1]) / (s.rOut - s.rIn);
+    const tx = -uz, tz = ux;                                                                                  // -tangent pointing slightly up-ramp off the end wall
+    const mA = [i1[0] + ux * 0.45 + tx * 0.06, i1[1] + uz * 0.45 + tz * 0.06];
+    const mB = [o1[0] - ux * 0.45 + tx * 0.06, o1[1] - uz * 0.45 + tz * 0.06];
+    G.misc.wall(mA[0], mA[1], mB[0], mB[1], deep, deep + 2.55, 0, 1, 0, 1, dark);
+    G.misc.tube([mA[0], deep + 2.68, mA[1]], [mB[0], deep + 2.68, mB[1]], 0.09, 5, barY, false);              // yellow clearance bar
+    for (const yr of [yCap + 0.5, yCap + 0.96]) G.misc.tube([i1[0], yr, i1[1]], [o1[0], yr, o1[1]], 0.026, 5, steel, false);
+    // Entry threshold details at west mouth (z = 75.8..78.0): yellow-black speed bump, drainage grate, and blue P garage sign (d2_0002@100s)
+    for (let x = 52.8; x < 59.1; x += 0.65) {
+      G.misc.box(x, 0, 75.55, x + 0.34, 0.07, 75.92, barY, barY, false);
+      G.misc.box(x + 0.34, 0, 75.55, Math.min(59.2, x + 0.65), 0.07, 75.92, dark, dark, false);
+    }
+    G.misc.box(52.7, 0.01, 77.65, 59.3, 0.04, 78.02, C([154, 158, 162]), C([192, 196, 200]), false);          // steel drainage trench grate
+    G.misc.cyl(60.6, 76.2, 0.045, 0.045, 0, 2.35, 6, steel, steel);                                           // blue P underground garage sign
+    G.misc.box(60.22, 1.55, 76.16, 60.98, 2.32, 76.24, signB, signB, false);
+    G.misc.box(60.45, 1.82, 76.14, 60.75, 2.18, 76.26, C([242, 244, 246]), C([242, 244, 246]), false);
   })();
 
   /* --- 科艺楼 / 艺术楼 courtyard, asymmetric west wall-vs-corridor, north 3F–4F open corridors & SE projecting entrance porch
@@ -3259,13 +3339,17 @@ function buildSpecials(G, scene, dyn) {
     // East end pier abutting 教学楼 1 stair tower
     G.misc.box(38.2, 0, 48.8, 41.0, yB, 54.5, terraD, terraD, true);
 
-    // 3) West brick guardhouse tucked under the west span (DSC00301 far left)
-    G.bplain.walls(-44.5, 49.0, -34.2, 54.4, 0, 3.85, 4, 4);
-    G.misc.top(-44.5, 49.0, -34.2, 54.4, 3.85, 1, 1, C(PAL.roof));
-    for (let x = -43.4; x <= -38.0; x += 1.05) G.misc.wall(x, 54.44, x + 0.42, 54.44, 0.7, 3.1, 0, 1, 0, 1, darkG); // tall narrow vertical slit windows
-    G.misc.wall(-36.8, 54.44, -35.0, 54.44, 0, 2.55, 0, 1, 0, 1, darkG);                                          // guardhouse entry door
+    // 3) West brick guardhouse on the left side, straddling inside & outside the gate (photos/gate.jpg, DSC00301):
+    //    protrudes ~5.3 m south past the bridge fascia (zS = 55.7) and ~2.8 m north inside the gate (zN = 47.2) across the z = 51.8 fence line
+    G.bplain.walls(-43.8, 44.4, -32.6, 61.0, 0, 4.05, 4, 4);
+    G.misc.box(-44.0, 3.92, 44.2, -32.4, 4.16, 61.2, C([184, 180, 174]), C([212, 208, 200]), false);              // bright pale concrete flat roof & overhang (photos/gate.jpg)
+    for (let x = -42.8; x <= -36.8; x += 1.05) G.misc.wall(x, 61.04, x + 0.42, 61.04, 0.75, 3.2, 0, 1, 0, 1, darkG); // south vertical slit windows (outside gate)
+    G.misc.wall(-35.6, 61.04, -33.6, 61.04, 0, 2.6, 0, 1, 0, 1, darkG);                                           // south entry door
+    G.misc.wall(-32.56, 59.5, -32.56, 53.0, 0.9, 2.9, 0, 1, 0, 1, darkG);                                         // east guard observation window (outside gate)
+    G.misc.wall(-32.56, 50.6, -32.56, 45.8, 0.9, 2.9, 0, 1, 0, 1, darkG);                                         // east guard observation window (inside gate)
+    G.misc.wall(-34.8, 44.36, -41.8, 44.36, 0.85, 2.85, 0, 1, 0, 1, darkG);                                       // north windows facing inside campus
 
-    // 4) East security sentry tent, pedestrian turnstile canopy & SE driveway guard pavilion (DSC00299, DJI_0132)
+    // 4) East security sentry tent, pedestrian turnstile canopy & SE 1-storey flat-roofed house beside 教学楼 1 SW stair tower (photos/gate.jpg, d2_0002@40–91s)
     G.misc.box(17.9, 0, 51.8, 20.8, 2.55, 54.4, navy, navyL, true);                                               // dark-navy sentry booth next to sign pier
     G.misc.wall(18.7, 54.43, 20.0, 54.43, 1.05, 1.95, 0, 1, 0, 1, C([170, 154, 126]));                            // small window on sentry tent
     // arched dark-navy pedestrian entry canopy over student turnstile lanes (x: 24.4..33.4)
@@ -3276,10 +3360,12 @@ function buildSpecials(G, scene, dyn) {
     }
     for (const x of [24.5, 28.9, 33.3]) for (const z of [50.5, 54.3]) G.misc.cyl(x, z, 0.05, 0.05, 0, 2.45, 5, steelD);
     for (let x = 25.4; x <= 32.6; x += 1.4) G.misc.box(x - 0.14, 0, 51.6, x + 0.14, 1.02, 52.8, steel, steel, true); // face-recognition turnstile bollards
-    // SE driveway guardhouse beside 教学楼 1
-    G.bplain.walls(35.8, 57.6, 41.4, 63.2, 0, 3.3, 4, 4);
-    G.misc.box(35.4, 3.25, 57.2, 41.8, 3.55, 63.6, C([96, 98, 104]), C(PAL.roof), false);
-    G.misc.wall(35.76, 58.6, 35.76, 62.2, 0.8, 2.7, 0, 1, 0, 1, darkG);
+    // East 1-storey flat-roofed building extending from under the bridge south to align with T1's protruding SW stair tower + south glass canopy (gate.jpg, d2_0002@91s)
+    G.bplain.walls(35.4, 48.0, 41.0, 65.2, 0, 3.75, 4, 4);
+    G.misc.box(35.2, 3.65, 47.8, 41.0, 3.88, 65.4, C([184, 180, 174]), C([138, 136, 132]), false);
+    G.misc.wall(35.36, 56.5, 35.36, 63.8, 0.85, 2.9, 0, 1, 0, 1, darkG);                                          // west glazing facing plaza
+    G.misc.wall(36.0, 65.24, 40.4, 65.24, 0.2, 3.1, 0, 1, 0, 1, darkG);                                           // south glazed entrance beside 车入口
+    G.misc.box(35.6, 3.55, 65.2, 40.8, 3.72, 67.5, steelD, C([136, 168, 176]), false);                            // cantilevered south glass canopy (d2_0002@91s)
 
     // 5) Continuous silver vertical-picket security fence & electric sliding gates (z = 51.8, DSC00299/301)
     const picketRun = (xa, xb, h) => {
@@ -3287,9 +3373,9 @@ function buildSpecials(G, scene, dyn) {
       for (const y of [0.16, h * 0.52, h - 0.06]) G.misc.box(xa, y, 51.73, xb, y + 0.08, 51.87, steel, steel, false);
       for (const x of [xa, xb]) G.misc.box(x - 0.08, 0, 51.68, x + 0.08, h + 0.12, 51.92, steelD, steelD, true);
     };
-    picketRun(-34.2, -19.3, 2.35);                                                                                // west section
+    picketRun(-32.6, -19.3, 2.35);                                                                                // west section (flush with protruding guardhouse)
     picketRun(-17.5, -2.2, 2.35); picketRun(-2.2, 13.0, 2.35);                                                    // central sliding gates
-    picketRun(20.8, 24.4, 2.35); picketRun(33.4, 38.2, 2.35);                                                     // east pedestrian wings
+    picketRun(20.8, 24.4, 2.35); picketRun(33.4, 35.4, 2.35);                                                     // east pedestrian wings
 
     // 6) 6 brick-edged square tree planters lining the South Plaza walkways (DJI_0132@16s, photos/gate.jpg)
     const soil = C([78, 106, 56]);
@@ -3783,13 +3869,20 @@ function buildSpecials(G, scene, dyn) {
         bballHoop(cx, t, 1); bballHoop(cx, b, -1);                                                     // 16 basketball hoops total
       }
     }
-    // 2 north tennis courts: nets + tall perimeter fencing + dividing lights
+    // 2 north tennis courts: nets + tall perimeter fencing (with central gate to basketball courts per photos/tennisw.jpg) + dividing lights
     courtNet(237.9, 249.8, -196.25, 0.08, 1.04, 1.12, true);
     courtNet(255.7, 267.5, -196.25, 0.08, 1.04, 1.12, true);
-    meshFence([[233.3, -211.2], [271.2, -211.2], [271.2, -180.8], [233.3, -180.8], [233.3, -211.2]], 4.0);
-    // basketball courts perimeter fencing (west roadside, south roadside, short east corners; open on east to west stands)
-    meshFence([[233.3, -180.8], [233.3, -125.8]], 3.8);
-    meshFence([[233.3, -121.4], [233.3, -50.4], [271.2, -50.4], [271.2, -64.0]], 3.8);
+    meshFence([[250.8, -180.8], [233.3, -180.8], [233.3, -211.2], [271.2, -211.2], [271.2, -180.8], [254.6, -180.8]], 4.0);
+    // basketball courts perimeter fencing (user satellite & d1_0048@0–2s): TWO west roadside gates aligned tightly with court aisles
+    // (between Row 1–2 at z -145.0..-142.0 and Row 2–3 at z -113.75..-110.75), continuous south fence stopping at the SE stone walkway gate,
+    // and open on the east side toward the west stands and 南单杠
+    meshFence([[233.3, -180.8], [233.3, -145.0]], 3.8);
+    meshFence([[233.3, -142.0], [233.3, -113.75]], 3.8);
+    meshFence([[233.3, -110.75], [233.3, -50.4], [271.2, -50.4]], 3.8);
+    for (const [za, zb] of [[-145.0, -142.0], [-113.75, -110.75]]) {
+      for (const z of [za, zb]) G.misc.cyl(233.3, z, 0.06, 0.06, 0, 3.8, 6, fPost, fPost);
+      G.misc.tube([233.3, 3.2, za], [233.3, 3.2, zb], 0.05, 5, fPost, false);
+    }
     for (const z of [-203, -196, -189]) floodLight(253.0, z, 8.2);
     for (const z of [-160, -128, -97, -66]) floodLight(233.1, z, 8.5);
     // there are two fitness areas (the user, 2026-12-01). North one, north of the west stand (DJI_0118@44s & 0044): rows of 单杠
@@ -3809,26 +3902,74 @@ function buildSpecials(G, scene, dyn) {
         G.misc.tube([x - 1.5, 1.55, z + dz], [x + 1.5, 1.55, z + dz], 0.03, 4, barSilv, false);
       }
     }
-    // South one, at the south-west corner of the track beside the bleachers cage (DJI_20261130 0051@57–77s, 0048@0–1.5s): two 单杠
-    // (tall blue posts, yellow bars) and a white smart-fitness kiosk on dark green rubber tiles, fenced in, the fenced path to its west
-    G.misc.box(276.4, 0, -61.6, 283.7, 0.06, -52.3, padG, padG, true);
-    for (const xa of [277.4, 280.2]) {
-      const xb = xa + 2.3, hb = 2.6, z = -57.2;
-      for (const x of [xa, xb]) G.misc.cyl(x, z, 0.07, 0.07, 0, hb + 0.08, 8, barBlue, C([220, 60, 54]));
-      G.misc.tube([xa, hb, z], [xb, hb, z], 0.035, 5, barYel2, false);
+    // South one (photos/bars2.jpg, DJI_20261130 0051@58–77s, 0048@0–2s): FOUR north–south 单杠 arranged in two pairs
+    // (east & west columns, each with a lower south bar and higher north bar) flanking a central back-to-back white smart-fitness
+    // terminal on dark-green rubber tiles; open on north, east and west, backed by the south perimeter fence along z = -55.8
+    G.misc.box(276.4, 0, -62.0, 283.4, 0.06, -55.9, padG, padG, true);
+    for (const x of [277.8, 281.8]) {
+      for (const [za, zb, hb] of [[-56.4, -58.65, 2.28], [-59.05, -61.35, 2.58]]) {
+        for (const z of [za, zb]) G.misc.cyl(x, z, 0.065, 0.065, 0, hb + 0.1, 8, barBlue, C([220, 60, 54]));
+        G.misc.tube([x, hb, za], [x, hb, zb], 0.032, 5, barYel2, false);
+      }
     }
-    G.misc.box(282.4, 0, -55.0, 283.2, 2.0, -54.4, C([240, 242, 240]), C([228, 230, 228]), true);                // smart-fitness kiosk
-    G.misc.wall(282.38, -54.45, 282.38, -54.95, 1.0, 1.6, 0, 1, 0, 1, C([30, 36, 44]));
-    meshFence([[276.2, -61.8], [283.8, -61.8]], 3.0);
-    // bleachers cage next to it (0051@53–63s, 0048@0.2s/7s): a tall chain-link cage round a five-tier green steel bleacher facing the track
-    meshFence([[283.8, -52.0], [283.8, -62.4], [286.4, -62.4]], 4.2); meshFence([[289.4, -62.4], [292.2, -62.4], [292.2, -52.0], [283.8, -52.0]], 4.2);
-    for (let k = 0; k < 5; k++) {
-      const y = 0.45 + k * 0.42, za = -58.4 + k * 0.78;
-      G.misc.box(284.6, y - 0.06, za, 291.4, y, za + 0.7, barGrn, C([88, 160, 104]), false);                        // seat planks
-      for (const x of [284.7, 288.0, 291.3]) G.misc.cyl(x, za + 0.35, 0.04, 0.04, 0, y, 5, barGrn, barGrn);
+    // central double-sided white smart-fitness terminal between the west & east pairs of bars (photos/bars2.jpg & 0051@70s)
+    const kioskW = C([242, 244, 242]), kioskT = C([226, 228, 226]), scrD = C([28, 34, 42]);
+    for (const [kx0, kx1, sx, sDir] of [[279.42, 279.74, 279.40, -1], [279.86, 280.18, 280.20, 1]]) {
+      G.misc.box(kx0 - 0.06, 0.06, -59.22, kx1 + 0.06, 0.12, -58.48, kioskT, kioskT, true);                  // base plate
+      G.misc.box(kx0, 0.12, -59.14, kx1, 2.08, -58.56, kioskW, kioskT, true);                                // standing column
+      if (sDir < 0) {
+        G.misc.wall(sx, -59.02, sx, -58.68, 1.08, 1.62, 0, 1, 0, 1, scrD);                                   // screen facing west pair
+        G.misc.wall(sx, -58.95, sx, -58.75, 1.78, 1.96, 0, 1, 0, 1, scrD);                                   // camera housing
+      } else {
+        G.misc.wall(sx, -58.68, sx, -59.02, 1.08, 1.62, 0, 1, 0, 1, scrD);                                   // screen facing east pair
+        G.misc.wall(sx, -58.75, sx, -58.95, 1.78, 1.96, 0, 1, 0, 1, scrD);                                   // camera housing
+      }
     }
-    for (const x of [284.62, 291.38]) G.misc.tube([x, 0.4, -58.6], [x, 2.6, -54.3], 0.045, 5, barGrn, false);           // raking side frames
-    G.misc.box(284.6, 2.3, -54.5, 291.4, 2.36, -54.4, barGrn, barGrn, false); G.misc.box(284.6, 2.9, -54.5, 291.4, 2.96, -54.4, barGrn, barGrn, false);
+    // open green & galvanized-steel stepped stand next to 南单杠 (d1_0051@58–63s):
+    // climbs EAST → WEST (6 narrow open tiers rising from x=291.6 up to x=286.6 along z=-58.6..-56.1 against the south fence),
+    // with sloping side handrails, rear west safety rail, skeletal arched green canopy rib frame overhead (no fabric), and camera pole beside it
+    const stGrn = C([86, 134, 96]), stTrd = C([72, 114, 82]), stGalv = C([166, 172, 174]);
+    const bx0 = 286.6, bx1 = 291.8, bz0 = -58.6, bz1 = -56.1;
+    // base perimeter sill + 5 floor cross-bars sitting flat on the blue rubber apron
+    for (const z of [bz0, bz1]) G.misc.tube([bx0, 0.05, z], [bx1, 0.05, z], 0.032, 4, stGalv, false);
+    for (let k = 0; k <= 5; k++) {
+      const xb = lerp(bx1, bx0, k / 5);
+      G.misc.tube([xb, 0.05, bz0], [xb, 0.05, bz1], 0.03, 4, stGalv, false);
+    }
+    // 6 rising open steel tiers climbing from east (k=0) up to west (k=5) + vertical galvanized/green leg frames
+    for (let k = 0; k < 6; k++) {
+      const xa = lerp(bx1 - 0.1, bx0 + 0.08, (k + 1) / 6), xb = lerp(bx1 - 0.1, bx0 + 0.08, k / 6), y = 0.36 + k * 0.42;
+      G.misc.box(xa + 0.06, y - 0.05, bz0 + 0.06, xb - 0.06, y, bz1 - 0.06, stGrn, stTrd, false);              // slender perforated-steel step tread
+      for (const z of [bz0, bz1]) G.misc.cyl(xa + 0.05, z, 0.032, 0.032, 0.04, y + (k === 5 ? 0.85 : 0.02), 5, k >= 3 ? stGalv : stGrn, stGalv);
+      if (k >= 2) G.misc.tube([xa + 0.05, y * 0.52, bz0], [xa + 0.05, y * 0.52, bz1], 0.025, 4, stGalv, false);
+    }
+    // west rear horizontal braces & safety rails + north/south sloping raking handrails
+    for (const y of [0.85, 1.65, 2.46, 2.90, 3.28]) G.misc.tube([bx0 + 0.05, y, bz0], [bx0 + 0.05, y, bz1], 0.028, 4, y > 2.4 ? stGrn : stGalv, false);
+    for (const z of [bz0, bz1]) {
+      G.misc.tube([bx1, 0.38, z], [bx0 + 0.05, 2.48, z], 0.035, 5, stGrn, false);                              // raking stringer
+      G.misc.tube([bx1, 0.96, z], [bx0 + 0.05, 3.16, z], 0.032, 5, stGrn, false);                              // sloping handrail
+      G.misc.tube([bx1, 0.66, z], [bx0 + 0.05, 2.82, z], 0.024, 4, stGrn, false);                              // mid rail
+    }
+    // skeletal arched green steel canopy frame overhead (3 pairs of slender columns + eaves + 8 curved arch ribs + purlins, NO sheet!)
+    for (const x of [bx0, (bx0 + bx1) / 2, bx1]) for (const z of [bz0, bz1]) G.misc.cyl(x, z, 0.034, 0.034, 0.04, 3.55, 5, stGrn, stGrn);
+    for (const z of [bz0, bz1]) G.misc.tube([bx0 - 0.12, 3.55, z], [bx1 + 0.12, 3.55, z], 0.03, 5, stGrn, false);
+    const nArch = 8, nSegA = 6;
+    for (let i = 0; i <= nArch; i++) {
+      const xr = lerp(bx0 - 0.1, bx1 + 0.1, i / nArch);
+      for (let s = 0; s < nSegA; s++) {
+        const u0 = s / nSegA, u1 = (s + 1) / nSegA;
+        const z0a = lerp(bz0 - 0.15, bz1 + 0.15, u0), z1a = lerp(bz0 - 0.15, bz1 + 0.15, u1);
+        const y0a = 3.55 + 0.38 * Math.sin(Math.PI * u0), y1a = 3.55 + 0.38 * Math.sin(Math.PI * u1);
+        G.misc.tube([xr, y0a, z0a], [xr, y1a, z1a], 0.024, 4, stGrn, false);
+      }
+    }
+    for (const u of [0.25, 0.5, 0.75]) {
+      const zp = lerp(bz0 - 0.15, bz1 + 0.15, u), yp = 3.55 + 0.38 * Math.sin(Math.PI * u);
+      G.misc.tube([bx0 - 0.12, yp, zp], [bx1 + 0.12, yp, zp], 0.022, 4, stGrn, false);
+    }
+    // slender grey surveillance camera pole against the south fence between the stand & 南单杠 (d1_0051@58–63s)
+    G.misc.cyl(284.7, -56.1, 0.055, 0.045, 0, 3.65, 6, stGalv, stGalv);
+    G.misc.box(284.58, 3.38, -56.32, 284.82, 3.54, -56.10, C([238, 240, 242]), C([220, 224, 228]), false);
     // small brick utility hut behind the north hedge of the fitness pad (DJI_0118@44s)
     G.bplain.walls(273.5, -217.5, 279.5, -213.2, 0, 3.2, 4, 4);
     G.misc.top(273.5, -217.5, 279.5, -213.2, 3.2, 1, 1, C(PAL.roof));
@@ -3848,15 +3989,12 @@ function buildSpecials(G, scene, dyn) {
     // tall dark-green fencing enclosing the futsal pitch, volleyball courts, and east tennis courts
     meshFence([[398.6, -187.0], [414.5, -187.0], [414.5, -159.8], [398.6, -159.8], [398.6, -187.0]], 4.2);
     meshFence([[398.6, -159.8], [398.6, -107.5], [414.5, -107.5], [414.5, -159.8]], 3.8);
-    // the fenced walkways: east one between the 风雨跑道 and these courts (only alongside the courts: south of them the path runs
-    // through the open planted strip, 0050@60–72s), west one past the basketball courts with a gate frame
+    // east fenced walkway between 风雨跑道 and the east courts (0050@60–72s)
     meshFence([[395.7, -201.0], [395.7, -107.5]], 2.6);
-    meshFence([[271.2, -64.0], [271.2, -92.5]], 3.0); meshFence([[276.2, -51.0], [276.2, -92.5]], 3.0);
-    // the track's tall south fence on a red-tipped hedge, close behind the road and the parking bays (0048@7–23s, 0050@13–18s), from
-    // the bleachers cage round the curve to where the path to the 风雨跑道 leaves the 东门 road beside the guardhouse; beyond that the
-    // track is open to the strip of lawn and trees between it and the path (the user, 2026-12-01)
+    // continuous south perimeter fence from the SE basketball-court walkway gate (276.2,-50.4), north to behind 南单杠 & the bleachers
+    // (z -55.8), then round the track curve on a red-tipped hedge to beside the 东门 guardhouse (0048@0–23s, 0050@13–18s, 0051@58–76s)
     const arc = (R, xs) => xs.map(x => [x, -99.9 + Math.sqrt(R * R - (x - 332.5) * (x - 332.5))]);
-    const fieldFence = [[292.2, -62.4], [300.0, -62.4]].concat(arc(50.5, [303, 309, 315, 321, 327, 333, 339, 345, 351])).concat([[359.6, -51.5]]);
+    const fieldFence = [[276.2, -50.4], [276.2, -55.8], [294.0, -55.8]].concat(arc(50.5, [303, 309, 315, 321, 327, 333, 339, 345, 351])).concat([[359.6, -51.5]]);
     meshFence(fieldFence, 3.8);
     const hedgeR = C([118, 64, 52]), hedgeG = C([62, 104, 50]);
     const hedgeRun = (pts, side, w, inner) => {                                                            // a trimmed hedge on one side of a line
@@ -3868,12 +4006,12 @@ function buildSpecials(G, scene, dyn) {
         if (inner) G.misc.quad([p[1][0], 0, p[1][1]], [p[0][0], 0, p[0][1]], [p[0][0], 0.75, p[0][1]], [p[1][0], 0.75, p[1][1]], null, hedgeG);
       }
     };
-    hedgeRun(fieldFence.slice(2), 1, 0.5);
+    hedgeRun(fieldFence.slice(3), 1, 0.5);
     // along the north-west side of the path, a red-tipped hedge keeps it apart from the planted strip (0050@20–40s)
     hedgeRun([[359.6, -51.5], [362.6, -51.0], [391.6, -75.1], [395.3, -78.4]], -1, 0.6, true);
-    for (const [xa, xb, z] of [[271.2, 276.2, -51.0]]) {
-      for (const x of [xa, xb]) G.misc.cyl(x, z, 0.07, 0.07, 0, 3.3, 6, fPost, fPost);
-      G.misc.tube([xa, 3.3, z], [xb, 3.3, z], 0.06, 5, fPost, false);
+    for (const [xa, xb, z] of [[271.2, 276.2, -50.4]]) {                                                   // open SE walkway gate frame (0048@0–2s)
+      for (const x of [xa, xb]) G.misc.cyl(x, z, 0.07, 0.07, 0, 3.8, 6, fPost, fPost);
+      G.misc.tube([xa, 3.1, z], [xb, 3.1, z], 0.06, 5, fPost, false);
     }
     // the small yard behind the 东门 guardhouse: a tall chain-link fence beside the path, open at the guardhouse end where its gate
     // stands open (0050@18–22s)
@@ -3928,11 +4066,15 @@ function buildSpecials(G, scene, dyn) {
     //    steps, square brick piers on both sides, a dark open-metal ceiling, the T3–T4 road crossing under the middle arch bay
     for (const [pz0, pz1] of [[-51.5, -49.6], [-44.2, -42.8], [-33.4, -32.0], [-27.4, -26.3]]) {
       G.bplain.walls(43.0, pz0, 47.0, pz1, 4.26, H4 - 1.1, 4, 4);
-      G.bplain.walls(43.0, pz0, 43.7, pz1, 0, 4.26, 4, 4);
-      G.bplain.walls(46.3, pz0, 47.0, pz1, 0, 4.26, 4, 4);
+      const zm = (pz0 + pz1) / 2;
+      G.misc.cyl(43.4, zm, 0.36, 0.36, 0, 4.26, 12, bk, bk);                                                   // round brick columns under T3–T4 west bridge (d2_0006@5/30s)
+      G.misc.cyl(46.6, zm, 0.36, 0.36, 0, 4.26, 12, bk, bk);
     }
     for (const [za, zb] of [[-49.6, -44.2], [-32.0, -27.4]]) {
-      for (const zp of [lerp(za, zb, 0.5)]) { G.bplain.walls(43.0, zp - 0.35, 43.7, zp + 0.35, 0, 4.26, 4, 4); G.bplain.walls(46.3, zp - 0.35, 47.0, zp + 0.35, 0, 4.26, 4, 4); }
+      for (const zp of [lerp(za, zb, 0.5)]) {
+        G.misc.cyl(43.4, zp, 0.36, 0.36, 0, 4.26, 12, bk, bk);
+        G.misc.cyl(46.6, zp, 0.36, 0.36, 0, 4.26, 12, bk, bk);
+      }
     }
     for (const [za, zb] of [[-51.5, -42.8], [-33.4, -26.3]]) {
       G.misc.bottom(43.0, za, 47.0, zb, 4.2, C([52, 56, 60]));                                                // perforated metal ceiling
@@ -3990,64 +4132,106 @@ function buildSpecials(G, scene, dyn) {
     // Raised brick planter / retaining lawn terrace along south edge of T3–T4 road courtyard (stops cleanly west of the 3rd courtyard brick pavilion at x=85)
     G.bplain.walls(56.0, -34.2, 83.5, -28.0, 0, 0.85, 4, 4);
     G.misc.top(56.3, -33.9, 83.2, -28.3, 0.88, 1, 1, hedgeT);
-    const yPl = 1.05, glD = C([32, 44, 54]), frL = C([192, 198, 202]), wood = C([146, 94, 48]);
-    // 2b) Wide open 1F west corridor portals (-1.2..8.8 & 35.4..45.6; clean_teach_west & tv_d140_15):
-    //     slim 1.3 m brick end piers, broad ~10 m 7-step granite staircases on BOTH west & courtyard sides, and full-width grey canopies!
+    const yPl = 0.85, glD = C([32, 44, 54]), frL = C([192, 198, 202]), wood = C([146, 94, 48]);
+    const plaster = C([234, 232, 226]), ceilD = C([48, 52, 56]), ceilB = C([92, 96, 100]), doorB = C([96, 118, 128]);
+    // 2b) Wide open 1F west corridor portals (-1.2..8.8 & 35.4..45.6; clean_teach_west, tv_d140_15 & d2_0002@38–40s):
+    //     paired brick piers framing the continuous N–S 1F west corridor (43.65..46.35 stays OPEN!), broad ~10 m granite staircases flush with corridor floor, and grey canopies
     for (const [z0, z1, za, zb] of [[-2.5, 10.2, -1.2, 8.8], [34.0, 47.2, 35.4, 45.6]]) {
-      G.bplain.walls(43.0, z0, 47.0, za, 0, 4.6, 4, 4);
-      G.bplain.walls(43.0, zb, 47.0, z1, 0, 4.6, 4, 4);
+      for (const [pa, pb] of [[z0, za], [zb, z1]]) {
+        G.bplain.walls(43.0, pa, 43.65, pb, 0, 4.6, 4, 4);
+        G.bplain.walls(46.35, pa, 47.0, pb, 0, 4.6, 4, 4);
+        G.misc.box(43.65, 0, pa, 46.35, yPl, pb, granS, granT, true);
+        G.misc.bottom(43.65, pa, 46.35, pb, 3.65, ceilD);
+      }
       G.misc.box(41.2, 0, za, 47.0, yPl, zb, granS, granT, true);
-      for (let k = 0; k < 7; k++) {
-        const xa = lerp(38.2, 41.2, k / 7), xb = lerp(38.2, 41.2, (k + 1) / 7), y = lerp(0, yPl, (k + 1) / 7);
-        G.misc.box(xa, 0, za, xb, Math.max(0.14, y), zb, granS, granT, true);                            // broad west entrance steps climbing up
-        const ca = lerp(47.0, 49.8, k / 7), cb = lerp(47.0, 49.8, (k + 1) / 7), yc = lerp(yPl, 0, (k + 1) / 7);
+      for (let k = 0; k < 6; k++) {
+        const xa = lerp(38.4, 41.2, k / 6), xb = lerp(38.4, 41.2, (k + 1) / 6), y = lerp(0, yPl, (k + 1) / 6);
+        G.misc.box(xa, 0, za, xb, Math.max(0.14, y), zb, granS, granT, true);                            // broad west entrance steps climbing up into corridor
+        const ca = lerp(47.0, 49.6, k / 6), cb = lerp(47.0, 49.6, (k + 1) / 6), yc = lerp(yPl, 0, (k + 1) / 6);
         G.misc.box(ca, 0, za, cb, Math.max(0.14, yc), zb, granS, granT, true);                           // broad courtyard steps descending
       }
-      G.bplain.walls(38.2, za - 0.35, 41.2, za, 0, yPl + 0.15, 4, 4);
-      G.bplain.walls(38.2, zb, 41.2, zb + 0.35, 0, yPl + 0.15, 4, 4);
+      G.bplain.walls(38.4, za - 0.35, 41.2, za, 0, yPl + 0.15, 4, 4);
+      G.bplain.walls(38.4, zb, 41.2, zb + 0.35, 0, yPl + 0.15, 4, 4);
       G.misc.box(40.7, 4.42, za - 0.3, 43.0, 4.60, zb + 0.3, C([150, 152, 156]), C([176, 178, 180]), false);
       for (const zt of [za + 0.2, (za + zb) / 2, zb - 0.2]) G.misc.tube([40.9, 4.60, zt], [42.95, 5.8, zt], 0.03, 4, white, false);
     }
-    // 2c) Recessed 1F west entrances into BOTH 4F stair blocks (-7.8..-3.0 & 28.6..33.4; hd_0012_libt4 bottom-right & tv_d140_15!)
-    for (const [zD0, zD1] of [[-7.8, -3.0], [28.6, 33.4]]) {
-      const zM = (zD0 + zD1) / 2;
-      G.misc.wall(45.14, zD0 + 0.1, 45.14, zD1 - 0.1, 0.85, 3.9, 0, 1, 0, 1, glD);
-      for (const z of [zD0 + 0.1, zM, zD1 - 0.1]) G.misc.box(45.08, 0.85, z - 0.05, 45.18, 3.9, z + 0.05, frL, frL, true);
-      G.misc.box(45.08, 3.2, zD0 + 0.1, 45.18, 3.3, zD1 - 0.1, frL, frL, false);
-      G.misc.box(42.0, 0, zD0, 45.2, 0.85, zD1, granS, granT, true);
-      for (let k = 0; k < 6; k++) {
-        const xa = lerp(39.4, 42.0, k / 6), xb = lerp(39.4, 42.0, (k + 1) / 6), y = lerp(0, 0.85, (k + 1) / 6);
-        G.misc.box(xa, 0, zD0, xb, Math.max(0.12, y), zD1, granS, granT, true);
-      }
-      G.misc.box(40.4, 3.95, zD0 - 0.25, 43.0, 4.12, zD1 + 0.25, steel, glPane, false);                  // cantilevered glass-and-steel canopy
-      for (const zt of [zD0 + 0.2, zD1 - 0.2]) G.misc.tube([40.6, 4.12, zt], [42.95, 5.25, zt], 0.03, 4, white, false);
+    // stainless wheelchair ramp rail along the south side of T1–T2 wide west portal landing (d2_0002@38–40s)
+    for (const z of [44.2, 45.4]) {
+      for (let x = 38.6; x <= 42.6; x += 1.0) G.misc.cyl(x, z, 0.025, 0.025, yPl, yPl + 0.92, 5, steel, steel);
+      for (const y of [yPl + 0.45, yPl + 0.92]) G.misc.tube([38.6, y, z], [42.6, y, z], 0.025, 5, steel, false);
     }
-    // 2d) T1 SW recessed 1F glazed foyer south of South Gate abutment (41..47, 54.6..59.2; clean_teach_west far right)
-    G.misc.box(42.4, 0, 54.6, 47.0, 0.55, 59.2, granS, granT, true);
-    G.misc.wall(42.46, 54.65, 42.46, 57.75, 0.55, 3.9, 0, 1, 0, 1, glD);
-    G.misc.wall(42.45, 54.66, 46.95, 54.66, 0.55, 3.9, 0, 1, 0, 1, glD);
-    for (const x of [42.45, 44.7, 46.95]) G.misc.box(x - 0.05, 0.55, 54.62, x + 0.05, 3.9, 54.72, frL, frL, true);
-    for (let k = 0; k < 4; k++) G.misc.box(42.4, 0, 59.2 + k * 0.4, 47.0, 0.55 - (k + 1) * 0.12, 59.6 + k * 0.4, granS, granT, true);
+    // 2c) Continuous 1F WEST INTERIOR CORRIDOR running N–S through T3, T3–T2 block, T2, T2–T1 block, and T1 to the protruding SW stairwell
+    //     (d2_0002@5–60s): raised granite floor, white plaster walls, small square windows on west outer brick wall, dark metal-grid ceiling,
+    //     open on the east side where T3/T2/T1 1F south corridors meet it, and completely OPEN at both west canopy stairs (-7.8..-3.0 & 28.6..33.4)
+    const west1FCorridor = (z0, z1, yF, hasOuterWall, xW, openEastZ0, openEastZ1) => {
+      const x0 = xW || 43.0, xIn = x0 + 0.36, xOut = 46.96;
+      if (hasOuterWall) G.bplain.walls(x0, z0, xIn, z1, 0, 4.2, 4, 4);                                   // outer west brick wall
+      G.misc.box(xIn, 0, z0, xOut, yF, z1, granS, granT, true);                                          // raised corridor floor
+      G.misc.box(xIn + 0.02, yF, z0 + 0.02, xIn + 0.12, 4.18, z1 - 0.02, plaster, plaster, false);       // white west interior wall
+      // split east interior wall around any open junction into a building's 1F south corridor
+      const eSegs = (openEastZ0 !== undefined) ? [[z0 + 0.02, openEastZ0], [openEastZ1, z1 - 0.02]] : [[z0 + 0.02, z1 - 0.02]];
+      for (const [ea, eb] of eSegs) if (eb > ea + 0.1) G.misc.box(xOut - 0.14, yF, ea, xOut - 0.02, 4.18, eb, plaster, plaster, false);
+      G.misc.bottom(xIn + 0.12, z0, xOut - 0.14, z1, 3.65, ceilD);                                       // dark metal-grille ceiling
+      for (let z = z0 + 0.6; z < z1 - 0.2; z += 0.9) G.misc.box(xIn + 0.12, 3.56, z, xOut - 0.14, 3.65, z + 0.06, ceilB, null, false);
+      for (let z = z0 + 1.4; z < z1 - 1.0; z += 1.8) {
+        if (hasOuterWall) for (const y of [1.85, 2.55]) G.misc.wall(xIn + 0.14, z + 0.22, xIn + 0.14, z - 0.22, y, y + 0.42, 0, 1, 0, 1, C([60, 66, 70]));
+        if ((openEastZ0 === undefined || z < openEastZ0 - 0.6 || z > openEastZ1 + 0.6) && Math.floor((z - z0) / 4.2) !== Math.floor((z - 1.8 - z0) / 4.2)) {
+          G.misc.wall(xOut - 0.16, z - 0.5, xOut - 0.16, z + 0.5, yF, yF + 2.25, 0, 1, 0, 1, doorB);
+        }
+      }
+    };
+    west1FCorridor(-26.3, -15.3, 0.85, true, 43.0, -17.9, -15.3);                                        // T3 1F west corridor (opens east into T3 south corridor!)
+    west1FCorridor(-15.3, -7.8, 0.85, true);                                                             // T3–T2 block north half
+    west1FCorridor(-3.0, -2.5, 0.85, true);                                                              // T3–T2 block south pier
+    west1FCorridor(10.2, 21.2, 0.85, true, 43.0, 18.6, 21.2);                                            // T2 1F west corridor (opens east into T2 south corridor!)
+    west1FCorridor(21.2, 28.6, 0.85, true);                                                              // T2–T1 block north half
+    west1FCorridor(33.4, 34.0, 0.85, true);                                                              // T2–T1 block south pier
+    west1FCorridor(47.2, 56.6, 0.85, false, 43.2);                                                       // T1 1F west corridor (41..43.2 is solid outer wall)
+    // Open junction at T1 SW end (56.6..61.6): west corridor meets T1's south 1F open corridor & turns west past the protruding SW stairwell (d2_0002@48–55s)
+    G.misc.box(41.0, 0, 59.2, 47.0, 0.85, 61.6, granS, granT, true);
+    G.misc.box(43.2, 0, 56.6, 47.0, 0.85, 59.2, granS, granT, true);
+    G.misc.bottom(41.0, 59.2, 47.0, 61.6, 3.65, ceilD);
+    G.misc.wall(43.4, 61.56, 45.8, 61.56, 0.85, 3.2, 0, 1, 0, 1, glD);                                   // stairwell entry door + window on protruding SW stairwell (d2_0002@55s)
+    for (let k = 0; k < 4; k++) G.misc.box(41.0 - (k + 1) * 0.35, 0, 59.2, 41.0 - k * 0.35, 0.85 - (k + 1) * 0.18, 61.6, granS, granT, true);
+    // Open pass-through west canopy staircases (-7.8..-3.0 & 28.6..33.4; d2_0002@5.5s): NO glass wall! Stairs climb straight into the 1F west corridor & through to the courtyard
+    for (const [zD0, zD1] of [[-7.8, -3.0], [28.6, 33.4]]) {
+      G.misc.box(42.0, 0, zD0, 54.0, 0.85, zD1, granS, granT, true);                                     // continuous raised pass-through landing into 1F west corridor & courtyard
+      G.misc.bottom(43.0, zD0, 54.0, zD1, 3.65, ceilD);
+      for (let x = 43.8; x < 53.6; x += 1.4) G.misc.box(x, 3.56, zD0, x + 0.08, 3.65, zD1, ceilB, null, false);
+      for (let k = 0; k < 6; k++) {
+        const xa = lerp(39.2, 42.0, k / 6), xb = lerp(39.2, 42.0, (k + 1) / 6), y = lerp(0, 0.85, (k + 1) / 6);
+        G.misc.box(xa, 0, zD0, xb, Math.max(0.12, y), zD1, granS, granT, true);                          // west granite entrance stairs up to corridor
+        const ea = lerp(54.0, 56.4, k / 6), eb = lerp(54.0, 56.4, (k + 1) / 6), ye = lerp(0.85, 0, (k + 1) / 6);
+        G.misc.box(ea, 0, zD0, eb, Math.max(0.12, ye), zD1, granS, granT, true);                         // courtyard steps descending east
+      }
+      // flanking low brick hedge planters beside the west steps (d2_0002@5.5s)
+      for (const [pa, pb] of [[zD0 - 1.35, zD0], [zD1, zD1 + 1.35]]) {
+        G.bplain.walls(39.4, pa, 43.0, pb, 0, 0.82, 4, 4);
+        G.misc.box(39.55, 0.82, pa + 0.14, 42.85, 1.32, pb - 0.14, hedgeC, hedgeT, true);
+      }
+      G.misc.box(40.2, 3.95, zD0 - 0.35, 43.0, 4.12, zD1 + 0.35, steel, glPane, false);                  // cantilevered glass-and-steel canopy
+      for (const zt of [zD0 + 0.15, zD1 - 0.15]) G.misc.tube([40.4, 4.12, zt], [42.95, 5.25, zt], 0.03, 4, white, false);
+    }
     // 2e) REAL 3D OPEN CORRIDORS + ASYMMETRIC CLASSROOM AC BOXES on Teaching 1–4 & East Spine (MC N-S sections & 05_teach_bridges!):
     //     - T4: NORTH open 2F–5F corridor (-63.5..-60.9) above 1F brick arches; SOUTH classroom wall (-51.5) w/ 3D projecting brick AC boxes;
-    //     - T3, T2, T1: SOUTH raised 1F colonnade + OPEN 2F–4F corridors (2.6 m deep); NORTH classroom walls w/ 3D projecting brick AC boxes;
-    //     - East spine: WEST open 2F–4F courtyard corridors (104..106.4); EAST wall (115) w/ 3D projecting brick AC boxes.
+    //     - T3, T2, T1: SOUTH raised 1F colonnade (round brick columns per d2_0002@14–25/65s) reaching all the way to x=47 (meeting 1F west corridor!) + OPEN 2F–4F corridors (2.6 m deep);
+    //     - East spine: WEST open 2F–4F courtyard corridors (104..106.4) + wide open 11 m 1F east piloti + wide 5.5 m 1F east corridor through T3, T2, T1 to T1 SE stairwell.
     buildOpenCorridor('x', 43.0, 104.0, -60.9, -63.5, [4.4, 8.2, 12.0, 15.8], H5 - 1.3, { pitch: 2.15, pierW: 0.44, pierD: 0.58, endA: true, endB: true });
     buildACBoxes('x', -51.5, 1, [52.0, 62.5, 73.0, 83.5, 94.0], [4.4, 8.2, 12.0, 15.8], { w: 2.4, d: 0.92, h: 1.30 });
-    for (const [xA, xB, zIn, zOut, zNorth, stairs] of [
-      [54.0, 104.0, -17.9, -15.3, -26.3, [[56.0, 62.6], [96.8, 103.0]]],
-      [54.0, 104.0, 18.6, 21.2, 10.2, [[56.0, 62.6], [96.8, 103.0]]],
-      [47.0, 104.0, 56.6, 59.2, 47.2, [[56.0, 62.6], [78.0, 84.6], [96.8, 103.0]]]
+    for (const [xA, xB, zIn, zOut, zNorth, stairs, x2F] of [
+      [47.0, 104.0, -17.9, -15.3, -26.3, [[56.0, 62.6], [96.8, 103.0]], 54.0],
+      [47.0, 104.0, 18.6, 21.2, 10.2, [[56.0, 62.6], [96.8, 103.0]], 54.0],
+      [47.0, 104.0, 56.6, 59.2, 47.2, [[56.0, 62.6], [78.0, 84.6], [96.8, 103.0]], 47.0]
     ]) {
       const yC = 0.85;
-      G.misc.box(xA, 0, zIn, xB, yC, zOut, granS, granT, true);                                          // raised 1F south corridor terrace
+      G.misc.box(xA, 0, zIn, xB, yC, zOut, granS, granT, true);                                          // raised 1F south corridor terrace reaching west corridor (x=47)
       G.misc.wall(xA + 0.4, zIn + 0.06, xB - 0.4, zIn + 0.06, yC, 4.1, 0, 1, 0, 1, glD);                 // recessed 1F classroom strip glazing
-      for (let x = xA + 1.2; x <= xB - 0.8; x += 7.6) {
-        G.bplain.walls(x - 0.42, zOut - 0.85, x + 0.42, zOut, yC, 4.2, 4, 4);                            // colonnade brick piers along south rim
-        if (x + 3.8 < xB - 2.0) G.misc.wall(x + 2.8, zIn + 0.11, x + 4.6, zIn + 0.11, yC, yC + 2.45, 0, 1, 0, 1, wood); // recessed wooden classroom doors
+      for (let x = xA + 1.6; x <= xB - 0.8; x += 7.4) {
+        G.misc.cyl(x, zOut - 0.45, 0.36, 0.36, yC, 4.2, 12, bk, bk);                                     // round brick colonnade columns along south rim (d2_0002@14/65s)
+        if (x + 3.8 < xB - 2.0) G.misc.wall(x + 2.6, zIn + 0.11, x + 4.4, zIn + 0.11, yC, yC + 2.45, 0, 1, 0, 1, wood); // recessed wooden classroom doors
       }
       // REAL 3D OPEN 2F–4F SOUTH CORRIDOR directly above the 1F colonnade!
-      buildOpenCorridor('x', xA, xB, zIn, zOut, [4.2, 8.0, 11.8], H4 - 1.3, { pitch: 2.2, pierW: 0.42, pierD: 0.56, endA: true, endB: true });
+      buildOpenCorridor('x', x2F, xB, zIn, zOut, [4.2, 8.0, 11.8], H4 - 1.3, { pitch: 2.2, pierW: 0.42, pierD: 0.56, endA: true, endB: true });
       // Projecting 3D brick AC balcony boxes on the NORTH classroom wall (skip lower floor where 2F courtyard brick pavilion abuts at x=85..97!)
       buildACBoxes('x', zNorth, -1, [57.5, 67.0, 76.5, 86.0, 95.5], [4.2, 8.0, 11.8], { w: 2.35, d: 0.92, h: 1.30, skip: (u, y) => u > 83.2 && u < 98.8 && y < 8.0 });
       for (const [sx0, sx1] of stairs) {
@@ -4057,43 +4241,69 @@ function buildSpecials(G, scene, dyn) {
         }
       }
     }
-    // East spine: WEST open 2F–4F courtyard corridors & EAST projecting brick AC boxes across both southern courtyards
+    // East spine: WEST open 2F–4F courtyard corridors across both southern courtyards + T1 SE open 2F–4F glass-railed balcony bay (d2_0003@26s)
     buildOpenCorridor('z', -15.3, 10.2, 106.4, 104.0, [4.4, 8.2, 12.0], H4 - 1.3, { pitch: 2.3, pierW: 0.40, pierD: 0.52 });
     buildOpenCorridor('z', 21.2, 47.2, 106.4, 104.0, [4.4, 8.2, 12.0], H4 - 1.3, { pitch: 2.3, pierW: 0.40, pierD: 0.52 });
-    // (no projecting AC boxes on the east face: the MC save shows plain bands of windows on the side facing the sports halls)
+    for (const y of [4.4, 8.2, 12.0]) {
+      G.misc.box(104.0, y - 0.34, 56.6, 109.5, y, 59.18, bk, granT, false);
+      G.misc.wall(104.1, 59.04, 109.4, 59.04, y, y + 1.05, 0, 1, 0, 1, railG);
+      G.misc.wall(109.4, 59.04, 104.1, 59.04, y, y + 1.05, 0, 1, 0, 1, railG);
+      G.misc.box(104.1, y + 1.02, 58.99, 109.4, y + 1.10, 59.09, steel, steel, false);
+    }
     // tall recessed glazed slots where the spine meets the stair ends of 教学楼 1 and 3 and the south side of 教学楼 2 (MC east elevation)
     for (const [za, zb] of [[46.3, 47.2], [21.2, 22.1], [-27.2, -26.3]]) {
       G.misc.wall(115.05, zb, 115.05, za, 4.4, H4 - 0.9, 0, 1, 0, 1, C([30, 38, 46]));
       for (const y of [8.3, 12.1]) G.misc.box(115.0, y - 0.06, za, 115.12, y + 0.06, zb, frL, frL, false);
       for (const z of [za, zb]) G.misc.box(115.0, 4.4, z - 0.05, 115.14, H4 - 0.9, z + 0.05, frL, frL, false);
     }
-    // 2f) EAST SPINE OPEN 1F COLONNADES across BOTH southern courtyards (104..115, -15.3..10.2 & 21.2..47.2; MC clean_teach_east!)
-    //     + T3 & T2 east end wall small square windows & recessed 1F stairwell doorways
+    // 2f) EAST SPINE WIDE OPEN 1F PILOTI (104..115 = 11 m wide under courtyard spans w/ round brick columns, d2_0003@60–75s)
+    //     + WIDE CONTINUOUS 1F EAST CORRIDOR (104.0..109.5 = 5.5 m wide through T3, T2, T1) + T1 SE south entrance portal & protruding SE stairwell (d2_0003@25–26s)
     for (const [z0, z1, zp1, zp2] of [[-33.8, -26.3, -30.0, -30.0], [-15.3, 10.2, -7.2, 1.6], [21.2, 47.2, 29.4, 38.2]]) {
       G.misc.top(104.0, z0, 115.0, z1, 0.08, 1, 1, granT);
       // Continuous pale granite east terrace kerb + 2 low steps along the lakeside road
       G.misc.box(115.0, 0, z0, 115.9, 0.36, z1, granS, granT, true);
       G.misc.box(115.9, 0, z0, 116.5, 0.18, z1, granS, granT, true);
-      // Slim structural brick piers dividing each open 1F courtyard span into 3 wide bays
+      // Paired round brick structural columns supporting the wide 11 m open piloti ceiling (d2_0003@60–72s)
       for (const zp of [zp1, zp2]) {
-        G.bplain.walls(104.0, zp - 0.55, 105.4, zp + 0.55, 0.08, 4.4, 4, 4);
-        G.bplain.walls(113.6, zp - 0.55, 115.0, zp + 0.55, 0.08, 4.4, 4, 4);
+        G.misc.cyl(104.7, zp, 0.44, 0.44, 0.08, 4.4, 14, bk, bk);
+        G.misc.cyl(113.8, zp, 0.44, 0.44, 0.08, 4.4, 14, bk, bk);
       }
-      // Recessed 1F glazed room bay in the south third of the T3–T2 span only (the T2–T1 span and the stretch north of T3 are open right through)
+      // Small recessed 1F glazed room set far back east (110.6..113.4) in south third of T3–T2 span, leaving 6.6+ m wide unobstructed east corridor!
       if (z0 !== -15.3) continue;
-      G.bplain.walls(104.0, zp2 + 0.55, 111.6, z1, 0.08, 4.4, 4, 4);
-      G.misc.wall(111.65, z1 - 0.6, 111.65, zp2 + 1.0, 0.36, 3.8, 0, 1, 0, 1, glD);
-      for (let z = zp2 + 1.0; z <= z1 - 0.5; z += 2.2) G.misc.box(111.62, 0.36, z - 0.04, 111.72, 3.8, z + 0.04, frL, frL, true);
+      G.bplain.walls(110.6, zp2 + 0.8, 113.4, z1, 0.08, 4.4, 4, 4);
+      G.misc.wall(113.45, z1 - 0.6, 113.45, zp2 + 1.1, 0.36, 3.8, 0, 1, 0, 1, glD);
+      for (let z = zp2 + 1.1; z <= z1 - 0.5; z += 2.2) G.misc.box(113.42, 0.36, z - 0.04, 113.52, 3.8, z + 0.04, frL, frL, true);
     }
-    for (const [zE0, zE1] of [[-26.3, -15.3], [10.2, 21.2]]) {
+    // Wide continuous 1F east corridor bays inside T3 (-26.3..-15.3), T2 (10.2..21.2), and T1 (47.2..59.2):
+    // full 5.5 m width (104.0..109.5), open west into each building's south 1F colonnade, white east stairwell wall w/ door, dark metal-grid ceiling, wide steps
+    for (const [z0, z1, zOpenS] of [[-26.3, -15.3, -17.9], [10.2, 21.2, 18.6], [47.2, 59.2, 56.6]]) {
+      G.misc.box(104.0, 0, z0, 109.5, 0.85, z1, granS, granT, true);
+      G.misc.box(109.34, 0.85, z0 + 0.02, 109.48, 4.35, z1 - 0.02, plaster, plaster, false);             // white east corridor wall
+      G.misc.box(104.02, 0.85, z0 + 0.02, 104.34, 4.35, zOpenS, plaster, plaster, false);                // white west wall north of south corridor opening
+      G.misc.bottom(104.34, z0, 109.34, z1, 3.65, ceilD);                                                // wide dark metal-grid ceiling
+      for (let z = z0 + 0.6; z < z1 - 0.2; z += 0.9) G.misc.box(104.34, 3.56, z, 109.34, 3.65, z + 0.06, ceilB, null, false);
+      G.misc.wall(109.32, (z0 + z1) / 2 - 0.85, 109.32, (z0 + z1) / 2 + 0.85, 0.85, 3.15, 0, 1, 0, 1, doorB); // stairwell door
+      G.misc.cyl(104.35, z1 - 0.45, 0.40, 0.40, 0.85, 4.35, 14, bk, bk);                                 // corner round brick column (d2_0003@25–26s)
+      for (let k = 0; k < 4; k++) {
+        G.misc.box(104.35, 0, z0 - (k + 1) * 0.36, 109.35, 0.85 - (k + 1) * 0.19, z0 - k * 0.36, granS, granT, true); // wide north steps
+        G.misc.box(104.35, 0, z1 + k * 0.36, 109.35, 0.85 - (k + 1) * 0.19, z1 + (k + 1) * 0.36, granS, granT, true); // wide south steps
+      }
+    }
+    // T1 SE south entrance portal flanking brick planter + projecting canopy ledge (d2_0003@25–26s)
+    G.misc.box(103.6, 4.15, 59.2, 109.7, 4.45, 59.95, bk, capC, false);
+    G.bplain.walls(101.8, 59.2, 104.1, 60.8, 0, 0.85, 4, 4);
+    G.misc.box(101.95, 0.85, 59.35, 103.95, 1.32, 60.65, hedgeC, hedgeT, true);
+    for (const [zE0, zE1] of [[-26.3, -15.3], [10.2, 21.2], [47.2, 61.8]]) {
       const zM = (zE0 + zE1) / 2;
       for (const yw of [3.6, 9.6]) for (let k = 0; k < 4; k++) {
         const zw = lerp(zE0 + 1.5, zE1 - 1.5, k / 3);
-        G.misc.wall(115.04, zw + 0.45, 115.04, zw - 0.45, yw, yw + 0.95, 0, 1, 0, 1, holeC);             // neat 2×4 small square windows on east spine ends
+        G.misc.wall(115.04, zw + 0.45, 115.04, zw - 0.45, yw, yw + 0.95, 0, 1, 0, 1, holeC);             // neat 2×4 small square windows on east stairwell ends
       }
       G.misc.wall(115.04, zM + 1.35, 115.04, zM - 1.35, 0.3, 3.1, 0, 1, 0, 1, glD);                      // east stairwell 1F exit door
       G.misc.box(115.0, 0, zM - 1.6, 116.4, 0.3, zM + 1.6, granS, granT, true);
     }
+    // Small square windows on south face of the protruding SE stairwell (109.5..115, z=61.8)
+    for (const yw of [3.6, 9.6]) for (const xw of [110.6, 113.0]) G.misc.wall(xw, 61.84, xw + 0.9, 61.84, yw, yw + 0.95, 0, 1, 0, 1, holeC);
     // 2g) Recessed 1F glazed doors & pale granite entrance steps on north courtyard faces of all three 2F brick pavilions (85..97)
     for (const zN of [-34.2, -1.5, 35.0]) {
       G.misc.wall(94.2, zN - 0.04, 87.8, zN - 0.04, 0.48, 3.25, 0, 1, 0, 1, glD);
@@ -4102,15 +4312,15 @@ function buildSpecials(G, scene, dyn) {
       for (let k = 0; k < 3; k++) G.misc.box(87.4, 0, zN - 1.2 - (k + 1) * 0.38, 94.6, 0.48 - (k + 1) * 0.14, zN - 1.2 - k * 0.38, granS, granT, true);
     }
     // Low brick retaining plinth & trimmed green hedges along the raised 1F west terrace cleanly split around EVERY staircase (hd_0012_libt4)
-    for (const [za, zb] of [[-25.8, -19.6], [-18.6, -8.4], [9.4, 12.6], [18.8, 28.0]]) {
+    for (const [za, zb] of [[-25.8, -19.6], [-18.6, -9.4], [9.4, 12.6], [18.8, 27.0]]) {
       G.bplain.walls(40.2, za, 43.0, zb, 0, 0.92, 4, 4);
       G.misc.box(40.4, 0.92, za + 0.2, 42.8, 1.48, zb - 0.2, hedgeC, hedgeT, true);
     }
-    // 3) Neat grids of small square holes on the SOUTH 2/3 ONLY of T1, T2, T3 west end walls (leaving north 1/3 clean for 教学楼1/2/3 lettering; photos/teach.jpg!)
-    for (const [xw, zH0, zH1, yMax, zSkip1F] of [[43.0, -22.2, -16.0, 14.5, 99], [43.0, 14.3, 20.5, 14.5, 99], [41.0, 51.6, 58.2, 19.6, 54.2]]) {
+    // 3) Neat grids of small square holes on the SOUTH 2/3 ONLY of T1, T2, T3 west end walls (continuing onto T1's protruding SW stair tower; photos/gate.jpg, photos/teach.jpg!)
+    for (const [xw, zH0, zH1, yMax, zSkip1F] of [[43.0, -22.2, -16.0, 14.5, 99], [43.0, 14.3, 20.5, 14.5, 99], [41.0, 51.6, 64.2, 19.6, 58.6]]) {
       for (let y = 2.4; y <= yMax; y += 3.85) {
         for (let z = zH0; z <= zH1; z += 1.45) {
-          if (y < 5.0 && z >= zSkip1F) continue;
+          if (y < 5.0 && z >= zSkip1F && z < 61.8) continue;
           G.misc.wall(xw - 0.03, z, xw - 0.03, z + 0.56, y, y + 0.56, 0, 1, 0, 1, holeC);
           G.misc.wall(xw - 0.03, z, xw - 0.03, z + 0.56, y + 1.0, y + 1.56, 0, 1, 0, 1, holeC);
         }
@@ -4181,46 +4391,80 @@ function buildSpecials(G, scene, dyn) {
     G.misc.rbox(ba[0], ba[1], 0.05, 2.75, 0.88, 0.98, ROT, barY, barY);
   })();
 
-  /* --- the campus boundary railing behind the field (the user: the wall between the campus and the outside was missing;
-         0050@20–38s): square red-brick piers about every 3.4 m on a low brick plinth with a pale coping, black steel bars between
-         them under a top rail; one bay is a sliding vehicle gate where the grooved concrete apron meets it (0050@26–30s) --- */
+  /* --- campus perimeter boundary walls (2026-12-01 user schematics & Day 2 footage 0002/0003, plus 0050@20–38s):
+         1) Railing walls (red on schematics): square red-brick piers about every 3.4 m on a low brick plinth with pale coping,
+            black steel vertical bars under a top rail — east/north of the field (with vehicle sliding gate), south of 东门 along
+            金达南路 to the river, south of the 南门 east driveway 车入口, and along the west/south campus edge (下应南路 → 日丽东路 → 南门);
+         2) Concrete walls (black on schematics, 0002@125–189s & 0003@15–155s): weathered grey plastered concrete wall (~2.4 m tall
+            with dark base plinth and coping) wrapping the wooded SE corner and running NE along the car park & wild lot to the river,
+            with an opening for 东南门's arched dark-green turnstile canopy --- */
   (function () {
     const pierC = C([132, 66, 54]), capC = C([198, 194, 186]), railC = C([40, 42, 46]), gateC = C([150, 154, 158]);
-    const P = BOUNDARY_FIELD, gateAt = 18.5;
-    for (let i = 0; i < P.length - 1; i++) {
-      const a = P[i], b = P[i + 1], L = Math.hypot(b[0] - a[0], b[1] - a[1]), ux = (b[0] - a[0]) / L, uz = (b[1] - a[1]) / L, ang = Math.atan2(uz, ux);
-      const n = Math.max(1, Math.round(L / 3.4)), step = L / n, at = s => [a[0] + ux * s, a[1] + uz * s], kg = i === 0 ? Math.floor(gateAt / step) : -9;
-      for (let k = i ? 1 : 0; k <= n; k++) {
-        const p = at(k * step), h = k === kg || k === kg + 1 ? 2.6 : 2.3;
-        G.misc.rbox(p[0], p[1], 0.28, 0.28, 0, h, ang, pierC, pierC);
-        G.misc.rbox(p[0], p[1], 0.34, 0.34, h, h + 0.12, ang, capC, capC);
-      }
-      for (let k = 0; k < n; k++) {
-        const s0 = k * step + 0.28, s1 = (k + 1) * step - 0.28, m = at((s0 + s1) / 2), hl = (s1 - s0) / 2, p0 = at(s0), p1 = at(s1);
-        if (k === kg) {                                                                                   // the sliding vehicle gate
-          G.bars.wall(p0[0], p0[1], p1[0], p1[1], 0.1, 2.0, 0, (s1 - s0) * 0.8, 0, 1.9);
-          for (const y of [0.1, 1.05, 1.95]) G.misc.rbox(m[0], m[1], hl, 0.03, y, y + 0.06, ang, gateC, gateC);
-          continue;
+    const concW = C([170, 168, 160]), concB = C([122, 120, 114]), concT = C([148, 146, 138]);
+    const railingWall = (P, gateSpec) => {
+      for (let i = 0; i < P.length - 1; i++) {
+        const a = P[i], b = P[i + 1], L = Math.hypot(b[0] - a[0], b[1] - a[1]), ux = (b[0] - a[0]) / L, uz = (b[1] - a[1]) / L, ang = Math.atan2(uz, ux);
+        const n = Math.max(1, Math.round(L / 3.4)), step = L / n, at = s => [a[0] + ux * s, a[1] + uz * s];
+        const kg = (gateSpec && i === gateSpec.seg) ? Math.floor(gateSpec.at / step) : -9;
+        for (let k = i ? 1 : 0; k <= n; k++) {
+          const p = at(k * step), h = k === kg || k === kg + 1 ? 2.6 : 2.3;
+          G.misc.rbox(p[0], p[1], 0.28, 0.28, 0, h, ang, pierC, pierC);
+          G.misc.rbox(p[0], p[1], 0.34, 0.34, h, h + 0.12, ang, capC, capC);
         }
-        G.misc.rbox(m[0], m[1], hl, 0.13, 0, 0.5, ang, pierC, pierC);                                     // brick plinth
-        G.misc.rbox(m[0], m[1], hl, 0.17, 0.5, 0.56, ang, capC, capC);                                    // its coping
-        G.bars.wall(p0[0], p0[1], p1[0], p1[1], 0.56, 2.02, s0, s1, 0, 1.46);
-        G.misc.rbox(m[0], m[1], hl, 0.03, 1.96, 2.03, ang, railC, railC);                                 // top rail
+        for (let k = 0; k < n; k++) {
+          const s0 = k * step + 0.28, s1 = (k + 1) * step - 0.28, m = at((s0 + s1) / 2), hl = (s1 - s0) / 2, p0 = at(s0), p1 = at(s1);
+          if (k === kg) {                                                                                   // the sliding vehicle gate
+            G.bars.wall(p0[0], p0[1], p1[0], p1[1], 0.1, 2.0, 0, (s1 - s0) * 0.8, 0, 1.9);
+            for (const y of [0.1, 1.05, 1.95]) G.misc.rbox(m[0], m[1], hl, 0.03, y, y + 0.06, ang, gateC, gateC);
+            continue;
+          }
+          G.misc.rbox(m[0], m[1], hl, 0.13, 0, 0.5, ang, pierC, pierC);                                     // brick plinth
+          G.misc.rbox(m[0], m[1], hl, 0.17, 0.5, 0.56, ang, capC, capC);                                    // its coping
+          G.bars.wall(p0[0], p0[1], p1[0], p1[1], 0.56, 2.02, s0, s1, 0, 1.46);
+          G.misc.rbox(m[0], m[1], hl, 0.03, 1.96, 2.03, ang, railC, railC);                                 // top rail
+        }
       }
-    }
+    };
+    const concreteWall = (P) => {
+      for (let i = 0; i < P.length - 1; i++) {
+        const a = P[i], b = P[i + 1], L = Math.hypot(b[0] - a[0], b[1] - a[1]), ang = Math.atan2(b[1] - a[1], b[0] - a[0]);
+        const mx = (a[0] + b[0]) / 2, mz = (a[1] + b[1]) / 2;
+        G.misc.rbox(mx, mz, L / 2 + 0.16, 0.18, 0, 0.32, ang, concB, concB);                                // weathered dark base strip
+        G.misc.rbox(mx, mz, L / 2 + 0.16, 0.16, 0.32, 2.38, ang, concW, concT);                             // plastered concrete wall body
+        G.misc.rbox(mx, mz, L / 2 + 0.18, 0.19, 2.38, 2.48, ang, concT, concT);                             // coping
+      }
+    };
+    railingWall(BOUNDARY_FIELD, { seg: 0, at: 18.5 });
+    railingWall(BOUNDARY_EAST_S);
+    railingWall(BOUNDARY_SE_RAIL);
+    railingWall(BOUNDARY_SW);
+    concreteWall(BOUNDARY_SE_CONC_1);
+    concreteWall(BOUNDARY_SE_CONC_2);
+    // SE driveway vehicle gate (车入口, d2_0002@91–95s) between the protruding T1 SW stair/east house and BOUNDARY_SE_RAIL
+    G.misc.rbox(38.5, 65.8, 0.28, 0.28, 0, 2.45, 0, pierC, capC);
+    G.misc.box(38.1, 0, 66.2, 38.7, 1.05, 67.2, C([38, 40, 44]), C([62, 64, 68]), true);                    // barrier pedestal
+    G.misc.box(38.34, 0.45, 67.2, 38.46, 1.15, 74.8, C([232, 232, 228]), C([204, 52, 48]), false);          // white-and-red fence barrier arm
   })();
 
-  /* --- car park (outline, wall and gates marked by a student on satellite imagery): the wall between the campus and the open
-         lot, the 东南门 with its gatehouse on the north-west edge, the booth at the vehicle entrance on 金达南路, a hut in the trees --- */
+  /* --- car park (outline, wall and gates marked by a student on satellite imagery & Day 2 0002@125–135s):
+         东南门 arched dark-green turnstile canopy in the concrete wall opening, the booth at the vehicle entrance on 金达南路, and a hut in the trees --- */
   (function () {
-    const body = C([212, 208, 200]), roofR = C([150, 62, 52]), steel = C([188, 192, 196]);
-    const seg = (a, b, hd, y0, y1, col, topC) => G.misc.rbox((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, Math.hypot(b[0] - a[0], b[1] - a[1]) / 2, hd, y0, y1, Math.atan2(b[1] - a[1], b[0] - a[0]), col, topC);
-    seg([132, 58.5], [162, 29], 0.16, 0, 2.3, C([178, 170, 160]), C([150, 146, 140]));
-    const edge = Math.atan2(86.5 - 97, 107 - 99.5);
-    G.misc.rbox(102.6, 91.4, 2.6, 2.1, 0, 3.0, edge, body, C([96, 108, 128]));
-    seg([105.6, 88.6], [108.4, 84.7], 0.05, 0, 1.5, steel, steel);
+    const body = C([212, 208, 200]), roofR = C([150, 62, 52]), steel = C([188, 192, 196]), canopyG = C([34, 64, 54]);
+    // 东南门 (0002@125–135s): arched dark-green canopy over face-recognition turnstiles and silver retractable gate in the concrete wall gap
+    const gx = 103.1, gz = 91.0, ang = Math.atan2(88.2 - 93.8, 106.0 - 100.2), ca = Math.cos(ang), sa = Math.sin(ang);
+    const L = (u, v) => [gx + u * ca - v * sa, gz + u * sa + v * ca];
+    for (let k = 0; k < 6; k++) {
+      const a0 = k / 6, a1 = (k + 1) / 6, u0 = lerp(-2.7, 2.7, a0), u1 = lerp(-2.7, 2.7, a1);
+      const y0 = 2.45 + 0.52 * Math.sin(Math.PI * a0), y1 = 2.45 + 0.52 * Math.sin(Math.PI * a1);
+      const p0 = L(u0, -2.5), p1 = L(u0, 2.3), p2 = L(u1, 2.3), p3 = L(u1, -2.5);
+      G.canopy.quad([p0[0], y0, p0[1]], [p1[0], y0, p1[1]], [p2[0], y1, p2[1]], [p3[0], y1, p3[1]], null, canopyG);
+    }
+    for (const u of [-2.6, 2.6]) for (const v of [-2.4, 0, 2.2]) { const p = L(u, v); G.misc.cyl(p[0], p[1], 0.05, 0.05, 0, 2.45, 5, steel); }
+    for (const u of [-1.7, -0.55, 0.55, 1.7]) { const p = L(u, -0.4); G.misc.rbox(p[0], p[1], 0.12, 0.52, 0, 1.05, ang, steel, steel); }
+    G.bars.wall(100.4, 93.6, 105.8, 88.4, 0.1, 1.9, 0, 5.4, 0, 1.8);
     G.misc.rbox(244, 123, 1.5, 1.5, 0, 2.7, ROT, body, roofR);
-    G.misc.rbox(73.5, 118.5, 3.0, 2.0, 0, 2.8, Math.atan2(114.5 - 134.5, 75 - 53.5), C([170, 96, 76]), roofR);
+    // utility shed sitting cleanly INSIDE the concrete wall in the SW wooded corner (user satellite & d2_0002@175s)
+    G.misc.rbox(65.5, 119.0, 2.6, 1.8, 0, 2.75, Math.atan2(93.8 - 134.5, 100.2 - 53.5), C([48, 116, 118]), roofR);
   })();
 
   /* --- arched bridges over the campus river. o.rail: metal railings; o.arches: number of brick arch spans (3 for road bridge per DJI_0132_04!) --- */
@@ -4540,9 +4784,26 @@ const TRACK = { cx: 332.5, cz: -140.4, R: 48, r: 36.2, half: 40.5 };           /
 /* the campus railing behind the field (0050@20–38s, Esri imagery): from the 东门 guardhouse north-east beside the path to the 风雨跑道,
    6 m inside 金达南路's kerb up to the north river, then 5 m back from the river's south bank behind the field */
 const BOUNDARY_FIELD = [[361.55, -43.59], [421.08, -93.05], [473.35, -159.51], [349.88, -239.1], [326.0, -254.6]];
-/* the ramp down to the underground car park, between 教学楼 4 and the T3–T4 road (the user's marked photo, DJI_0139@0s): a hole
-   cut in the ground, its floor sinking from road level at the east end to the car park's mouth at the west end */
+/* remaining campus perimeter walls marked by the user (2026-12-01; red = railing wall, black = concrete wall):
+   east railing wall south of 东门 along 金达南路 down to the campus river;
+   south-east railing wall south of 车入口 + concrete wall around the wooded lot and along the car park edge up to the river;
+   south-west railing wall along 下应南路 from the lake south bank to the SW corner, east along 日丽东路 to 南门·连廊 */
+const BOUNDARY_EAST_S = [[351.99, -31.39], [343.8, -3.2], [288.0, 74.0]];
+const BOUNDARY_SE_RAIL = [[38.0, 75.5], [35.0, 102.0]];
+const BOUNDARY_SE_CONC_1 = [[35.0, 102.0], [33.5, 119.5], [53.5, 134.5], [100.2, 93.8]];
+const BOUNDARY_SE_CONC_2 = [[106.0, 88.2], [132.0, 58.5], [165.0, 25.5]];
+const BOUNDARY_SW = [[-115.8, -231.3], [-243.0, -82.65], [-60.7, 56.4], [-51.2, 55.7]];
+/* the two ramps down to the underground car park:
+   1) north ramp between 教学楼 4 and the T3–T4 road (GARAGE_RAMP);
+   2) south curved ramp inside the South Gate 车入口 woods south of 教学楼 1 (GARAGE_RAMP_S, user satellite & d2_0002@95–105s) */
 const GARAGE_RAMP = [[49, -50.9], [84, -50.9], [84, -45.6], [49, -45.6]];
+const GARAGE_RAMP_S_SPEC = { cx: 69.5, cz: 78.0, rIn: 10.2, rOut: 16.8, a0: Math.PI, a1: 0.14 * Math.PI, n: 18 };
+const GARAGE_RAMP_S = (() => {
+  const s = GARAGE_RAMP_S_SPEC, P = [];
+  for (let k = 0; k <= s.n; k++) { const a = lerp(s.a0, s.a1, k / s.n); P.push([+(s.cx + s.rOut * Math.cos(a)).toFixed(2), +(s.cz + s.rOut * Math.sin(a)).toFixed(2)]); }
+  for (let k = s.n; k >= 0; k--) { const a = lerp(s.a0, s.a1, k / s.n); P.push([+(s.cx + s.rIn * Math.cos(a)).toFixed(2), +(s.cz + s.rIn * Math.sin(a)).toFixed(2)]); }
+  return P;
+})();
 /* the path the user walked from the 东门 road to the 风雨跑道 (0050@18–60s): past the guardhouse, then along the inside of that railing */
 const PATH_FIELD = [[349.6, -41.6], [354.83, -48.96], [362.33, -48.92], [393.09, -74.48], [397.1, -78.6], [397.1, -84.0]];
 
@@ -4671,16 +4932,22 @@ function paintWorld(ctx, level, rng, view) {
     // recessed stone-bordered parking bays on both sides of the road to 东门 (DJI_0136 d136_15.jpg)
     // grass-paver bays north of the road, between the bleachers cage and the track fence (0048@7–19s)
     for (let k = 0; k < 3; k++) { R(ctx, 292.8 + k * 5.3, -55.4, 297.0 + k * 5.3, -48.6, 'rgb(188,186,180)'); R(ctx, 293.2 + k * 5.3, -54.9, 296.6 + k * 5.3, -49.1, 'rgb(96,122,78)'); }
-    R(ctx, 276.4, -61.6, 292.2, -52.0, 'rgb(150,154,150)');
+    R(ctx, 283.4, -63.0, 292.6, -55.8, 'rgb(54,100,192)');                                                     // blue rubber track apron east of 南单杠 & under green steel stand (0051@58–68s)
+    R(ctx, 230.4, -145.0, 234.8, -142.0, pave); R(ctx, 230.4, -113.75, 234.8, -110.75, pave);                 // paved aprons for the two west basketball court gates (user satellite)
     for (let k = 0; k < 5; k++) { R(ctx, 315 + k * 5.0, -38.8, 319.0 + k * 5.0, -32.2, 'rgb(168,166,160)'); R(ctx, 315.4 + k * 5.0, -38.4, 318.6 + k * 5.0, -32.6, 'rgb(126,128,132)'); }
     strokeLine(ctx, [[228, -46], [228, -232]], 6, 'rgb(128,130,134)');
     strokeLine(ctx, [[96.5, -120], [96.5, -238]], 5, 'rgb(128,130,134)');
   }
   /* lawns */
   const lawns = [[-15.5, -40, 17, 39.5], [-12, 58.7, 18, 91], [-135, -48, -124, -28], [-106, -48, -62, -27], [-90, -25, -62, -9], [-186.4, -103.6, -156.2, -54.8], [-186.4, -154.8, -156.2, -127.4], [-158.6, -125.2, -156.2, -103.8], [60, -240, 92, -191.5],
-  [100, -214, 224, -131.6], [100, -131.6, 146.5, -119.5], [176, -131.6, 219, -118.5], [398, -210, 440, -188], [300, -250, 390, -232], [60, 72, 112, 100], [-60, -32, -46, -10]];
+  [100, -214, 224, -131.6], [100, -131.6, 146.5, -119.5], [176, -131.6, 219, -118.5], [398, -210, 440, -188], [300, -250, 390, -232], [-60, -32, -46, -10]];
   for (const p of lawns) R(ctx, p[0], p[1], p[2], p[3], lawn);
   if (level === 0) {
+    // SE campus driveway from 车入口 past 教学楼 1 south & 地库入口 mouth to 东南门 & east road (user satellite & d2_0002@91–130s)
+    strokeLine(ctx, [[31, 82], [38, 70], [52, 71.5], [74, 72.5], [96, 73.5], [108, 70], [121, 64]], 6.8, 'rgb(120,122,126)');
+    strokeLine(ctx, [[95, 74], [101.8, 90.2]], 5.2, pave);                                                     // walkway from SE driveway to 东南门 turnstile canopy
+    R(ctx, 52.6, 72.5, 59.4, 78.2, 'rgb(184,182,176)');                                                        // pale concrete threshold apron into south 地库入口 ramp
+    R(ctx, 104, 59.2, 109.5, 68.5, pave);                                                                      // paved path from T1 SE east-corridor portal to SE driveway (d2_0003@25s)
     // mowing stripes on the main lawn
     for (let z = -40; z < 39.5; z += 8) { ctx.fillStyle = 'rgba(140,200,80,0.16)'; ctx.fillRect(-15.5, z, 32.5, 4); }
     /* west garden (-2.8 m, as filmed in 2024-09 and spring 2026): campus road runs past the 课间物语 terraces and under the tail;
@@ -5026,7 +5293,7 @@ function buildGround(scene, quality, dyn) {
   const mk = t => new THREE.MeshStandardMaterial({ map: t, roughness: 0.96, metalness: 0 });
   // inner ground with holes for water
   const holesRaw = [WATER_CAMPUS, WATER_NE];                                            // sunken campus waters; the canals beyond are FLAT_WATER
-  const groundHoles = holesRaw.concat([GARAGE_RAMP]);                                     // plus the car park ramp (its floor and walls: buildSpecials)
+  const groundHoles = holesRaw.concat([GARAGE_RAMP, GARAGE_RAMP_S]);                      // plus both underground car park ramps (floors & walls: buildSpecials)
   const V2 = p => new THREE.Vector2(p[0], p[1]);
   const contour = [[IN.x0, IN.z0], [IN.x0 + IN.span, IN.z0], [IN.x0 + IN.span, IN.z0 + IN.span], [IN.x0, IN.z0 + IN.span]];
   const all = contour.concat(...groundHoles), tris = THREE.ShapeUtils.triangulateShape(contour.map(V2), groundHoles.map(h => h.map(V2)));
@@ -5251,7 +5518,7 @@ function buildTrees(scene, rng, quality) {
     [143.2, -136.2, 182.5, -117.0], [100, -127.6, 229, -122.0], [210.6, -122.7, 216.4, -114.3], [151.5, -196.8, 168.5, -176.0],            // dorm forecourt, gate roof clearance, road, kiosk & Row 2–3 open courtyard
     [151.5, -117.5, 168.5, -63.5],                                                                                                         // canteen west waterfront striped promenade
     [-138, -44, -44, -7],                                                                                                                  // 校史馆 white-stone garden plazas & relief-wall square courtyard (DJI_0141_02)
-    [-15.5, -40, 17, 39.5], [-12, 58.7, 18, 91], [-52, 46, 42, 64], [159.5, -44, 344.0, 22.0], [112, -116, 132, -97],                      // lawns, South Gate, Gym + wide East Grand Plaza (clear!), Sundial square
+    [-15.5, -40, 17, 39.5], [-12, 58.7, 18, 91], [-52, 46, 42, 64], [-45.5, 39.5, -24.0, 68.5], [159.5, -44, 344.0, 22.0], [112, -116, 132, -97], // lawns, South Gate + west guardhouse clearance, Gym + East Grand Plaza, Sundial square
     [296, -196, 366, -85], [232, -212, 275.5, -48.5], [270.8, -185, 286, -92], [270, -219, 285, -182], [281, -203, 302, -77],              // courts, stands, fitness pad + hut, west 100 m track chutes
     [380.0, -204, 398.5, -71.5], [396.2, -190.5, 434.0, -99.5], [336, -236, 364, -214],                                                    // 风雨跑道, East Sports Courts (with crown margin), Big Screen sightline
     [113, -65.2, 170, -54.0], [126, -47.5, 153.5, -37.5],                                                                                  // the two bridges to the canteen
@@ -5259,7 +5526,7 @@ function buildTrees(scene, rng, quality) {
     [-136.2, -123.1, -62.6, -99.0], [-66, -122.5, -44.5, -106.5], [-47, -127.6, 77, -97.5], [-63.2, -106.5, -46.5, -51.5],                 // the avenue, transition stairs, pond quay, north library steps & Lab–Library alley
     [25, -51.5, 44.5, 48],                                                                                                                 // 教学楼 west corridor & walkway (tidy avenue placed below)
     [-59.6, 17.3, -29.5, 31.4], [40, -13.0, 48, 10.5], [40, 24.0, 48, 47.0], [41, 56.5, 116, 65.5], [103, -16.0, 121, 11.0], [103, 20.5, 121, 48.0], [47, 1.7, 100, 4.7], [47, 38.7, 100, 41.7],   // 行政楼 forecourt, teaching 1F west, south & east entrances
-    [312, -48.5, 346, -39.5], [342, -45, 372, -22], [280, -57.5, 314, -47], [98, 84, 110, 98], [69.5, 115, 77.5, 122],                     // road to the 东门, garden beds, 东南门, hut
+    [312, -48.5, 346, -39.5], [342, -45, 372, -22], [280, -57.5, 314, -47], [95, 70, 112, 98], [62.0, 115.5, 69.0, 122.5], [39.5, 66.0, 118.0, 77.5], // road to 东门, garden beds, 东南门, SE hut inside wall, SE driveway & 车入口
     [270.8, -93, 276.8, -47], [395.4, -202, 398.8, -70], [210, -125, 222, -110],                                                         // fenced walkways, refuse station
     [47.5, -51.8, 93, -44.6], [276.0, -62.6, 292.6, -51.6],                                                                               // the car park ramp beside 教学楼 4, the south fitness pad + bleachers cage
     [-47, -51.5, 36, -40], [-27, 92, 29, 112]];
@@ -5271,6 +5538,8 @@ function buildTrees(scene, rng, quality) {
     for (const l of lawns) if (x > l[0] && x < l[2] && z > l[1] && z < l[3]) return true;
     if (trackOval(x, z)) return true;
     if (distToPolyline(x, z, BOUNDARY_FIELD) < 1.8 || distToPolyline(x, z, PATH_FIELD) < 2.6) return true;      // the field's boundary railing and the path beside it
+    const rGs = Math.hypot(x - GARAGE_RAMP_S_SPEC.cx, z - GARAGE_RAMP_S_SPEC.cz);
+    if (z > 74.5 && x < 87.0 && rGs > GARAGE_RAMP_S_SPEC.rIn - 1.6 && rGs < GARAGE_RAMP_S_SPEC.rOut + 1.8) return true; // south curved 地库入口 ramp clearance
     if (inPoly(x, z, WATER_CAMPUS) || distToPolyline(x, z, WATER_CAMPUS_RING) < 2.4) return true;
     if (inPoly(x, z, WATER_BIG) || inPoly(x, z, WATER_NE) || inPoly(x, z, WATER_SE) || inPoly(x, z, WATER_SW) || inPoly(x, z, WATER_ARM) || inPoly(x, z, WATER_LINK)) return true;
     if (inPoly(x, z, PARKING) || inPoly(x, z, WILDLOT)) return true;
@@ -5320,8 +5589,9 @@ function buildTrees(scene, rng, quality) {
   for (const [x, z, sc] of [[-89.5, -1.5, 0.62], [-76.0, -8.5, 0.52], [-50.5, -16.0, 0.55], [-49.5, -28.0, 0.56]]) T.push([x, z, sc, 0]);
   // trees in the newly restored 6 m gap between the clock tower (-12..-4) and the 行政楼 (1.8..17.8)
   T.push([-33.8, -1.1, 0.85, 0]); T.push([-29.8, -0.9, 0.72, 0]);
-  // 6 young ornamental trees in the South Plaza brick planters (DJI_0132@16s, photos/gate.jpg)
+  // 6 young ornamental trees in the South Plaza brick planters (DJI_0132@16s, photos/gate.jpg) + 1 medium ornamental tree SW of west guardhouse
   for (const x of [-20.5, 22.5]) for (const z of [66, 77, 88]) T.push([x, z, 0.34, 0]);
+  T.push([-45.2, 63.8, 0.48, 0]);
   // lush green tree belt between the east sports courts and 金达南路 / NE canal (kept cleanly outside x <= 434.0 & z -190.5..-99.5)
   for (const [x, z, sc] of [[404, -91, 0.72], [414, -95, 0.72], [425, -97, 0.70], [437, -112, 0.76], [438, -124, 0.82], [440, -138, 0.86], [444, -148, 0.90], [442, -162, 0.92], [438, -174, 0.86], [426, -193, 0.82]]) {
     if (!blocked(x, z)) T.push([x, z, sc, 0]);
@@ -5400,7 +5670,7 @@ const $ = s => document.querySelector(s);
 /* photo: key of a still from the school TV station's drone footage (PHOTOS is injected by build.py).
    sub: a minor spot: small label shown only from close by, no chip in the bottom bar. */
 const POIS = [
-  { id: 'gate', name: '南门 · 连廊', pos: [-2, 13.5, 51.2], view: { t: [0, 6, 48.0], d: 135, az: -0.18, el: 0.28 }, photo: 'gate', pdate: '2023.12', desc: '学校的正门，在校园南侧。一道贴着陶土板的悬空连廊横跨入口，覆浅金色直立锁边金属坡屋顶，西端顺着日丽东路斜切落地，东端接入教学楼 1。连廊下由一粗一细两处支撑托起：东侧宽墩嵌着圆形校徽与竖排「宁波市鄞州中学」中英文校名，西侧是一根细圆柱；底下通长设银色竖栏电动伸缩门、西侧红砖门卫室及东侧蓝色人行通道雨棚与岗亭。穿过连廊正对中央草坪与图书馆。' },
+  { id: 'gate', name: '南门 · 连廊', pos: [-2, 13.5, 51.2], view: { t: [-1, 6, 48.0], d: 135, az: 0.0, el: 0.28 }, photo: 'gate', pdate: '2023.12', desc: '学校的正门，在校园南侧。一道贴着陶土板的悬空连廊横跨入口，覆浅金色直立锁边金属坡屋顶，西端顺着日丽东路斜切落地，东端接入教学楼 1。连廊下由一粗一细两处支撑托起：东侧宽墩嵌着圆形校徽与竖排「宁波市鄞州中学」中英文校名，西侧是一根细圆柱；偏左侧是一座横跨校门内外、向南北凸出连廊的红砖保安室，底下通长设银色竖栏电动伸缩门，东侧有蓝色值班篷、人行通道雨棚及紧挨教学楼 1 凸出西南楼梯间的平顶门房。穿过连廊正对中央草坪与图书馆。' },
   { id: 'tower', name: '钟楼', pos: [-33.5, 49.2, -8], view: { t: [-33, 33, -8], d: 88, az: 0.85, el: 0.16 }, photo: 'tower', pcap: '实拍 · 校刊《鄞年・思叙》创刊号候选', desc: '校园的制高点，方形红砖塔身上布满小方窗，南面与行政楼之间隔着绿树。东西两面是浅米石材方钟盘，默认同步宁波当地实时时间（UTC+8）并按太阳高度角驱动全校光影，直接拖拽钟面上的时针或分针即可调节场景时间；南北两面是浅粉石材方板上同色的浮雕校徽：细圆环里是上方仰碗、框中方块、一道横梁与两重拱形组成的篆刻风格图案，下方刻着「1952」。夜里钟盘本身不亮，只有指针和十二道刻度条发光。塔顶是开敞的平台，四面连续红砖女儿墙正中各留一道细竖缝；塔脚朝草坪开一扇拱门，西侧一道两层砖廊连通图书馆与行政楼。' },
   { id: 'lawn', name: '中央草坪', pos: [0.7, 2, 0], view: { t: [0, 0, 0], d: 170, az: 0.0, el: 0.62 }, photo: 'lawn', pdate: '2024.08', desc: '南北约八十米的长草坪，两侧各有成排的行道树，是南门、钟楼与图书馆之间的中轴。' },
   { id: 'admin', name: '行政楼', pos: [-60, 16, 9.8], view: { t: [-52, 5, 15.8], d: 120, az: 0.25, el: 0.42 }, photo: 'admin', pdate: '2024.09', desc: '钟楼与南门之间、草坪西侧的三层红砖楼，东山墙高处竖写着「行政楼」。正门在南面东半段：底层是砖墩之间的玻璃门厅，门前是一片高出地面几级台阶的浅色石材铺地。北面有一道两层砖廊，贴着钟楼西侧通到图书馆。' },
@@ -5429,7 +5699,7 @@ const POIS = [
   { id: 'bball', name: '篮球场', sub: true, maxD: 350, pos: [252.5, 4.0, -114.0], view: { t: [252.5, 2, -114], d: 130, az: -0.75, el: 0.55 }, photo: 'bball', pdate: '2023.12', desc: '西看台以西的八片室外标准篮球场，四排两列并排布置，绿色场地配蓝色三秒区和中圈，共十六座篮球架，四周由深绿色铁丝围网和夜间照明灯柱围合。' },
   { id: 'tennisw', name: '西网球场', sub: true, maxD: 350, pos: [252.5, 4.0, -196.2], view: { t: [252.5, 2, -196], d: 78, az: -0.45, el: 0.55 }, photo: 'tennisw', pdate: '2026.09', desc: '篮球场北侧的两片室外硬地网球场，蓝色场芯配绿色缓冲区，中间立着三根高杆灯柱。校内另一处网球场在风雨跑道东边（东网球场）。' },
   { id: 'bars', name: '北单杠', sub: true, maxD: 350, pos: [277.5, 4.0, -196.8], view: { t: [277.5, 2, -197], d: 46, az: 0.75, el: 0.48 }, photo: 'bars', pdate: '2023', desc: '西看台北侧、西网球场东边的室外健身区：成排的蓝柱单杠和两副双杠。校内另一处单杠在田径场西南角（南单杠）。' },
-  { id: 'bars2', name: '南单杠', sub: true, maxD: 350, pos: [280.0, 4.0, -57.2], view: { t: [281.0, 1.0, -57.0], d: 26, az: 2.75, el: 0.6 }, photo: 'bars2', pcap: '实拍 · 2026.11', desc: '田径场西南角、看台围笼西边的室外健身区：深绿色橡胶地垫上立着两副蓝柱黄杠的单杠和一台白色智能健身终端，四周围着铁丝网，西边隔着围网小路就是篮球场。校内另一处单杠在西看台北侧（北单杠）。' },
+  { id: 'bars2', name: '南单杠', sub: true, maxD: 350, pos: [279.8, 4.0, -58.8], view: { t: [279.8, 1.2, -58.8], d: 24, az: 2.35, el: 0.52 }, photo: 'bars2', pcap: '实拍 · 2026.11', desc: '田径场西南角、绿色钢看台西边的室外健身区：深绿色橡胶地垫上立着四副蓝柱黄杠的南北向单杠（东西两列、每列高低两副），正中间是背靠背的双面白色智能健身终端，南面紧挨跑道外沿铁丝网，北、东、西三面均向跑道和篮球场敞开。校内另一处单杠在西看台北侧（北单杠）。' },
   { id: 'futsal', name: '小足球场', sub: true, maxD: 350, pos: [406.5, 4.0, -173.4], view: { t: [406.5, 2, -173.4], d: 64, az: 0.95, el: 0.52 }, photo: 'futsal', pdate: '2023', desc: '风雨跑道东北侧的室外人造草皮小足球场，四周高围网环绕，南北两端设小型球门。' },
   { id: 'volley', name: '排球场', sub: true, maxD: 350, pos: [406.5, 4.0, -133.4], view: { t: [406.5, 2, -133.4], d: 76, az: 1.05, el: 0.52 }, photo: 'volley', pdate: '2023', desc: '风雨跑道以东、小足球场南侧的两片室外硬地排球场，蓝色球场区配绿色边区与立柱球网。' },
   { id: 'tennise', name: '东网球场', sub: true, maxD: 350, pos: [422.1, 4.0, -147.5], view: { t: [422.1, 2, -147.5], d: 78, az: 1.15, el: 0.52 }, photo: 'tennis', pdate: '2023', desc: '排球场东侧的两片室外硬地网球场，东面隔着一条茂密的绿化树带便是金达南路。校内另一处网球场在篮球场北侧（西网球场）。' },
@@ -5439,7 +5709,7 @@ const POIS = [
   { id: 'pgate', name: '停车场出入口', sub: true, pos: [245.5, 5, 124.5], view: { t: [242, 1, 126], d: 84, az: 0.9, el: 0.6 }, photo: 'pgate', pdate: '2026.09', desc: '停车场通金达南路的车辆出入口，有一间岗亭。' },
   { id: 'lqschool', name: '蓝青学校', pos: [28, 24, -223.5], view: { t: [40, 8, -253.5], d: 260, az: 0.2, el: 0.6 }, photo: 'lqschool', pdate: '2026.09', desc: '湖北岸相邻的蓝青学校，与鄞州中学同期建成，同样是红砖建筑。', minor: true }
 ];
-const HOME = { t: [44, 0, -69.4], d: 294.7, az: 0.0243, el: 0.4071, fov: 46.3 };       // camera pose solved from the reference aerial photo
+const HOME = { t: [-1, 4, 22], d: 162, az: 0, el: 0.42, fov: 44 };                       // centred on the middle of 南门, zoomed in clear of south towers
 const WIDE = { t: [120, 0, -130], d: 900, az: 0.5, el: 0.7 };
 const CLOCK_VIEW = { t: [-29.5, 38.5, -8], d: 46, az: 1.15, el: 0.18 };               // close-up of the clock tower east face for hand dragging
 

@@ -128,7 +128,7 @@ function buildTrees(scene, rng, quality) {
     [143.2, -136.2, 182.5, -117.0], [100, -127.6, 229, -122.0], [210.6, -122.7, 216.4, -114.3], [151.5, -196.8, 168.5, -176.0],            // dorm forecourt, gate roof clearance, road, kiosk & Row 2–3 open courtyard
     [151.5, -117.5, 168.5, -63.5],                                                                                                         // canteen west waterfront striped promenade
     [-138, -44, -44, -7],                                                                                                                  // 校史馆 white-stone garden plazas & relief-wall square courtyard (DJI_0141_02)
-    [-15.5, -40, 17, 39.5], [-12, 58.7, 18, 91], [-52, 46, 42, 64], [159.5, -44, 344.0, 22.0], [112, -116, 132, -97],                      // lawns, South Gate, Gym + wide East Grand Plaza (clear!), Sundial square
+    [-15.5, -40, 17, 39.5], [-12, 58.7, 18, 91], [-52, 46, 42, 64], [-45.5, 39.5, -24.0, 68.5], [159.5, -44, 344.0, 22.0], [112, -116, 132, -97], // lawns, South Gate + west guardhouse clearance, Gym + East Grand Plaza, Sundial square
     [296, -196, 366, -85], [232, -212, 275.5, -48.5], [270.8, -185, 286, -92], [270, -219, 285, -182], [281, -203, 302, -77],              // courts, stands, fitness pad + hut, west 100 m track chutes
     [380.0, -204, 398.5, -71.5], [396.2, -190.5, 434.0, -99.5], [336, -236, 364, -214],                                                    // 风雨跑道, East Sports Courts (with crown margin), Big Screen sightline
     [113, -65.2, 170, -54.0], [126, -47.5, 153.5, -37.5],                                                                                  // the two bridges to the canteen
@@ -136,7 +136,7 @@ function buildTrees(scene, rng, quality) {
     [-136.2, -123.1, -62.6, -99.0], [-66, -122.5, -44.5, -106.5], [-47, -127.6, 77, -97.5], [-63.2, -106.5, -46.5, -51.5],                 // the avenue, transition stairs, pond quay, north library steps & Lab–Library alley
     [25, -51.5, 44.5, 48],                                                                                                                 // 教学楼 west corridor & walkway (tidy avenue placed below)
     [-59.6, 17.3, -29.5, 31.4], [40, -13.0, 48, 10.5], [40, 24.0, 48, 47.0], [41, 56.5, 116, 65.5], [103, -16.0, 121, 11.0], [103, 20.5, 121, 48.0], [47, 1.7, 100, 4.7], [47, 38.7, 100, 41.7],   // 行政楼 forecourt, teaching 1F west, south & east entrances
-    [312, -48.5, 346, -39.5], [342, -45, 372, -22], [280, -57.5, 314, -47], [98, 84, 110, 98], [69.5, 115, 77.5, 122],                     // road to the 东门, garden beds, 东南门, hut
+    [312, -48.5, 346, -39.5], [342, -45, 372, -22], [280, -57.5, 314, -47], [95, 70, 112, 98], [62.0, 115.5, 69.0, 122.5], [39.5, 66.0, 118.0, 77.5], // road to 东门, garden beds, 东南门, SE hut inside wall, SE driveway & 车入口
     [270.8, -93, 276.8, -47], [395.4, -202, 398.8, -70], [210, -125, 222, -110],                                                         // fenced walkways, refuse station
     [47.5, -51.8, 93, -44.6], [276.0, -62.6, 292.6, -51.6],                                                                               // the car park ramp beside 教学楼 4, the south fitness pad + bleachers cage
     [-47, -51.5, 36, -40], [-27, 92, 29, 112]];
@@ -148,6 +148,8 @@ function buildTrees(scene, rng, quality) {
     for (const l of lawns) if (x > l[0] && x < l[2] && z > l[1] && z < l[3]) return true;
     if (trackOval(x, z)) return true;
     if (distToPolyline(x, z, BOUNDARY_FIELD) < 1.8 || distToPolyline(x, z, PATH_FIELD) < 2.6) return true;      // the field's boundary railing and the path beside it
+    const rGs = Math.hypot(x - GARAGE_RAMP_S_SPEC.cx, z - GARAGE_RAMP_S_SPEC.cz);
+    if (z > 74.5 && x < 87.0 && rGs > GARAGE_RAMP_S_SPEC.rIn - 1.6 && rGs < GARAGE_RAMP_S_SPEC.rOut + 1.8) return true; // south curved 地库入口 ramp clearance
     if (inPoly(x, z, WATER_CAMPUS) || distToPolyline(x, z, WATER_CAMPUS_RING) < 2.4) return true;
     if (inPoly(x, z, WATER_BIG) || inPoly(x, z, WATER_NE) || inPoly(x, z, WATER_SE) || inPoly(x, z, WATER_SW) || inPoly(x, z, WATER_ARM) || inPoly(x, z, WATER_LINK)) return true;
     if (inPoly(x, z, PARKING) || inPoly(x, z, WILDLOT)) return true;
@@ -197,8 +199,9 @@ function buildTrees(scene, rng, quality) {
   for (const [x, z, sc] of [[-89.5, -1.5, 0.62], [-76.0, -8.5, 0.52], [-50.5, -16.0, 0.55], [-49.5, -28.0, 0.56]]) T.push([x, z, sc, 0]);
   // trees in the newly restored 6 m gap between the clock tower (-12..-4) and the 行政楼 (1.8..17.8)
   T.push([-33.8, -1.1, 0.85, 0]); T.push([-29.8, -0.9, 0.72, 0]);
-  // 6 young ornamental trees in the South Plaza brick planters (DJI_0132@16s, photos/gate.jpg)
+  // 6 young ornamental trees in the South Plaza brick planters (DJI_0132@16s, photos/gate.jpg) + 1 medium ornamental tree SW of west guardhouse
   for (const x of [-20.5, 22.5]) for (const z of [66, 77, 88]) T.push([x, z, 0.34, 0]);
+  T.push([-45.2, 63.8, 0.48, 0]);
   // lush green tree belt between the east sports courts and 金达南路 / NE canal (kept cleanly outside x <= 434.0 & z -190.5..-99.5)
   for (const [x, z, sc] of [[404, -91, 0.72], [414, -95, 0.72], [425, -97, 0.70], [437, -112, 0.76], [438, -124, 0.82], [440, -138, 0.86], [444, -148, 0.90], [442, -162, 0.92], [438, -174, 0.86], [426, -193, 0.82]]) {
     if (!blocked(x, z)) T.push([x, z, sc, 0]);
