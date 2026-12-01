@@ -205,6 +205,13 @@ function buildTrees(scene, rng, quality) {
   T.push([-45.2, 63.8, 0.48, 0]);
   T.push([34.0, 59.2, 0.44, 0, [224, 186, 46]]);                                                               // bright golden ginkgo at South Gate east (photos/gate.jpg)
   T.push([38.2, 46.8, 0.34, 0, [178, 62, 54]]);                                                                // crimson maple beside T1–T2 west ramp (d2_0002@40s)
+  // T1 south lawn & SE wooded corner trees (d2_0002@70–130s, d2_0003@23–26.5s; clearing T1 SE tile path 104.5..109.2 & SE driveway)
+  for (const [x, z, sc] of [
+    [51.0, 64.6, 0.56], [56.8, 63.2, 0.58], [62.6, 65.0, 0.62], [68.8, 63.0, 0.56], [74.6, 65.2, 0.60], [85.8, 64.0, 0.58], [100.2, 65.4, 0.54],
+    [112.0, 64.4, 0.48], [116.2, 63.0, 0.46],
+    [43.8, 79.5, 0.48], [48.2, 81.8, 0.52], [87.5, 80.5, 0.62], [94.0, 84.5, 0.58],
+    [110.5, 78.5, 0.44], [115.8, 73.2, 0.42], [121.5, 67.5, 0.40], [126.2, 62.5, 0.40]
+  ]) T.push([x, z, sc, 0]);
   // lush green tree belt between the east sports courts and 金达南路 / NE canal (kept cleanly outside x <= 434.0 & z -190.5..-99.5)
   for (const [x, z, sc] of [[404, -91, 0.72], [414, -95, 0.72], [425, -97, 0.70], [437, -112, 0.76], [438, -124, 0.82], [440, -138, 0.86], [444, -148, 0.90], [442, -162, 0.92], [438, -174, 0.86], [426, -193, 0.82]]) {
     if (!blocked(x, z)) T.push([x, z, sc, 0]);

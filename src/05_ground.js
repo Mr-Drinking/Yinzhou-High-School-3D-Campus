@@ -29,10 +29,10 @@ const WATER_SE = [[-78, 1179], [-17, 1107], [34, 1038], [270, 727], [376, 587], 
 const FLAT_WATER = [WATER_BIG, WATER_SW, WATER_ARM, WATER_SE, WATER_LINK];
 /* car park and the open lot north-east of it, traced from satellite imagery after a student's markings; the car park polygon
    includes the lane to its vehicle entrance on 金达南路 */
-const PARKING = [[53.5, 134.5], [75, 114.5], [86, 108], [99.5, 97], [107, 86.5], [109, 75], [115.5, 70], [132, 58.5], [171.5, 86], [169.5, 91], [154, 121.5],
+const PARKING = [[53.5, 134.5], [100.2, 93.8], [106.0, 88.2], [132.0, 58.5], [171.5, 86], [169.5, 91], [154, 121.5],
   [198.5, 159], [241.5, 122], [246.5, 127], [203.5, 163.5], [163, 215], [143.5, 215.5]];
 const WILDLOT = [[132, 58.5], [161.5, 31.0], [181.5, 31.0], [189.0, 27.5], [278.5, 97.5], [241.5, 122], [198.5, 159], [154, 121.5], [169.5, 91], [171.5, 86]];
-const CAMPUS_EDGE = [[-241, -84], [-200, -50], [-21, 100], [10, 116], [48, 86], [120, 55], [196, 28], [280, 96], [468, -143], [440, -168], [70, -420], [-5, -428], [-178, -322], [-236, -110]];
+const CAMPUS_EDGE = [[-241, -84], [-200, -50], [-21, 100], [10, 116], [33.5, 119.5], [53.5, 134.5], [100.2, 93.8], [106.0, 88.2], [132.0, 58.5], [196, 28], [280, 96], [468, -143], [440, -168], [70, -420], [-5, -428], [-178, -322], [-236, -110]];
 const TRACK = { cx: 332.5, cz: -140.4, R: 48, r: 36.2, half: 40.5 };           // 400 m track, long axis north–south
 /* the campus railing behind the field (0050@20–38s, Esri imagery): from the 东门 guardhouse north-east beside the path to the 风雨跑道,
    6 m inside 金达南路's kerb up to the north river, then 5 m back from the river's south bank behind the field */
@@ -141,7 +141,7 @@ function paintWorld(ctx, level, rng, view) {
   /* paved areas (L0/L1, aligned with lean-corrected buildings) */
   const paved = [
     [-47, -51.5, 36, -40], [-45, 39.5, 43, 58.2], [-27, 55.2, 29, 112], [-58.6, 17.8, -30.5, 30.8], [-30.5, -40, -16.5, 40], [17.5, -40, 36.5, 40],
-    [36, -51.5, 43, 47.2], [115, -51.5, 127, 68], [28, 58.5, 120, 69.5], [149, -47, 160, 11.8], [153, -47.5, 312, -40], [160, -55.4, 226, -46.5], [160, -117.5, 168, -52.4], [219, -117.5, 232, -46], [224, -236, 232, -46],
+    [36, -51.5, 43, 47.2], [115, -51.5, 127, 57], [28, 58.5, 41.2, 69.5], [149, -47, 160, 11.8], [153, -47.5, 312, -40], [160, -55.4, 226, -46.5], [160, -117.5, 168, -52.4], [219, -117.5, 232, -46], [224, -236, 232, -46],
     [95, -124, 131, -101], [90, -101, 141, -90.5], [115, -63.9, 131, -55.4], [149, -63.9, 168, -55.4], [115, -55.4, 127.5, -46.4], [-49, -127.5, 97, -117.5], [-47, -117.5, 33, -97.5], [-66, -120.5, -47, -108.8], [93, -240, 100, -117], [160, 11.8, 300, 16.5], [293, -48, 346, 16.5],
     [271, -230, 285, -50], [381, -202, 398.5, -78], [-146.8, -53.1, -75, -48.5], [-62.6, -108.8, -47, -51.5], [-62.5, -133.8, -47, -120.8], [-62, -51.5, -47, -33], [-148, -184.8, -60, -179.3],
     [-110, -51.5, -60, -45], [-123, -12, -94, -7.5], [100, -135.2, 168, -117.5], [232, -216, 271, -212], [311, -52, 346, -40]
@@ -170,22 +170,10 @@ function paintWorld(ctx, level, rng, view) {
     // Open landscaped central courtyard between Dormitory Row 2 & Row 3 (152..168, -196.3..-176.6; 01_dorms_main & MC archive)
     R(ctx, 152.6, -195.8, 167.4, -177.2, lawn);
     R(ctx, 158.5, -196.3, 161.5, -176.6, pave);
-    // Helper for crisp internal campus asphalt roads (pale stone curbs + dark slate asphalt + dashed yellow centerline)
-    const campusRoad = (pts, w, dash) => {
-      strokeLine(ctx, pts, w + 0.72, 'rgb(206,204,198)');
-      strokeLine(ctx, pts, w, 'rgb(90,94,100)');
-      if (dash !== false) strokeLine(ctx, pts, 0.18, 'rgba(232,202,92,0.82)', [2.4, 2.8]);
-    };
-    // gate driveway
-    campusRoad([[22, 118], [26, 100], [31, 82], [40, 70], [60, 66], [121, 65]], 6.6);
-    // from the south gate round the teaching comb, over the road bridge, past the sports halls and out through the 东门
-    campusRoad([[121, 66], [121, -42.5], [160, -42.5], [176, -44], [330, -44], [343, -41.6], [350, -38.8], [366, -26.6]], 6.2);
-    campusRoad([[36.5, -41.8], [104, -41.8], [127.5, -42.5]], 6.0);                                              // straight campus road through the comb to the car bridge
-    fillPoly(ctx, [[83.5, -51.2], [89.5, -51.2], [92.5, -45.0], [83.5, -45.0]], 'rgb(90,94,100)');             // apron from the road into the car park ramp
     // walk-throughs of the teaching comb: wide west 1F entrances through courtyards and out through the open east spine colonnades
     strokeLine(ctx, [[36.5, 3.8], [104, 3.8], [121, 3.8]], 4.2, pave); strokeLine(ctx, [[36.5, 40.5], [104, 40.5], [121, 40.5]], 4.2, pave);
     R(ctx, 104, -15.3, 121, 10.2, pave); R(ctx, 104, 21.2, 121, 47.2, pave);
-    R(ctx, 54, -17.9, 104, -14.2, pave); R(ctx, 54, 18.6, 104, 22.3, pave); R(ctx, 47, 56.6, 104, 62.0, pave);
+    R(ctx, 54, -17.9, 104, -14.2, pave); R(ctx, 54, 18.6, 104, 22.3, pave); R(ctx, 47, 56.6, 104, 59.8, pave);
     // stone forecourt of the 行政楼 (-2.2 m)
     R(ctx, -58.6, 17.8, -30.5, 30.8, 'rgb(204,200,190)'); ctx.fillStyle = paveDark; for (let x = -58.6; x < -32; x += 4.4) ctx.fillRect(x + 2.2, 17.8, 2.2, 13);
     // recessed stone-bordered parking bays on both sides of the road to 东门 (DJI_0136 d136_15.jpg)
@@ -194,41 +182,24 @@ function paintWorld(ctx, level, rng, view) {
     R(ctx, 283.4, -63.0, 292.6, -55.8, 'rgb(54,100,192)');                                                     // blue rubber track apron east of 南单杠 & under green steel stand (0051@58–68s)
     R(ctx, 230.4, -145.0, 234.8, -142.0, pave); R(ctx, 230.4, -113.75, 234.8, -110.75, pave);                 // paved aprons for the two west basketball court gates (user satellite)
     for (let k = 0; k < 5; k++) { R(ctx, 315 + k * 5.0, -38.8, 319.0 + k * 5.0, -32.2, 'rgb(168,166,160)'); R(ctx, 315.4 + k * 5.0, -38.4, 318.6 + k * 5.0, -32.6, 'rgb(126,128,132)'); }
-    campusRoad([[228, -46], [228, -232]], 5.6);
-    campusRoad([[96.5, -120], [96.5, -238]], 4.8);
   }
   /* lawns */
   const lawns = [[-15.5, -40, 17, 39.5], [-12, 58.7, 18, 91], [-135, -44.2, -124, -28], [-106, -44.2, -62, -27], [-90, -25, -62, -9], [-186.4, -103.6, -156.2, -54.8], [-186.4, -154.8, -156.2, -127.4], [-158.6, -125.2, -156.2, -103.8], [60, -240, 92, -191.5],
   [100, -214, 224, -131.6], [100, -131.6, 146.5, -119.5], [176, -131.6, 219, -118.5], [398, -210, 440, -188], [300, -250, 390, -232], [-60, -32, -46, -10]];
   for (const p of lawns) R(ctx, p[0], p[1], p[2], p[3], lawn);
   if (level === 0) {
-    const campusRoad2 = (pts, w, dash) => {
-      strokeLine(ctx, pts, w + 0.72, 'rgb(206,204,198)');
-      strokeLine(ctx, pts, w, 'rgb(90,94,100)');
-      if (dash !== false) strokeLine(ctx, pts, 0.18, 'rgba(232,202,92,0.82)', [2.4, 2.8]);
-    };
-    // SE campus driveway from 车入口 past 教学楼 1 south & 地库入口 mouth to 东南门 & east road (user satellite & d2_0002@91–130s)
-    campusRoad2([[31, 82], [38, 70], [52, 71.5], [74, 72.5], [96, 73.5], [108, 70], [121, 64]], 6.4);
-    strokeLine(ctx, [[95, 74], [101.8, 90.2]], 5.2, pave);                                                     // walkway from SE driveway to 东南门 turnstile canopy
-    R(ctx, 52.6, 72.5, 59.4, 78.2, 'rgb(184,182,176)');                                                        // pale concrete threshold apron into south 地库入口 ramp
-    R(ctx, 104, 59.2, 109.5, 68.5, pave);                                                                      // paved path from T1 SE east-corridor portal to SE driveway (d2_0003@25s)
+    // T1 south green lawn strip (d2_0002@70–95s & d2_0003@23–26.5s) + lush wooded SE lawn around south 地库入口 & 东南门
+    R(ctx, 41.2, 59.5, 120.0, 72.5, lawn);
+    fillPoly(ctx, [[38.0, 73.0], [116.5, 65.5], [124.2, 56.0], [131.8, 58.5], [106.0, 88.2], [100.2, 93.8], [53.5, 134.5], [33.5, 119.5], [35.0, 102.0]], lawn);
+    // SE walkways & aprons connecting 教学楼 1 SE portal, south 地库入口 ramp & 东南门 (painted under the unified 3-pass roads below)
+    strokeLine(ctx, [[95, 74], [101.8, 90.2]], 4.4, pave);                                                     // walkway from SE driveway to 东南门 turnstile canopy
+    R(ctx, 52.6, 74.8, 59.4, 78.2, 'rgb(184,182,176)');                                                        // pale concrete threshold apron into south 地库入口 ramp
+    R(ctx, 104.5, 59.2, 109.2, 71.0, pave);                                                                    // crisp grey tile path from T1 SE portal across lawn to driveway (d2_0003@26.5s)
     R(ctx, 127.6, -36.0, 131.0, 47.0, 'rgb(168,144,132)');                                                     // brick-paved riverside promenade south of car bridge to wedge bay (d2_0003@80–115s)
     // mowing stripes on the main lawn
     for (let z = -40; z < 39.5; z += 8) { ctx.fillStyle = 'rgba(140,200,80,0.16)'; ctx.fillRect(-15.5, z, 32.5, 4); }
-    /* west garden (-2.8 m, as filmed in 2024-09, photos/oldhouse.jpg & photos/lib.jpg): crisp dark-asphalt campus road
-       runs past 课间物语, curves east between 实验楼 and 校史馆, branches north through the 科教中心–图书馆 open portal,
-       and passes under the 2F brick wing arch into the Library forecourt */
+    /* west garden (-2.8 m, as filmed in 2024-09, photos/oldhouse.jpg & photos/lib.jpg) */
     const cRoad = 'rgb(90,94,100)', brickP = 'rgb(170,112,96)', pale = 'rgb(198,194,186)', rape = 'rgb(168,176,60)';
-    campusRoad2([[-153, -184.8], [-153, -128.8], [-153.4, -112.8], [-153.4, -66.8], [-151.8, -55.2], [-146.5, -49.2], [-138, -47.4], [-62, -47.4], [-46, -47.4], [-36.5, -47.4]], 5.2);
-    campusRoad2([[-54.8, -47.4], [-54.8, -114.8]], 5.0);                                                        // north–south asphalt avenue through 科教中心–图书馆 portal
-    /* the avenue (-2.8 m, 2024-09 fly-over): from the road in front of 课间物语 through the 回廊, between the two
-       rings of the 科教中心, then across the transition steps and along the library north promenade to the bridge */
-    campusRoad2([[-153.4, -114.8], [-62, -114.8]], 4.6);
-    R(ctx, -60.5, -116.8, -56.5, -112.8, brickP);
-    // zebra crossing at the east mouth of the avenue (tv_d132_45.jpg) + alley crossing outside Library west side entrance
-    ctx.fillStyle = 'rgba(255,255,255,0.82)';
-    for (let z = -117.0; z <= -112.6; z += 0.9) ctx.fillRect(-72.8, z, 2.2, 0.42);
-    for (let x = -56.6; x <= -51.4; x += 0.9) ctx.fillRect(x, -84.6, 0.42, 2.2);
     // north library striped brick-and-stone promenade (photos/pond.jpg, DJI_0132@72s & DJI_0044@92s)
     R(ctx, -47, -127.5, 79, -121.6, 'rgb(208,204,194)');
     R(ctx, 33, -104.2, 58.5, -97.5, lawn);                                                      // lawn strip between annex north facade and promenade
@@ -236,7 +207,7 @@ function paintWorld(ctx, level, rng, view) {
       R(ctx, x, -117.8, x + 2.4, -104.2, 'rgb(164,132,122)');
       R(ctx, x + 2.4, -117.8, x + 4.2, -104.2, 'rgb(192,188,180)');
     }
-    strokeLine(ctx, [[-62, -114.8], [-51.8, -114.0], [-45, -119.5], [70, -119.5], [78.5, -121.2]], 3.6, 'rgb(162,160,154)');
+    strokeLine(ctx, [[-52.2, -114.2], [-45, -119.5], [70, -119.5], [78.5, -121.2]], 3.6, 'rgb(162,160,154)');
     // 科艺楼 sunken stone courtyard plaza, central lawn bed, SE entrance steps pad & north pass-through (5D5A4381 & tv_d132_58)
     R(ctx, -132.0, -159.0, -74.0, -134.0, 'rgb(194,192,186)');
     R(ctx, -118.0, -152.5, -104.5, -144.5, lawn);
@@ -286,9 +257,29 @@ function paintWorld(ctx, level, rng, view) {
     for (const z of [-190.6, -159.6]) for (const x of [118, 128, 138, 186, 196, 206]) R(ctx, x, z - 0.6, x + 1.6, z + 0.6, dSlab);   // stepping-stone slabs across the lawns
     R(ctx, 212.2, -122.4, 221.2, -111.2, pave);                                                                                        // apron of the refuse station east of the gateway
     R(ctx, 167.4, -135.2, 176.6, -117.5, pave);                                                                                        // paving under the shop–canteen gateway and its passages
-    // the road from the pond bridge through the expanded dormitory gate to the courts; forecourt extends to 女寝入口 (143.6..152.0)
+    // forecourt under dorm gate extending to 女寝入口 (143.6..152.0)
     R(ctx, 143.2, -135.2, 167.4, -117.5, pave); R(ctx, 157.5, -122.2, 167.4, -117.5, 'rgb(176,128,112)');
-    campusRoad2([[90.5, -121.3], [104, -122.5], [128, -124.8], [228, -124.8]], 4.4);
+    // Unified 3-pass internal campus asphalt road network (curbs → seamless asphalt junctions + ramp flares → dashed yellow centerlines)
+    const campusRoads = [
+      // South gate 车入口 → T1 south & 地库入口 mouth → smooth SE bend inside wall → east spine road → car bridge → 东门
+      [[[22, 118], [26, 100], [31, 82], [38, 71], [52, 71.5], [74, 72.5], [96, 73.5], [107, 70], [116.5, 65.5], [121, 59], [121, -42.5], [160, -42.5], [176, -44], [330, -44], [343, -41.6], [350, -38.8], [366, -26.6]], 6.2],
+      [[[36.5, -41.8], [104, -41.8], [121, -42.5]], 6.0],                                                       // straight campus road through T3–T4 to car bridge
+      [[[228, -44], [228, -232]], 5.6],                                                                          // east road along courts & dorms
+      [[[96.5, -121.8], [96.5, -238]], 4.8],                                                                     // west dorm road
+      [[[90.5, -121.3], [104, -122.5], [128, -124.8], [228, -124.8]], 4.4],                                      // pond bridge → dorm gate → courts
+      [[[-153, -184.8], [-153, -128.8], [-153.4, -112.8], [-153.4, -66.8], [-151.8, -55.2], [-146.5, -49.2], [-138, -47.4], [-62, -47.4], [-46, -47.4], [-36.5, -47.4]], 5.2], // west road → 实验楼/校史馆 → 2F wing arch
+      [[[-54.8, -47.4], [-54.8, -114.8]], 5.0],                                                                  // N–S avenue through 科教中心–图书馆 portal
+      [[[-153.4, -114.8], [-54.8, -114.8]], 4.6]                                                                 // 林荫路 through 回廊 between 实验楼 & 科艺楼
+    ];
+    for (const [pts, w] of campusRoads) strokeLine(ctx, pts, w + 0.72, 'rgb(206,204,198)');
+    for (const [pts, w] of campusRoads) strokeLine(ctx, pts, w, cRoad);
+    fillPoly(ctx, [[83.5, -51.2], [89.5, -51.2], [92.5, -45.0], [83.5, -45.0]], cRoad);                          // curb-cut asphalt flare into north 地库入口 ramp
+    R(ctx, 52.8, 72.5, 59.2, 75.3, cRoad);                                                                       // curb-cut asphalt flare into south 地库入口 ramp pad
+    for (const [pts] of campusRoads) strokeLine(ctx, pts, 0.18, 'rgba(232,202,92,0.82)', [2.4, 2.8]);
+    // zebra crossings at 林荫路 east mouth (tv_d132_45.jpg) + alley crossing outside Library west side entrance
+    ctx.fillStyle = 'rgba(255,255,255,0.82)';
+    for (let z = -117.0; z <= -112.6; z += 0.9) ctx.fillRect(-72.8, z, 2.2, 0.42);
+    for (let x = -56.6; x <= -51.4; x += 0.9) ctx.fillRect(x, -84.6, 0.42, 2.2);
     // curved terrace path around the lecture hall (-2.8 m)
     ctx.beginPath(); ctx.arc(-62.5, -155.1, 20.2, -1.3, 1.5); ctx.lineWidth = 7.7; ctx.strokeStyle = 'rgb(128,76,68)'; ctx.stroke();          // timber deck of the 演播厅
     ctx.lineWidth = 0.18; ctx.strokeStyle = 'rgba(70,36,32,0.5)'; for (let rr = 17; rr < 24; rr += 1) { ctx.beginPath(); ctx.arc(-62.5, -155.1, rr, -1.3, 1.5); ctx.stroke(); }

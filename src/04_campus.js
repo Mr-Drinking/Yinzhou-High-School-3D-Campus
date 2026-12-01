@@ -3186,7 +3186,7 @@ function buildSpecials(G, scene, dyn) {
     for (const [xA, xB, zIn, zOut, zNorth, stairs, x2F] of [
       [47.0, 104.0, -17.9, -15.3, -26.3, [[56.0, 62.6], [96.8, 103.0]], 54.0],
       [47.0, 104.0, 18.6, 21.2, 10.2, [[56.0, 62.6], [96.8, 103.0]], 54.0],
-      [47.0, 104.0, 56.6, 59.2, 47.2, [[56.0, 62.6], [78.0, 84.6], [96.8, 103.0]], 47.0]
+      [47.0, 104.0, 56.6, 59.2, 47.2, [], 47.0]
     ]) {
       const yC = 0.85;
       G.misc.box(xA, 0, zIn, xB, yC, zOut, granS, granT, true);                                          // raised 1F south corridor terrace reaching west corridor (x=47)
@@ -3266,10 +3266,13 @@ function buildSpecials(G, scene, dyn) {
         G.misc.box(104.35, 0, z1 + k * 0.36, 109.35, 0.85 - (k + 1) * 0.19, z1 + (k + 1) * 0.36, granS, granT, true); // wide south steps
       }
     }
-    // T1 SE south entrance portal flanking brick planter + projecting canopy ledge (d2_0003@25–26s)
+    // T1 SE south entrance portal flanking brick planter + projecting canopy ledge + continuous low hedges along T1 south & SW stair flank (d2_0002@70–78s, d2_0003@23–26.5s)
     G.misc.box(103.6, 4.15, 59.2, 109.7, 4.45, 59.95, bk, capC, false);
     G.bplain.walls(101.8, 59.2, 104.1, 60.8, 0, 0.85, 4, 4);
     G.misc.box(101.95, 0.85, 59.35, 103.95, 1.32, 60.65, hedgeC, hedgeT, true);
+    G.misc.box(47.0, 0.85, 58.92, 104.0, 1.38, 59.2, bk, granT, false);                                        // low 1F south corridor parapet facing T1 south lawn (d2_0002@74s)
+    G.misc.box(47.0, 0, 59.22, 101.7, 0.72, 60.15, hedgeC, hedgeT, true);                                      // continuous trimmed green hedge along T1 south facade
+    G.misc.box(47.02, 0, 60.15, 47.95, 0.72, 65.5, hedgeC, hedgeT, true);                                      // clipped hedge hugging east side of T1 SW stair tower (d2_0002@78s)
     for (const [zE0, zE1] of [[-26.3, -15.3], [10.2, 21.2], [47.2, 61.8]]) {
       const zM = (zE0 + zE1) / 2;
       for (const yw of [3.6, 9.6]) for (let k = 0; k < 4; k++) {
