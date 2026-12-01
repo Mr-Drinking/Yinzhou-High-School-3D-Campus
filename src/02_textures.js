@@ -462,6 +462,14 @@ function texFence() {
   }
   return toTex(c);
 }
+/* black steel bars of the campus boundary railing (0050@26–32s). tile = 1 m x 1 m: seven bars */
+function texBars() {
+  const c = makeCanvas(64, 64), x = c.getContext('2d');
+  x.clearRect(0, 0, 64, 64);
+  x.fillStyle = 'rgba(38,40,44,0.98)';
+  for (let i = 0; i < 7; i++) x.fillRect(Math.round(i * 64 / 7) + 2, 0, 3, 64);
+  return toTex(c);
+}
 /* white/dark sports net mesh for tennis, volleyball and goals. tile = 1 m x 1 m */
 function texNet(col) {
   const c = makeCanvas(128, 128), x = c.getContext('2d');

@@ -138,6 +138,7 @@ function buildTrees(scene, rng, quality) {
     [-59.6, 17.3, -29.5, 31.4], [40, -13.0, 48, 10.5], [40, 24.0, 48, 47.0], [41, 56.5, 116, 65.5], [103, -16.0, 121, 11.0], [103, 20.5, 121, 48.0], [47, 1.7, 100, 4.7], [47, 38.7, 100, 41.7],   // 行政楼 forecourt, teaching 1F west, south & east entrances
     [312, -48.5, 346, -39.5], [342, -45, 372, -22], [280, -57.5, 314, -47], [98, 84, 110, 98], [69.5, 115, 77.5, 122],                     // road to the 东门, garden beds, 东南门, hut
     [270.8, -93, 276.8, -47], [395.4, -202, 398.8, -70], [210, -125, 222, -110],                                                         // fenced walkways, refuse station
+    [47.5, -51.8, 93, -44.6], [276.0, -62.6, 292.6, -51.6],                                                                               // the car park ramp beside 教学楼 4, the south fitness pad + bleachers cage
     [-47, -51.5, 36, -40], [-27, 92, 29, 112]];
   const WATER_CAMPUS_RING = WATER_CAMPUS.concat([WATER_CAMPUS[0]]);
   const trackOval = (x, z) => { const T2 = TRACK, dz = Math.max(0, Math.abs(z - T2.cz) - T2.half); return Math.hypot(x - T2.cx, dz) < T2.R + 5.8; };
@@ -146,6 +147,7 @@ function buildTrees(scene, rng, quality) {
     if (x > -62.5 && Math.hypot(x + 62.5, z + 155.1) < 25.5) return true;                       // steps and deck of the 演播厅 (-2.8 m)
     for (const l of lawns) if (x > l[0] && x < l[2] && z > l[1] && z < l[3]) return true;
     if (trackOval(x, z)) return true;
+    if (distToPolyline(x, z, BOUNDARY_FIELD) < 1.8 || distToPolyline(x, z, PATH_FIELD) < 2.6) return true;      // the field's boundary railing and the path beside it
     if (inPoly(x, z, WATER_CAMPUS) || distToPolyline(x, z, WATER_CAMPUS_RING) < 2.4) return true;
     if (inPoly(x, z, WATER_BIG) || inPoly(x, z, WATER_NE) || inPoly(x, z, WATER_SE) || inPoly(x, z, WATER_SW) || inPoly(x, z, WATER_ARM) || inPoly(x, z, WATER_LINK)) return true;
     if (inPoly(x, z, PARKING) || inPoly(x, z, WILDLOT)) return true;
@@ -173,6 +175,8 @@ function buildTrees(scene, rng, quality) {
   for (const [x, z, sc] of [[308, -37.2, 0.44], [317, -37.2, 0.46], [326, -37.2, 0.44], [335, -37.2, 0.42]]) T.push([x, z, sc, 0]);
   // young ginkgo trees between the steel figures on the strip north of the sports halls (DJI_20261130 0046, 0047)
   for (const x of [170.5, 183.0, 195.8, 208.4, 235.6, 249.0, 262.0, 270.5]) T.push([x, -38.7, 0.38 + rg() * 0.05, 0]);
+  // young staked trees on the lawn strip between the track and the hedge along the path to the 风雨跑道 (0050@20–38s)
+  for (let t = 3; t < 37; t += 5.5) T.push([359.65 + 0.769 * t, -52.15 - 0.639 * t, 0.36 + rg() * 0.06, 0]);
   // dormitory courtyards: a few more lawn trees (0038–0040)
   for (const [x, z] of [[116, -186], [132, -152], [190, -188], [206, -153], [124, -158], [198, -184]]) T.push([x, z, 0.5 + rg() * 0.1, 0]);
   // the avenue between the two rings of the 科教中心 (-2.8 m, tv_d132_45.jpg): young plane trees on each side, keeping zebra-crossing porches & central Lab portal clear!

@@ -34,6 +34,14 @@ const PARKING = [[53.5, 134.5], [75, 114.5], [86, 108], [99.5, 97], [107, 86.5],
 const WILDLOT = [[132, 58.5], [162, 29], [190, 26.5], [266, 88.5], [270, 97], [241.5, 122], [198.5, 159], [154, 121.5], [169.5, 91], [171.5, 86]];
 const CAMPUS_EDGE = [[-241, -84], [-200, -50], [-21, 100], [10, 116], [48, 86], [120, 55], [196, 28], [280, 96], [468, -143], [440, -168], [70, -420], [-5, -428], [-178, -322], [-236, -110]];
 const TRACK = { cx: 332.5, cz: -140.4, R: 48, r: 36.2, half: 40.5 };           // 400 m track, long axis north–south
+/* the campus railing behind the field (0050@20–38s, Esri imagery): from the 东门 guardhouse north-east beside the path to the 风雨跑道,
+   6 m inside 金达南路's kerb up to the north river, then 5 m back from the river's south bank behind the field */
+const BOUNDARY_FIELD = [[361.55, -43.59], [421.08, -93.05], [473.35, -159.51], [349.88, -239.1], [326.0, -254.6]];
+/* the ramp down to the underground car park, between 教学楼 4 and the T3–T4 road (the user's marked photo, DJI_0139@0s): a hole
+   cut in the ground, its floor sinking from road level at the east end to the car park's mouth at the west end */
+const GARAGE_RAMP = [[49, -50.9], [84, -50.9], [84, -45.6], [49, -45.6]];
+/* the path the user walked from the 东门 road to the 风雨跑道 (0050@18–60s): past the guardhouse, then along the inside of that railing */
+const PATH_FIELD = [[349.6, -41.6], [354.83, -48.96], [362.33, -48.92], [393.09, -74.48], [397.1, -78.6], [397.1, -84.0]];
 
 function tracePoly(ctx, pts) { ctx.beginPath(); pts.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.closePath(); }
 function fillPoly(ctx, pts, col) { tracePoly(ctx, pts); ctx.fillStyle = col; ctx.fill(); }
@@ -150,6 +158,7 @@ function paintWorld(ctx, level, rng, view) {
     // from the south gate round the teaching comb, over the road bridge, past the sports halls and out through the 东门
     strokeLine(ctx, [[121, 66], [121, -42.5], [160, -42.5], [176, -44], [330, -44], [343, -41.6], [350, -38.8], [366, -26.6]], 6.5, 'rgb(128,130,134)');
     strokeLine(ctx, [[36.5, -41.8], [104, -41.8], [127.5, -42.5]], 6.5, 'rgb(120,122,126)');                 // straight campus road through the comb to the car bridge
+    fillPoly(ctx, [[83.5, -51.2], [89.5, -51.2], [92.5, -45.0], [83.5, -45.0]], 'rgb(120,122,126)');       // apron from the road into the car park ramp
     // walk-throughs of the teaching comb: wide west 1F entrances through courtyards and out through the open east spine colonnades
     strokeLine(ctx, [[36.5, 3.8], [104, 3.8], [121, 3.8]], 4.2, pave); strokeLine(ctx, [[36.5, 40.5], [104, 40.5], [121, 40.5]], 4.2, pave);
     R(ctx, 104, -15.3, 121, 10.2, pave); R(ctx, 104, 21.2, 121, 47.2, pave);
@@ -332,7 +341,10 @@ function paintWorld(ctx, level, rng, view) {
   R(ctx, 380.5, -202, 386.5, -78, 'rgb(72,150,112)'); R(ctx, 386.5, -200.5, 395.1, -79.5, 'rgb(54,100,192)');
   // fenced walkways (the user: paths between railings from the sports hall road up to the field): one between the 风雨跑道 and the
   // east courts (DJI_20261130 0050@14–19s), one up the west side past the basketball courts (0048@0–3s)
-  R(ctx, 395.6, -202, 398.6, -70, 'rgb(118,120,124)'); R(ctx, 271.4, -93, 276.0, -47.6, 'rgb(176,174,168)');
+  R(ctx, 395.6, -202, 398.6, -78.6, 'rgb(118,120,124)'); R(ctx, 271.4, -93, 276.0, -47.6, 'rgb(176,174,168)');
+  // the path from the 东门 road along the inside of the boundary railing, with a strip of grooved concrete between it and the railing
+  strokeLine(ctx, [[360.85, -44.44], [396.23, -73.84]], 2.2, 'rgb(184,182,176)');
+  strokeLine(ctx, PATH_FIELD, 2.8, 'rgb(112,114,118)');
   if (level === 0) {
     R(ctx, 382.4, -192.5, 384.9, -148.0, 'rgb(58,104,190)'); R(ctx, 382.4, -132.0, 384.9, -87.5, 'rgb(58,104,190)');
     R(ctx, 381.8, -200.5, 385.5, -192.5, 'rgb(212,190,144)'); R(ctx, 381.8, -87.5, 385.5, -79.5, 'rgb(212,190,144)');
@@ -511,9 +523,10 @@ function buildGround(scene, quality, dyn) {
   const mk = t => new THREE.MeshStandardMaterial({ map: t, roughness: 0.96, metalness: 0 });
   // inner ground with holes for water
   const holesRaw = [WATER_CAMPUS, WATER_NE];                                            // sunken campus waters; the canals beyond are FLAT_WATER
+  const groundHoles = holesRaw.concat([GARAGE_RAMP]);                                     // plus the car park ramp (its floor and walls: buildSpecials)
   const V2 = p => new THREE.Vector2(p[0], p[1]);
   const contour = [[IN.x0, IN.z0], [IN.x0 + IN.span, IN.z0], [IN.x0 + IN.span, IN.z0 + IN.span], [IN.x0, IN.z0 + IN.span]];
-  const all = contour.concat(...holesRaw), tris = THREE.ShapeUtils.triangulateShape(contour.map(V2), holesRaw.map(h => h.map(V2)));
+  const all = contour.concat(...groundHoles), tris = THREE.ShapeUtils.triangulateShape(contour.map(V2), groundHoles.map(h => h.map(V2)));
   const pos = [], uv = [], nor = [], idx = [];
   for (const p of all) { pos.push(p[0], 0, p[1]); nor.push(0, 1, 0); uv.push((p[0] - IN.x0) / IN.span, 1 - (p[1] - IN.z0) / IN.span); }
   for (const t of tris) {
