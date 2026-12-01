@@ -107,9 +107,6 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .mode .group button { min-height: 30px; padding: 0 11px; font-size: 12.5px; }
 .has-mode .hint { bottom: 110px; }
 .credit { position: absolute; z-index: 2; right: var(--gutter-r); bottom: 68px; padding: 2px 9px; border-radius: 3px; background: rgba(20, 14, 12, 0.45); color: #fff; font-size: 11.5px; letter-spacing: 0.1em; white-space: nowrap; pointer-events: none; }
-.seg { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 10px 0 6px; font-size: 13px; color: var(--ink); }
-.seg .group { box-shadow: none; }
-.seg .group button { min-height: 34px; }
 #about { top: auto; bottom: 68px; left: auto; right: var(--gutter-r); width: min(394px, calc(100% - var(--gutter-l) - var(--gutter-r))); max-height: min(64%, 470px); overflow: auto; }
 
 /* in-scene labels */
@@ -233,14 +230,7 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
     <button type="button" class="x" id="aboutClose" aria-label="关闭">×</button>
     <h2>关于这个模型</h2>
     <p>模型制作：2419 沈泽厚。这是一个非官方的三维示意模型，与学校官方无关。场景由程序生成，建筑表面没有使用照片贴图。建筑的位置、尺寸与朝向是在卫星影像上按米制网格逐栋量取的；钟楼、图书馆、科教中心、宿舍、体育馆、看台等的形体与细部，对照鄞中电视台历年的无人机航拍素材（2023–2026）与 B 站 @鄞州中学WESEEIT 画面手工还原，并交叉参考了 2020 级 9 班祝琢越（@暮风WindCarve）制作的《<a href="https://www.bilibili.com/video/BV11s4y1B7x5/" target="_blank" rel="noopener">Minecraft鄞中工程</a>》（BV11s4y1B7x5）存档格局；树木位置由卫星影像识别并按实拍纠偏。地点卡片里的实拍图取自电视台素材及校刊《鄞年・思叙》创刊号封面。</p>
-    <div class="seg">
-      <span id="modeLabel">触屏单指</span>
-      <div class="group" role="group" aria-labelledby="modeLabel">
-        <button type="button" id="modeMap" aria-pressed="true">拖动地图</button>
-        <button type="button" id="modeOrbit" aria-pressed="false">旋转视角</button>
-      </div>
-    </div>
-    <p id="modeNote"></p>
+    <p>触屏：单指拖动地图（左下角可切换为旋转视角），双指捏合缩放、拧转旋转，双指并排上下滑改变俯视角度，双击放大。</p>
     <p>电脑：左键拖动旋转，右键拖动平移，滚轮朝鼠标所指的位置缩放，双击放大；键盘方向键与 W A S D 也可用。点一下场景里的标注可以飞到那个地点。场景光照默认同步宁波当地时间（UTC+8），按当地经纬度的太阳高度角与方位实时变化；直接拖拽钟楼上的时针或分针即可调节场景时间，点右上角的时间可飞至钟楼或恢复实时时间。</p>
     <p>屋顶按 2026 年 9 月的航拍还原：光伏板只在教学楼、科教中心的部分楼、食堂和体育馆西馆等屋面上，是一排排架起来的，不是整片铺满；图书馆、钟楼、公寓楼 1–6（白色热水管与储水罐）及北侧六层宿舍（蓝色热水管与储水罐）等没有。</p>
     <p>层数、楼名和细节难免有出入，仅供参考。河道、道路等地面要素参考 © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> 贡献者的数据。</p>

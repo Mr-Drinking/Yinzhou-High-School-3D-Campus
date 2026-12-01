@@ -141,7 +141,7 @@ with sync_playwright() as p:
     qb = pg.evaluate("(()=>{const r=document.querySelector('#quickOrbit').getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2]})()")
     pg.touchscreen.tap(qb[0], qb[1]); pg.wait_for_timeout(200)
     hint2 = pg.evaluate("document.querySelector('#hint').textContent")
-    check('tapping "旋转" on the switch selects orbit mode', pg.evaluate("document.querySelector('#quickOrbit').getAttribute('aria-pressed')") == 'true' and pg.evaluate("document.querySelector('#modeOrbit').getAttribute('aria-pressed')") == 'true')
+    check('tapping "旋转" on the switch selects orbit mode', pg.evaluate("document.querySelector('#quickOrbit').getAttribute('aria-pressed')") == 'true' and pg.evaluate("document.querySelector('#quickMap').getAttribute('aria-pressed')") == 'false')
     reset(pg)
     near = pg.evaluate(PROJ, [44, 0, -20]); st0 = state(pg)        # a ground point in front of the pivot
     gesture(pg, cdp, [(200, 560)], [(280, 560)])

@@ -631,11 +631,8 @@ function startApp(saved) {
   const coarse = !!(window.matchMedia && matchMedia('(pointer: coarse)').matches);
   function setTouchMode(m, fromUser) {
     touchMode = m === 'orbit' ? 'orbit' : 'map';
-    for (const id of ['#modeMap', '#quickMap']) $(id).setAttribute('aria-pressed', String(touchMode === 'map'));
-    for (const id of ['#modeOrbit', '#quickOrbit']) $(id).setAttribute('aria-pressed', String(touchMode === 'orbit'));
-    $('#modeNote').textContent = touchMode === 'map'
-      ? '单指拖动地图；双指捏合缩放、拧转旋转；双指并排同时上下滑，改变俯视角度。'
-      : '单指左右滑旋转、上下滑改变俯视角度；双指捏合缩放、拧转旋转、拖动平移。';
+    $('#quickMap').setAttribute('aria-pressed', String(touchMode === 'map'));
+    $('#quickOrbit').setAttribute('aria-pressed', String(touchMode === 'orbit'));
     $('#hint').textContent = !coarse ? '左键拖动旋转 · 右键拖动平移 · 滚轮缩放 · 双击放大'
       : touchMode === 'map' ? '单指拖动 · 双指捏合缩放、拧转旋转 · 双指上下滑调俯仰' : '单指旋转 · 双指捏合缩放、拖动平移';
     if (fromUser) { try { localStorage.setItem('yz3d-touch', touchMode); } catch (e) { } hintGone = false; $('#hint').classList.remove('gone'); }
@@ -680,8 +677,8 @@ function startApp(saved) {
   POIS.filter(p => !p.sub).forEach(p => mkSpot(p.name.replace(' · ', '·'), () => selectPoi(p.id), p.id));
   $('#btnClock').addEventListener('click', () => { selectPoi(null); flyTo(CLOCK_VIEW, 1.35); showClockHud('拖拽钟楼上的时针或分针调节场景时间', false, 3600); });
   $('#btnSyncTime').addEventListener('click', () => syncLiveTime(false));
-  for (const id of ['#modeMap', '#quickMap']) $(id).addEventListener('click', () => setTouchMode('map', true));
-  for (const id of ['#modeOrbit', '#quickOrbit']) $(id).addEventListener('click', () => setTouchMode('orbit', true));
+  $('#quickMap').addEventListener('click', () => setTouchMode('map', true));
+  $('#quickOrbit').addEventListener('click', () => setTouchMode('orbit', true));
   $('#btnLabels').addEventListener('click', () => setLabels(!state.labels));
   $('#btnOrbit').addEventListener('click', () => setOrbit(!state.orbit));
   $('#btnHome').addEventListener('click', () => { selectPoi(null); flyTo(HOME); });
