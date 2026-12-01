@@ -131,7 +131,7 @@ function buildTrees(scene, rng, quality) {
     [-15.5, -40, 17, 39.5], [-12, 58.7, 18, 91], [-52, 46, 42, 64], [-45.5, 39.5, -24.0, 68.5], [159.5, -44, 344.0, 22.0], [112, -116, 132, -97], // lawns, South Gate + west guardhouse clearance, Gym + East Grand Plaza, Sundial square
     [296, -196, 366, -85], [232, -212, 275.5, -48.5], [270.8, -185, 286, -92], [270, -219, 285, -182], [281, -203, 302, -77],              // courts, stands, fitness pad + hut, west 100 m track chutes
     [380.0, -204, 398.5, -71.5], [396.2, -190.5, 434.0, -99.5], [336, -236, 364, -214],                                                    // 风雨跑道, East Sports Courts (with crown margin), Big Screen sightline
-    [113, -65.2, 170, -54.0], [126, -47.5, 153.5, -37.5],                                                                                  // the two bridges to the canteen
+    [113, -65.2, 170, -54.0], [126, -47.5, 153.5, -37.5], [126.8, -36.0, 131.6, 48.0],                                                     // two bridges to canteen & west riverside glass-railed walk + wedge landing
     [74, -128.5, 97, -113.5], [32, -104, 59, -62],                                                                                         // lotus-pond bridge + waterside pavilion, 喷泉鱼池 & 2F annex
     [-136.2, -123.1, -62.6, -99.0], [-66, -122.5, -44.5, -106.5], [-47, -127.6, 77, -97.5], [-63.2, -106.5, -46.5, -51.5],                 // the avenue, transition stairs, pond quay, north library steps & Lab–Library alley
     [25, -51.5, 44.5, 48],                                                                                                                 // 教学楼 west corridor & walkway (tidy avenue placed below)
@@ -199,9 +199,12 @@ function buildTrees(scene, rng, quality) {
   for (const [x, z, sc] of [[-89.5, -1.5, 0.62], [-76.0, -8.5, 0.52], [-50.5, -16.0, 0.55], [-49.5, -28.0, 0.56]]) T.push([x, z, sc, 0]);
   // trees in the newly restored 6 m gap between the clock tower (-12..-4) and the 行政楼 (1.8..17.8)
   T.push([-33.8, -1.1, 0.85, 0]); T.push([-29.8, -0.9, 0.72, 0]);
-  // 6 young ornamental trees in the South Plaza brick planters (DJI_0132@16s, photos/gate.jpg) + 1 medium ornamental tree SW of west guardhouse
+  // 6 young ornamental trees in the South Plaza brick planters (DJI_0132@16s, photos/gate.jpg), 1 ornamental tree SW of west guardhouse,
+  // the iconic golden-yellow ginkgo beside South Gate east 1F house (photos/gate.jpg), and the crimson maple beside Teaching 1–2 west ramp (d2_0002@40s)
   for (const x of [-20.5, 22.5]) for (const z of [66, 77, 88]) T.push([x, z, 0.34, 0]);
   T.push([-45.2, 63.8, 0.48, 0]);
+  T.push([34.0, 59.2, 0.44, 0, [224, 186, 46]]);                                                               // bright golden ginkgo at South Gate east (photos/gate.jpg)
+  T.push([38.2, 46.8, 0.34, 0, [178, 62, 54]]);                                                                // crimson maple beside T1–T2 west ramp (d2_0002@40s)
   // lush green tree belt between the east sports courts and 金达南路 / NE canal (kept cleanly outside x <= 434.0 & z -190.5..-99.5)
   for (const [x, z, sc] of [[404, -91, 0.72], [414, -95, 0.72], [425, -97, 0.70], [437, -112, 0.76], [438, -124, 0.82], [440, -138, 0.86], [444, -148, 0.90], [442, -162, 0.92], [438, -174, 0.86], [426, -193, 0.82]]) {
     if (!blocked(x, z)) T.push([x, z, sc, 0]);
@@ -260,7 +263,7 @@ function buildTrees(scene, rng, quality) {
   broad.forEach((t, i) => {
     const k = t[2], trunkH = 2.6 + k * 2.2, rx = 4.2 * k * (0.9 + rng() * 0.25), ry = 4.3 * k * (0.9 + rng() * 0.4);
     q.setFromAxisAngle(up, rng() * TAU); M.compose(v.set(t[0], trunkH + ry * 0.72, t[1]), q, s.set(rx, ry, rx * (0.9 + rng() * 0.2))); imB.setMatrixAt(i, M);
-    imB.setColorAt(i, C(shade(greens[rng() * greens.length | 0], (rng() - 0.5) * 0.22)));
+    imB.setColorAt(i, C(t[4] ? t[4] : shade(greens[rng() * greens.length | 0], (rng() - 0.5) * 0.22)));
     M.compose(v.set(t[0], 0, t[1]), q, s.set(k * 1.2, trunkH + ry * 0.4, k * 1.2)); imT.setMatrixAt(ti++, M);
   });
   conif.forEach((t, i) => {

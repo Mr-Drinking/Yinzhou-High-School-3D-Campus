@@ -24,7 +24,7 @@ const POIS = [
   { id: 'dormm', name: '男寝入口', sub: true, pos: [172.0, 6.8, -134.0], view: { t: [170, 2, -131.6], d: 48, az: -0.4, el: 0.42 }, photo: 'dormm', pdate: '2026.11', desc: '男生寝室入口，位于公寓楼 1 西端实砖楼梯间底层：从路上走进过街门洞北半的过道，尽头就是门头写着「男生宿舍」的深色玻璃门厅，过道东侧是玻璃墙的水果店。与女寝入口对称同型，上方砖墙排布着小方窗。' },
   { id: 'fruit', name: '水果店', sub: true, pos: [173.6, 3.6, -131.2], view: { t: [174.5, 1.6, -132.6], d: 18, az: 1.47, el: 0.2 }, photo: 'fruit', pcap: '实拍 · 2026.11', desc: '过街门洞北半、通往男生宿舍那条过道东侧的一间小水果店：四面是玻璃墙（朝东一面是磨砂玻璃），侧门开向过道，店里摆着一排排水果筐；朝路的一面是砖墩上嵌着的一大块菱形砖花格，与路南窄洞里自动售货机背后的花格相对。' },
   { id: 'vending', name: '自动售货机', sub: true, pos: [173.3, 3.2, -119.3], view: { t: [172.0, 1.3, -118.3], d: 16, az: -1.53, el: 0.09, fov: 24 }, photo: 'vending', pcap: '实拍 · 2026.11', desc: '过街门洞南半那道窄洞里，两台蓝白色饮料自动售货机并排立着，背靠一块朝路的菱形砖花格（与路北水果店的花格相对），正面朝着窄洞；窄洞东头是一道矮砖墙，墙上敞开，看得到食堂北附楼前的草坪和白色燃气调压柜。窄洞西头就是沿食堂北附楼西墙往南的有顶回廊的入口，回廊往南接食堂西侧的底层柱廊，一直通到双层桥。' },
-  { id: 'canteen', name: '食堂', pos: [192, 17, -82.4], view: { t: [192, 6, -80.4], d: 140, az: 0.5, el: 0.55 }, photo: 'canteen', pdate: '2024.09', desc: '公寓楼与体育馆之间的三层建筑，西墙高处写着「餐厅」。西南角的入口在二层，与双层桥的上层桥面齐平；入口上方吊着一片灰色雨棚，再上面是带砖花格栏杆的敞廊；桥的下层通到一层。西立面底层整段退进成砖墩柱廊，北接沿北附楼西墙的有顶回廊通到公寓楼门洞（门洞南半的窄洞里立着两台自动售货机），南接双层桥的下层；柱廊前临河是红砖台地，三段花岗岩台阶和一道坡道下到滨河步道。南半边屋顶架着光伏板，南沿是一长排白色空调外机；北半边三层是敞开的屋顶天台，有门从三楼餐厅走出天台，西北角与东侧均设有楼梯间门可再走进去下楼。' },
+  { id: 'canteen', name: '食堂', pos: [192, 17, -82.4], view: { t: [192, 6, -80.4], d: 140, az: 0.5, el: 0.55 }, photo: 'canteen', pdate: '2024.09', desc: '公寓楼与体育馆之间的三层建筑，西墙高处写着「餐厅」。西南角的入口在二层，与双层桥的上层桥面齐平；入口上方吊着一片灰色雨棚，再上面是带砖花格栏杆的敞廊；桥的下层通到一层。西立面底层整段退进成圆砖柱半架空柱廊，北接沿北附楼西墙的有顶回廊通到公寓楼门洞（门洞南半的窄洞里立着两台自动售货机），南接双层桥的下层；柱廊西沿直接贴接花岗岩台阶与南端一道窄坡道，下到开阔的红白条纹滨河步道。南半边屋顶架着光伏板，南沿是一长排白色空调外机；北半边三层是敞开的屋顶天台，有门从三楼餐厅走出天台，西北角与东侧均设有楼梯间门可再走进去下楼。' },
   { id: 'bridge2', name: '双层桥', sub: true, pos: [141, 8.4, -59.6], view: { t: [141, 3, -58.5], d: 96, az: 0.55, el: 0.5 }, photo: 'bridge2', cover: true, pcap: '实拍 · 校刊《鄞年・思叙》创刊号封面', desc: '教学楼 4 与食堂之间的人行桥，也是校刊《鄞年・思叙》创刊号的封面取景地。桥分上下两层：上层桥面铺灰色方砖，两侧是玻璃栏板，与食堂二层入口齐平，桥面上有两处楼梯口；下层在岸边高度，通食堂一层，西头接进教学楼 4 东端，与楼里南北走向的走廊和沿北侧的底层走廊交成十字路口；两侧砖墙开着三跨宽阔的平缓砖拱与醒目白边。它南边约九米是三孔车行桥。' },
   { id: 'gym', name: '体育馆', pos: [232, 22, -15.2], view: { t: [242, 6, -13.2], d: 195, az: 0.55, el: 0.42 }, photo: 'gym', pdate: '2026 春', desc: '东西两座底部斜切挑出的大跨度场馆，外墙是平整的橙褐色陶土板，四角为大片实面挑角，中段排布密排竖肋；北面沿路的银杏下立着一排香槟色不锈钢人像雕塑，两馆之间北端是一座蓝色玻璃楼梯塔和玻璃栏板的二层连桥，东西两端外墙高处均写着「体育中心」；屋顶是灰蓝色锯齿形金属屋脊（西馆贴光伏板，东馆为光面金属配东侧深灰平屋面）。建筑四周由架空石材二层平台与丰富的室外楼梯组织出入口：东馆东端上部整体悬挑约九米，底面斜切，下面退进一层通高玻璃幕墙，极其宽阔的东大台阶就一直爬进这片悬挑下的平台，台阶中内嵌三道红砖护墙的下沉楼梯口；南侧临河平台两端分出东西两道长坡道大台阶；两馆之间是带两处深色下沉水池庭院、斜向二层连桥与玻璃幕墙大厅的开敞中庭。' },
   { id: 'field', name: '田径场', pos: [332, 3, -140], view: { t: [332, 0, -140], d: 250, az: 0.9, el: 0.6 }, photo: 'field', pdate: '2023', desc: '标准 400 米蓝色跑道，中央是整片带球门和标准白线的天然足球草坪，南北两端半圆弯道内为绿色塑胶（北弯道东侧设白色框架投掷笼，南弯道内有两片草坪铅球投掷区）。西侧主席台与南北看台连为一体：三段各三跨白色膜顶棚由两片斜向膜棚与过街砖桥相连；看台以西是八片篮球场、西网球场和北单杠健身区。跑道南侧沿路是一道底下种着红叶石楠的高围网，西南角是围在铁网笼里的绿色钢看台和南单杠健身区；高围网到东门门卫室旁为止，从那里岔出一条小路往东北走：右手是砖墩黑铁栏杆的校园围墙（中间有一道车辆进出的推拉门），左手隔着一道红叶石楠绿篱和种着树的草地就是跑道，一直通到风雨跑道。校园围墙沿金达南路往北，再顺着北边的小河绕到田径场北头。东侧依次是带南北两处立体沙坑的跳远助跑道、一整条白色膜筒拱的风雨跑道（棚前有主席台与三根旗杆，棚与东侧球场之间那段小路靠球场一侧有围网），以及棚后的小足球场、两片排球场和东网球场。北弯道外立着一块大屏。' },
@@ -263,6 +263,12 @@ function startApp(saved) {
     }
     hemi.color.copy(C(T.hs)); hemi.groundColor.copy(C(T.hg)); hemi.intensity = T.hi;
     skyU.top.value.copy(C(T.top)); skyU.hor.value.copy(C(T.hor)); skyU.sunDir.value.copy(sunDirV); skyU.sunCol.value.copy(C(T.sun)); skyU.night.value = T.night; skyU.cloud.value = T.cloud;
+    if (dyn.waterUniforms) {
+      const wu = dyn.waterUniforms;
+      wu.uSkyTop.value.copy(skyU.top.value); wu.uSkyHor.value.copy(skyU.hor.value);
+      wu.uSunDir.value.copy(sunDirV); wu.uSunCol.value.copy(skyU.sunCol.value);
+      wu.uMoonDir.value.copy(skyU.moonDir.value); wu.uNight.value = T.night;
+    }
     scene.fog.color.copy(C(T.fog)); renderer.toneMappingExposure = 1;
     for (const k in mats) { const m = mats[k]; if (m.emissiveMap) m.emissiveIntensity = T.night >= 0.98 ? 1.0 : T.night * 0.9; if (m.envMapIntensity !== undefined && !m.userData.keepEnv) m.envMapIntensity = T.env; }
     if (dyn.clockMat) dyn.clockMat.emissiveIntensity = T.night * 0.85;
@@ -751,8 +757,11 @@ function startApp(saved) {
       await step('', 1);
       $('#loading').classList.add('done'); app.classList.add('ready');
       { const gd = goal.d, ge = goal.el; flyTo({ t: [goal.t.x, goal.t.y, goal.t.z], d: gd, az: goal.az, el: ge, fov: goal.fov }, 2.6); tween.to.d = gd; tween.to.el = ge; }
-      // refresh lettering and emblem once the display serif has loaded
+      // refresh lettering and emblem once embedded sans-serif and display serif fonts have loaded
       if (document.fonts && document.fonts.load) {
+        document.fonts.load('700 64px "Sarasa UI SC"', '教学楼公寓启真教育超市课间物语行政').then(() => {
+          buildLettering(scene, dyn); needRender = 3;
+        }).catch(() => { });
         Promise.race([document.fonts.load('900 64px "Noto Serif SC"', '鄞宁波市州中学图书馆'), new Promise(r => setTimeout(r, 6000))]).then(() => {
           drawEmblem(dyn.emblem.canvas); dyn.emblem.tex.needsUpdate = true; buildLettering(scene, dyn); needRender = 3;
         }).catch(() => { });
@@ -791,7 +800,7 @@ function startApp(saved) {
     if (!moving && needRender <= 0) { if (now - idleAt < 140) return; idleAt = now; } else idleAt = now;
     if (needRender > 0) needRender--;
     skyU.t.value = now / 1000;
-    if (dyn.waterNormal) { dyn.waterNormal.offset.x = now * 0.000012; dyn.waterNormal.offset.y = now * 0.000007; }
+    if (dyn.waterUniforms) dyn.waterUniforms.uTime.value = now / 1000;
     placeCamera();
     if (shadowFrames > 0 || now < shadowUntil) { shadowFrames--; renderer.shadowMap.needsUpdate = true; needRender = Math.max(needRender, 1); }
     sky.position.copy(camera.position);

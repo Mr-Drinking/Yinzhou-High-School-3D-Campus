@@ -12,7 +12,7 @@ const BOULEVARDS = [
 ];
 /* water bodies (x,z). The pond, fountain fish pond, lotus pond and river through the campus form one polygon; it now runs on
    south-east along the campus edge to 金达南路, where it goes under the road (Esri imagery). */
-const WATER_CAMPUS = [[-49, -127.5], [80.0, -127.5], [80.0, -117.0], [60.5, -117.0], [58.5, -97.5], [58.5, -77.5], [33.5, -77.5], [33.5, -65.2], [131, -65.2], [131, 24], [190, 26], [281, 97], [293, 82], [229, 34], [221, 17], [149, 16],
+const WATER_CAMPUS = [[-49, -127.5], [80.0, -127.5], [80.0, -117.0], [60.5, -117.0], [58.5, -97.5], [58.5, -77.5], [33.5, -77.5], [33.5, -65.2], [131, -65.2], [131, 47.0], [150.5, 25.0], [190, 26], [281, 97], [293, 82], [229, 34], [221, 17], [149, 16],
 [149, -72], [152, -72], [152, -112], [136, -112], [136, -93.5], [91.5, -93.5], [91.5, -117.0], [89.0, -117.0], [89.0, -156], [80, -158], [70, -162], [63, -167], [57, -172],
 [50, -174.5], [41, -174], [29, -172.5], [16, -171], [4, -172.5], [-9, -176], [-24, -184], [-43.7, -197], [-75.9, -228.5], [-99.8, -250], [-107, -233], [-44.3, -178.5], [-40.5, -172], [-38.4, -164.8], [-38.3, -158.4], [-39.8, -151.1], [-43.3, -143.5], [-47.4, -138.7], [-49.6, -134]];
 const WATER_ARM = [[-141, -285], [-160, -293.8], [-171.5, -306.5], [-181, -318], [-192, -309], [-169.2, -292.9], [-150, -275.5]];
@@ -31,7 +31,7 @@ const FLAT_WATER = [WATER_BIG, WATER_SW, WATER_ARM, WATER_SE, WATER_LINK];
    includes the lane to its vehicle entrance on 金达南路 */
 const PARKING = [[53.5, 134.5], [75, 114.5], [86, 108], [99.5, 97], [107, 86.5], [109, 75], [115.5, 70], [132, 58.5], [171.5, 86], [169.5, 91], [154, 121.5],
   [198.5, 159], [241.5, 122], [246.5, 127], [203.5, 163.5], [163, 215], [143.5, 215.5]];
-const WILDLOT = [[132, 58.5], [162, 29], [190, 26.5], [266, 88.5], [270, 97], [241.5, 122], [198.5, 159], [154, 121.5], [169.5, 91], [171.5, 86]];
+const WILDLOT = [[132, 58.5], [161.5, 31.0], [181.5, 31.0], [189.0, 27.5], [278.5, 97.5], [241.5, 122], [198.5, 159], [154, 121.5], [169.5, 91], [171.5, 86]];
 const CAMPUS_EDGE = [[-241, -84], [-200, -50], [-21, 100], [10, 116], [48, 86], [120, 55], [196, 28], [280, 96], [468, -143], [440, -168], [70, -420], [-5, -428], [-178, -322], [-236, -110]];
 const TRACK = { cx: 332.5, cz: -140.4, R: 48, r: 36.2, half: 40.5 };           // 400 m track, long axis north–south
 /* the campus railing behind the field (0050@20–38s, Esri imagery): from the 东门 guardhouse north-east beside the path to the 风雨跑道,
@@ -44,7 +44,7 @@ const BOUNDARY_FIELD = [[361.55, -43.59], [421.08, -93.05], [473.35, -159.51], [
 const BOUNDARY_EAST_S = [[351.99, -31.39], [343.8, -3.2], [288.0, 74.0]];
 const BOUNDARY_SE_RAIL = [[38.0, 75.5], [35.0, 102.0]];
 const BOUNDARY_SE_CONC_1 = [[35.0, 102.0], [33.5, 119.5], [53.5, 134.5], [100.2, 93.8]];
-const BOUNDARY_SE_CONC_2 = [[106.0, 88.2], [132.0, 58.5], [165.0, 25.5]];
+const BOUNDARY_SE_CONC_2 = [[106.0, 88.2], [132.0, 58.5], [161.5, 31.0], [181.5, 31.0], [189.0, 27.5], [278.5, 97.5]];
 const BOUNDARY_SW = [[-115.8, -231.3], [-243.0, -82.65], [-60.7, 56.4], [-51.2, 55.7]];
 /* the two ramps down to the underground car park:
    1) north ramp between 教学楼 4 and the T3–T4 road (GARAGE_RAMP);
@@ -72,7 +72,7 @@ function R(ctx, x0, z0, x1, z1, col) { ctx.fillStyle = col; ctx.fillRect(x0, z0,
 function paintWorld(ctx, level, rng, view) {
   const [VX0, VZ0, VX1, VZ1] = view;
   const asphalt = 'rgb(74,77,84)', walk = 'rgb(176,174,168)', pave = 'rgb(180,177,168)', paveDark = 'rgb(152,149,142)';
-  const lawn = 'rgb(104,168,62)', turf = 'rgb(82,132,62)', water = 'rgb(74,116,104)';
+  const lawn = 'rgb(104,168,62)', turf = 'rgb(82,132,62)', water = 'rgb(56,96,92)';
   /* base: urban ground mottled by district */
   ctx.fillStyle = 'rgb(152,153,144)'; ctx.fillRect(VX0, VZ0, VX1 - VX0, VZ1 - VZ0);
   const cell = 330, ca = Math.cos(ROT), sa = Math.sin(ROT), dr = mulberry32(99);
@@ -201,6 +201,7 @@ function paintWorld(ctx, level, rng, view) {
     strokeLine(ctx, [[95, 74], [101.8, 90.2]], 5.2, pave);                                                     // walkway from SE driveway to 东南门 turnstile canopy
     R(ctx, 52.6, 72.5, 59.4, 78.2, 'rgb(184,182,176)');                                                        // pale concrete threshold apron into south 地库入口 ramp
     R(ctx, 104, 59.2, 109.5, 68.5, pave);                                                                      // paved path from T1 SE east-corridor portal to SE driveway (d2_0003@25s)
+    R(ctx, 127.6, -36.0, 131.0, 47.0, 'rgb(168,144,132)');                                                     // brick-paved riverside promenade south of car bridge to wedge bay (d2_0003@80–115s)
     // mowing stripes on the main lawn
     for (let z = -40; z < 39.5; z += 8) { ctx.fillStyle = 'rgba(140,200,80,0.16)'; ctx.fillRect(-15.5, z, 32.5, 4); }
     /* west garden (-2.8 m, as filmed in 2024-09 and spring 2026): campus road runs past the 课间物语 terraces and under the tail;
@@ -571,12 +572,155 @@ function buildGround(scene, quality, dyn) {
     const me = G.mesh(mk(tex), { cast: false }); scene.add(me); return me;
   };
   frame(MID, IN, tex1, -0.02); frame(OUT, MID, tex2, -0.04);
-  /* water */
+  /* water: shoreline/depth mask + world-space multi-scale animated Fresnel shader (keeps real shadows & fog) */
   const wn = texWaterNormal(); wn.repeat.set(1, 1);
-  const waterMat = new THREE.MeshStandardMaterial({ color: C([74, 138, 118]), roughness: 0.36, metalness: 0.0, normalMap: wn, normalScale: new THREE.Vector2(0.22, 0.22), envMapIntensity: 0.6 });
+  const WD = { x0: -140, z0: -460, span: 680 };
+  const makeWaterDepthTex = () => {
+    const N = 256, c = makeCanvas(N, N), ctx = c.getContext('2d');
+    ctx.fillStyle = '#000'; ctx.fillRect(0, 0, N, N);
+    ctx.save(); ctx.scale(N / WD.span, N / WD.span); ctx.translate(-WD.x0, -WD.z0);
+    ctx.fillStyle = '#fff';
+    for (const h of holesRaw) { tracePoly(ctx, h); ctx.fill(); }
+    // cut out in-water obstacles (3 lake islands, fountain-pond walkway/plants, bridge piers) so shoreline shading hugs them too
+    ctx.fillStyle = '#000';
+    for (const [ix, iz] of [[32, -143], [51, -143], [69, -143]]) ctx.fillRect(ix - 4.3, iz - 4.3, 8.6, 8.6);
+    ctx.fillRect(53.4, -77.6, 5.3, 12.4);
+    ctx.fillRect(131.6, -64.0, 2.4, 8.8);
+    ctx.fillRect(134.8, -46.4, 2.6, 7.8); ctx.fillRect(142.8, -46.4, 2.6, 7.8);
+    ctx.restore();
+    const raw = ctx.getImageData(0, 0, N, N).data;
+    const base = new Float32Array(N * N);
+    for (let i = 0; i < N * N; i++) base[i] = raw[i * 4] / 255;
+    const boxBlur = (src, rad, passes) => {
+      let a = new Float32Array(src), b = new Float32Array(N * N);
+      const w = 2 * rad + 1;
+      for (let p = 0; p < passes; p++) {
+        for (let y = 0; y < N; y++) {
+          let sum = 0; const row = y * N;
+          for (let dx = -rad; dx <= rad; dx++) sum += a[row + clamp(dx, 0, N - 1)];
+          for (let x = 0; x < N; x++) {
+            b[row + x] = sum / w;
+            sum += a[row + clamp(x + rad + 1, 0, N - 1)] - a[row + clamp(x - rad, 0, N - 1)];
+          }
+        }
+        for (let x = 0; x < N; x++) {
+          let sum = 0;
+          for (let dy = -rad; dy <= rad; dy++) sum += b[clamp(dy, 0, N - 1) * N + x];
+          for (let y = 0; y < N; y++) {
+            a[y * N + x] = sum / w;
+            sum += b[clamp(y + rad + 1, 0, N - 1) * N + x] - b[clamp(y - rad, 0, N - 1) * N + x];
+          }
+        }
+      }
+      return a;
+    };
+    const tight = boxBlur(base, 2, 3), broad = boxBlur(base, 6, 3);
+    const out = ctx.createImageData(N, N), od = out.data;
+    for (let i = 0; i < N * N; i++) {
+      od[i * 4] = clamp(tight[i] * 255, 0, 255) | 0;
+      od[i * 4 + 1] = clamp(broad[i] * 255, 0, 255) | 0;
+      od[i * 4 + 2] = (base[i] * 255) | 0;
+      od[i * 4 + 3] = 255;
+    }
+    ctx.putImageData(out, 0, 0);
+    const t = new THREE.CanvasTexture(c);
+    t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping;
+    t.minFilter = THREE.LinearFilter; t.magFilter = THREE.LinearFilter; t.generateMipmaps = false;
+    return t;
+  };
+  const waterDepthTex = makeWaterDepthTex();
+  const waterU = {
+    uTime: { value: 0 },
+    uSunDir: { value: new THREE.Vector3(0.4, 0.7, 0.5) },
+    uSunCol: { value: C([255, 250, 238]) },
+    uSkyTop: { value: C([72, 134, 214]) },
+    uSkyHor: { value: C([184, 214, 236]) },
+    uMoonDir: { value: new THREE.Vector3(-0.35, 0.44, -0.82).normalize() },
+    uNight: { value: 0 },
+    uDepthMap: { value: waterDepthTex },
+    uDepthRect: { value: new THREE.Vector4(WD.x0, WD.z0, 1 / WD.span, 1 / WD.span) }
+  };
+  const enhanceWater = (mat, useDepth) => {
+    const uFlag = { value: useDepth ? 1.0 : 0.0 };
+    mat.onBeforeCompile = shader => {
+      Object.assign(shader.uniforms, waterU, { uUseDepth: uFlag });
+      shader.vertexShader = shader.vertexShader
+        .replace('#include <common>', '#include <common>\nvarying vec3 vWPos;')
+        .replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\nvWPos = (modelMatrix * vec4(transformed, 1.0)).xyz;');
+      shader.fragmentShader = shader.fragmentShader
+        .replace('#include <common>', [
+          '#include <common>',
+          'varying vec3 vWPos;',
+          'uniform float uTime, uNight, uUseDepth;',
+          'uniform vec3 uSunDir, uSunCol, uSkyTop, uSkyHor, uMoonDir;',
+          'uniform sampler2D uDepthMap;',
+          'uniform vec4 uDepthRect;'
+        ].join('\n'))
+        .replace('#include <color_fragment>', [
+          '#include <color_fragment>',
+          'vec2 wDUv = (vWPos.xz - uDepthRect.xy) * uDepthRect.zw;',
+          'float wInD = uUseDepth * step(0.01, wDUv.x) * step(wDUv.x, 0.99) * step(0.01, wDUv.y) * step(wDUv.y, 0.99);',
+          'vec3 wDSmp = texture2D(uDepthMap, vec2(wDUv.x, 1.0 - wDUv.y)).rgb;',
+          'float wShore = mix(0.88, smoothstep(0.42, 0.92, wDSmp.r), wInD);',
+          'float wDepth = mix(0.76, smoothstep(0.45, 0.96, wDSmp.g), wInD);',
+          'float wVar = 0.5 + 0.5 * sin(vWPos.x * 0.032 + vWPos.z * 0.021) * cos(vWPos.z * 0.027 - vWPos.x * 0.018);',
+          'vec3 wShallow = vec3(0.072, 0.168, 0.142);',
+          'vec3 wMidC = vec3(0.038, 0.122, 0.114);',
+          'vec3 wDeepC = vec3(0.022, 0.084, 0.094);',
+          'vec3 wCol = mix(wShallow, wMidC, smoothstep(0.0, 0.55, wDepth));',
+          'wCol = mix(wCol, wDeepC, smoothstep(0.42, 1.0, wDepth));',
+          'wCol *= mix(0.92, 1.08, wVar);',
+          'wCol *= mix(0.66, 1.0, smoothstep(0.0, 0.55, wShore));',
+          'diffuseColor.rgb = wCol;'
+        ].join('\n'))
+        .replace('#include <normal_fragment_maps>', [
+          'float wCamDist = length(cameraPosition - vWPos);',
+          'float wNear = 1.0 - smoothstep(45.0, 280.0, wCamDist);',
+          'float wMidF = 1.0 - smoothstep(180.0, 950.0, wCamDist);',
+          'vec2 wN1 = texture2D(normalMap, vWPos.xz * 0.075 + vec2(uTime * 0.014, uTime * 0.009)).xy * 2.0 - 1.0;',
+          'vec2 wUv2 = mat2(0.819, -0.574, 0.574, 0.819) * (vWPos.xz * 0.185) + vec2(-uTime * 0.020, uTime * 0.015);',
+          'vec2 wN2 = texture2D(normalMap, wUv2).xy * 2.0 - 1.0;',
+          'vec2 wUv3 = mat2(0.891, 0.454, -0.454, 0.891) * (vWPos.xz * 0.44) + vec2(uTime * 0.028, -uTime * 0.022);',
+          'vec2 wN3 = texture2D(normalMap, wUv3).xy * 2.0 - 1.0;',
+          'vec2 wRip = (wN1 * 0.48 * wMidF + wN2 * 0.40 * wMidF + wN3 * 0.30 * wNear) * 0.48;',
+          'vec3 wWorldN = normalize(vec3(wRip.x, 1.0, wRip.y));',
+          'normal = normalize((viewMatrix * vec4(wWorldN, 0.0)).xyz);'
+        ].join('\n'))
+        .replace('gl_FragColor = vec4( outgoingLight, diffuseColor.a );', [
+          'vec3 wView = normalize(cameraPosition - vWPos);',
+          'float wNdotV = max(dot(wWorldN, wView), 0.02);',
+          'float wFres = clamp(0.05 + 0.72 * pow(1.0 - wNdotV, 3.6), 0.05, 0.72);',
+          'vec3 wReflDir = reflect(-wView, wWorldN);',
+          'float wSkyK = pow(clamp(wReflDir.y * 1.15, 0.0, 1.0), 0.52);',
+          'vec3 wSkyRefl = mix(uSkyHor, uSkyTop, wSkyK);',
+          'float wWaveTone = clamp((wN1.x * 0.5 + wN2.y * 0.5) * (0.4 + 0.6 * wMidF), -1.0, 1.0);',
+          'wSkyRefl *= 0.90 + 0.18 * wWaveTone;',
+          'float wBankOcc = mix(0.46, 1.0, wShore);',
+          'float wDayK = 1.0 - uNight * 0.75;',
+          'float wLit = clamp(length(reflectedLight.directDiffuse) * 14.0, 0.0, 1.0);',
+          'float wCaustic = pow(clamp(1.0 - abs(wN2.x + wN3.y) * 1.35, 0.0, 1.0), 4.0) * (1.0 - wDepth * 0.65) * wNear * wLit * wDayK;',
+          'outgoingLight += vec3(0.036, 0.072, 0.062) * wCaustic;',
+          'outgoingLight = mix(outgoingLight, wSkyRefl * (0.72 + 0.14 * wDayK), wFres * 0.56 * wBankOcc);',
+          'vec3 wLDir = normalize(uNight > 0.5 ? uMoonDir : uSunDir);',
+          'float wLVis = smoothstep(-0.02, 0.12, wLDir.y);',
+          'vec3 wH = normalize(wLDir + wView);',
+          'float wNdotH = max(dot(wWorldN, wH), 0.0);',
+          'vec3 wSpecCol = mix(uSunCol, vec3(0.62, 0.74, 0.96), uNight);',
+          'float wSpark = pow(wNdotH, 68.0) * 0.24 + pow(wNdotH, 320.0) * 1.25 * (0.35 + 0.65 * wMidF);',
+          'outgoingLight += wSpecCol * wSpark * wLVis * wLit * (0.35 + 0.65 * wBankOcc);',
+          'float wEdgeGlint = (1.0 - smoothstep(0.0, 0.20, wShore)) * (0.022 + 0.022 * clamp(wN2.x * 0.5 + 0.5, 0.0, 1.0)) * wDayK * wInD;',
+          'outgoingLight += vec3(0.54, 0.70, 0.66) * wEdgeGlint;',
+          'gl_FragColor = vec4( outgoingLight, diffuseColor.a );'
+        ].join('\n'));
+    };
+    mat.customProgramCacheKey = () => useDepth ? 'campus_water_v2' : 'flat_water_v2';
+  };
+  const waterMat = new THREE.MeshStandardMaterial({ color: C([52, 108, 96]), roughness: 0.16, metalness: 0.04, normalMap: wn, normalScale: new THREE.Vector2(0.28, 0.28), envMapIntensity: 0.9 });
   waterMat.userData.keepEnv = true;
-  dyn.waterMat = waterMat; dyn.waterNormal = wn;
-  const WG = new Geo(), BG = new Geo(true), bankCol = C([150, 144, 130]), yW = -1.1;
+  enhanceWater(waterMat, true);
+  dyn.waterMat = waterMat; dyn.waterNormal = wn; dyn.waterUniforms = waterU;
+  const WG = new Geo(), BG = new Geo(true), yW = -1.1;
+  const bankSub = C([66, 74, 68]), bankWet = C([106, 106, 98]), bankDry = C([154, 150, 140]), bankCap = C([184, 180, 172]);
   for (const h of holesRaw) {
     const t2 = THREE.ShapeUtils.triangulateShape(h.map(V2), []);
     const base = WG.count, nrm = [0, 1, 0];
@@ -585,11 +729,14 @@ function buildGround(scene, quality, dyn) {
       const a = h[t[0]], b = h[t[1]], c = h[t[2]], cross = (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
       if (cross > 0) WG.i.push(base + t[0], base + t[2], base + t[1]); else WG.i.push(base + t[0], base + t[1], base + t[2]);
     }
-    // bank walls facing the water
+    // layered bank walls facing the water: submerged dark stone -> damp wet waterline -> dry weathered stone -> granite rim
     let area = 0; for (let i = 0; i < h.length; i++) { const a = h[i], b = h[(i + 1) % h.length]; area += a[0] * b[1] - b[0] * a[1]; }
+    const tiers = [[yW - 0.4, yW + 0.02, bankSub], [yW + 0.02, yW + 0.34, bankWet], [yW + 0.34, -0.10, bankDry], [-0.10, 0, bankCap]];
     for (let i = 0; i < h.length; i++) {
       const a = h[i], b = h[(i + 1) % h.length];
-      if (area > 0) BG.wall(a[0], a[1], b[0], b[1], yW - 0.4, 0, 0, 1, 0, 1, bankCol); else BG.wall(b[0], b[1], a[0], a[1], yW - 0.4, 0, 0, 1, 0, 1, bankCol);
+      for (const [ya, yb, col] of tiers) {
+        if (area > 0) BG.wall(a[0], a[1], b[0], b[1], ya, yb, 0, 1, 0, 1, col); else BG.wall(b[0], b[1], a[0], a[1], ya, yb, 0, 1, 0, 1, col);
+      }
     }
   }
   /* the river ends at 金达南路: concrete culvert headwalls with a dark opening where the campus river and the north river go
@@ -614,6 +761,7 @@ function buildGround(scene, quality, dyn) {
      framed by a strip of stone bank (they used to stop dead at that edge and turn into flat paint) */
   const FG = new Geo(), bankBand = C([146, 142, 130]), yF = 0.05, flatMat = waterMat.clone();
   flatMat.polygonOffset = true; flatMat.polygonOffsetFactor = -2; flatMat.polygonOffsetUnits = -4; flatMat.userData.keepEnv = true;
+  enhanceWater(flatMat, false);
   const MX0 = MID.x0, MZ0 = MID.z0, MX1 = MID.x0 + MID.span, MZ1 = MID.z0 + MID.span;
   for (const P0 of FLAT_WATER) {
     const P = clipPoly(P0, MX0, MZ0, MX1, MZ1);

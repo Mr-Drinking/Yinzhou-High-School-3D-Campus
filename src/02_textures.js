@@ -482,20 +482,41 @@ function texNet(col) {
   return toTex(c);
 }
 
-/* rippled water normal map */
+/* high-resolution seamless multi-octave organic wave normal map (periodic cubic fBm, zero grid seams) */
 function texWaterNormal() {
-  const N = 256, hc = makeCanvas(N, N), x = hc.getContext('2d'), img = x.createImageData(N, N), d = img.data;
+  const N = 512, hc = makeCanvas(N, N), x = hc.getContext('2d'), img = x.createImageData(N, N), d = img.data;
+  const r = mulberry32(417);
+  const makeGrid = m => { const g = new Float32Array(m * m); for (let i = 0; i < g.length; i++) g[i] = r(); return g; };
+  const sample = (g, m, u, v) => {
+    const fx = ((u % m) + m) % m, fy = ((v % m) + m) % m;
+    const x0 = fx | 0, y0 = fy | 0, x1 = (x0 + 1) % m, y1 = (y0 + 1) % m;
+    const tx = fx - x0, ty = fy - y0;
+    const sx = tx * tx * (3 - 2 * tx), sy = ty * ty * (3 - 2 * ty);
+    const a = lerp(g[y0 * m + x0], g[y0 * m + x1], sx), b = lerp(g[y1 * m + x0], g[y1 * m + x1], sx);
+    return lerp(a, b, sy);
+  };
+  const octs = [[8, 0.44], [16, 0.28], [32, 0.17], [64, 0.11]].map(([m, w]) => [makeGrid(m), m, w]);
   for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
-    const u = i / N * TAU, v = j / N * TAU;
-    let h = Math.sin(u * 3 + Math.sin(v * 2) * 1.3) * 0.5 + Math.sin(v * 5 + u * 2) * 0.3 + Math.sin(u * 9 - v * 7) * 0.15 + Math.sin(u * 17 + v * 13) * 0.08;
-    const k = (h * 0.5 + 0.5) * 255, o = (j * N + i) * 4; d[o] = d[o + 1] = d[o + 2] = k; d[o + 3] = 255;
+    const u = i / N, v = j / N;
+    const wu = u + Math.sin(v * TAU * 2) * 0.035, wv = v + Math.cos(u * TAU * 2) * 0.028;
+    let h = 0;
+    for (let k = 0; k < octs.length; k++) {
+      const [g, m, w] = octs[k];
+      h += sample(g, m, wu * m, wv * m * 1.0) * w;
+    }
+    // subtle wind-aligned secondary capillary ripple
+    h = h * 0.82 + (Math.sin((u * 6 + v * 3) * TAU + h * 3.6) * 0.5 + 0.5) * 0.18;
+    const val = clamp(h * 255, 0, 255) | 0, o = (j * N + i) * 4;
+    d[o] = d[o + 1] = d[o + 2] = val; d[o + 3] = 255;
   }
   x.putImageData(img, 0, 0);
-  return heightToNormal(hc, 3.0);
+  const tex = heightToNormal(hc, 5.2);
+  tex.anisotropy = MAX_ANISO;
+  return tex;
 }
 
 const FONT_SERIF = '"Noto Serif SC","Songti SC","STSong","SimSun","Source Han Serif SC",serif';
-const FONT_SANS = '"PingFang SC","HarmonyOS Sans SC","MiSans","Microsoft YaHei","Noto Sans CJK SC","Noto Sans SC",sans-serif';
+const FONT_SANS = '"Sarasa UI SC","PingFang SC","HarmonyOS Sans SC","MiSans","Microsoft YaHei","Noto Sans CJK SC","Noto Sans SC",sans-serif';
 
 /* the tower's emblem panels (DJI_0140 2023-12 close fly-round): a square of pale pink stone carrying, in low relief of the same
    stone, a thin ring around the school's seal glyph (an upturned bowl, a framed block, a cross-bar, nested arches with flared
