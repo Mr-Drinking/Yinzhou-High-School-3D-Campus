@@ -127,7 +127,7 @@ function buildTrees(scene, rng, quality) {
     [-134, -168, -73, -133], [-137, -88, -73, -63],                                                                                        // 科艺楼 & 实验楼 courtyards (exact trees placed below)
     [143.2, -136.2, 182.5, -117.0], [100, -127.6, 229, -122.0], [210.6, -122.7, 216.4, -114.3], [151.5, -196.8, 168.5, -176.0],            // dorm forecourt, gate roof clearance, road, kiosk & Row 2–3 open courtyard
     [151.5, -117.5, 168.5, -63.5],                                                                                                         // canteen west waterfront striped promenade
-    [-138, -44, -44, -7],                                                                                                                  // 校史馆 white-stone garden plazas & relief-wall square courtyard (DJI_0141_02)
+    [-138, -44, -44, -7], [-151, -50.8, -37.0, -44.0], [-29.8, -12.6, -24.5, -3.5],                                                        // 校史馆 plazas, relief square, 实验楼–校史馆 asphalt road & Clock Tower east arched door steps
     [-15.5, -40, 17, 39.5], [-12, 58.7, 18, 91], [-52, 46, 42, 64], [-45.5, 39.5, -24.0, 68.5], [159.5, -44, 344.0, 22.0], [112, -116, 132, -97], // lawns, South Gate + west guardhouse clearance, Gym + East Grand Plaza, Sundial square
     [296, -196, 366, -85], [232, -212, 275.5, -48.5], [270.8, -185, 286, -92], [270, -219, 285, -182], [281, -203, 302, -77],              // courts, stands, fitness pad + hut, west 100 m track chutes
     [380.0, -204, 398.5, -71.5], [396.2, -190.5, 434.0, -99.5], [336, -236, 364, -214],                                                    // 风雨跑道, East Sports Courts (with crown margin), Big Screen sightline

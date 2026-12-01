@@ -13,7 +13,7 @@ function buildRoofs(G, rng) {
 
   /* one table of modules: x0..x1, north (high) edge at zn, south (low) edge at zs, on a roof at height y */
   const table = (x0, x1, zn, zs, y) => {
-    const lo = y + 0.3, hi = lo + (zs - zn) * 0.17, u0 = x0 / 4.536, u1 = x1 / 4.536;
+    const lo = y + 0.52, hi = lo + (zs - zn) * 0.22, u0 = x0 / 4.536, u1 = x1 / 4.536;
     G.pv.quad([x0, lo, zs], [x1, lo, zs], [x1, hi, zn], [x0, hi, zn], [u0, 0, u1, 0, u1, 1, u0, 1]);
     G.misc.quad([x1, y, zn], [x0, y, zn], [x0, hi, zn], [x1, hi, zn], null, under);                 // shaded back of the frame
     G.misc.tri([x1, y, zs], [x1, y, zn], [x1, hi, zn], null, under);
@@ -78,23 +78,25 @@ function buildRoofs(G, rng) {
     const y = 20.9 - 1.2;
     for (let k = 0; k < 12; k++) if (k !== 5) ac(-17.5 + k * 3.1, -91.9, y, 2.3, 1.0, 1.6);
     tray([[-29, -93.7], [31, -93.7], [31, -55.7], [-44.2, -55.7], [-44.2, -60.9]], y, 0.26);
-    for (const x of [-18, -8, 5, 14]) { G.misc.box(x, y, -60.1, x + 2.2, y + 0.9, -57.7, unit, unitTop, true); }
+    for (const x of [-42, -37, -32, -18, -8, 5, 14]) { G.misc.box(x, y, -60.1, x + 2.2, y + 0.9, -57.7, unit, unitTop, true); }
     bulk(22.5, -70.0, 25.8, -66.0, y, 1.5, C([200, 176, 160]));
   })();
 
-  /* ===== 科教中心 (four storeys, -2.8 m) ===== */
+  /* ===== 科教中心 (four storeys, -2.8 m; verified against real aerial photo of 实验楼 & 科艺楼 roofs) ===== */
   const yK = H4 - 1.1;
-  // south bar: clear band on its north side
-  strip(-145, -76, -60.3, -57.5, yK); strip(-145, -76, -56.8, -54.0, yK); tray([[-145.6, -60.9], [-75.4, -60.9]], yK);
+  // 实验楼 south bar: two full-width tilted solar rows clearly visible above parapet + north cable tray
+  strip(-145, -75.5, -62.0, -58.6, yK); strip(-145, -75.5, -57.8, -54.4, yK); tray([[-145.6, -58.2], [-75.2, -58.2]], yK);
   for (const x of [-128, -112, -84]) ac(x, -62.7, yK, 1.0, 0.8, 0.9);
-  // middle bar: two rows, with five white ventilators and the tray between them
-  strip(-171.6, -76, -98.1, -95.3, yK); strip(-171.6, -76, -92.0, -89.2, yK); tray([[-171.6, -92.9], [-75.2, -92.9]], yK);
-  for (const x of [-134, -122, -110, -98, -86]) vent(x, -94.3, yK);
+  // 实验楼 middle bar: two full-width rows running across to the east wing + NE corner solar block & white ventilators
+  strip(-171.6, -74.8, -98.2, -94.8, yK); strip(-171.6, -74.8, -92.6, -89.2, yK); tray([[-171.6, -93.6], [-63.4, -93.6]], yK);
+  for (const x of [-134, -122, -110, -98, -86]) vent(x, -94.1, yK);
   G.misc.box(-147.9, yK, -98.7, -147.45, yK + 0.3, -88.1, white, white, true); G.misc.box(-145.9, yK, -98.7, -145.45, yK + 0.3, -88.1, white, white, true);
-  // the wing joining them: short rows between two trays
-  stack(-70.6, -64.8, -86.8, -64.8, yK, { depth: 1.8, pitch: 3.2 }); tray([[-71.6, -88.2], [-71.6, -64.0]], yK, 0.24); tray([[-63.8, -88.2], [-63.8, -65.8]], yK, 0.24);
-  // north bar
-  strip(-145, -77, -177.2, -174.4, yK); strip(-145, -77, -173.4, -170.6, yK); tray([[-145.2, -173.9], [-76.2, -173.9]], yK);
+  // 实验楼 east wing (-73.2..-63.4, -98.0..-64.0): full-width dense solar banks packing the entire east wing & NE corner
+  stack(-73.2, -63.4, -97.8, -88.6, yK, { depth: 2.35, pitch: 2.85 });
+  stack(-73.2, -63.4, -87.0, -64.0, yK, { depth: 2.35, pitch: 2.85 });
+  tray([[-73.4, -98.2], [-73.4, -63.8]], yK, 0.24); tray([[-63.2, -98.2], [-63.2, -63.8]], yK, 0.24);
+  // 科艺楼 north bar: two full-width sunlit rows across the entire north wing
+  strip(-145, -64.5, -177.6, -174.4, yK); strip(-145, -64.5, -173.4, -170.2, yK); tray([[-145.2, -173.9], [-64.5, -173.9]], yK);
   ac(-72, -174.8, yK, 2.2, 2, 1.1);
   // 科艺楼 skylight strip along the north corridor roof rim of the south observatory bar (-134.5..-96.0, z -133.9..-132.2;
   // both recessed 4F green-turf terrace gardens & open colonnade frames now live at their true y=12.15 m terrace floor in 04_campus.js!)
@@ -103,9 +105,8 @@ function buildRoofs(G, rng) {
     G.misc.box(-134.5, yK, -133.9, -96.0, yK + 0.55, -132.2, glFrame, glPane, false);
     for (let x = -134.0; x <= -96.5; x += 2.2) G.misc.box(x - 0.08, yK + 0.55, -133.9, x + 0.08, yK + 0.65, -132.2, glFrame, glFrame, false);
   })();
-  // 行政楼 (-2.2 m): one pipe run with short branches
-  tray([[-87, 9.4], [-42, 9.4]], H3 - 1.1, 0.24);
-  for (const x of [-78, -62, -48]) tray([[x, 7.6], [x, 11.2]], H3 - 1.1, 0.22);
+  // 行政楼 (-2.2 m): subtle thin dark-grey roof conduit (not a giant bright white cross)
+  G.misc.box(-85, H3 - 1.0, 9.3, -44, H3 - 0.85, 9.5, grey, grey, false);
 
   /* ===== canteen (-2.4 m; roof terrace with open brick frame, NW stairwell headhouse, blue canopies, east duct) ===== */
   (function () {

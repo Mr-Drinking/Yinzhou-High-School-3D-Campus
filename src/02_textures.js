@@ -240,14 +240,16 @@ function texCurtain(seed) {
 /* the grey-brick, red-windowed single-storey house in the west garden. tile = one 3.2 m bay x 4.2 m */
 function texOldHouse(seed) {
   const rng = mulberry32(seed), S = facadeSet(256, 336);
-  paintBrick(S.a, 0, 0, 256, 336, [128, 130, 132], rng, 16, 5, 0.2);
-  S.a.fillStyle = rgb([150, 152, 154]); S.a.fillRect(0, 300, 256, 36);                      // plinth
-  S.a.fillStyle = 'rgba(0,0,0,0.25)'; S.a.fillRect(0, 0, 256, 18);                             // eaves shadow
-  const x = 86, y = 96, w = 84, h = 150;
-  S.a.fillStyle = rgb([150, 34, 34]); S.a.fillRect(x - 7, y - 7, w + 14, h + 14);
+  paintBrick(S.a, 0, 0, 256, 336, [152, 156, 160], rng, 16, 5, 0.16);
+  S.a.fillStyle = rgb([112, 118, 126]); S.a.fillRect(0, 294, 256, 42);                      // stepped grey stone plinth
+  S.a.fillStyle = rgb([188, 190, 192]); S.a.fillRect(0, 290, 256, 6);                       // pale plinth coping
+  S.a.fillStyle = 'rgba(0,0,0,0.22)'; S.a.fillRect(0, 0, 256, 16);                          // eaves shadow
+  const x = 84, y = 92, w = 88, h = 152;
+  S.a.fillStyle = rgb([206, 208, 206]); S.a.fillRect(x - 10, y - 13, w + 20, 8);            // pale stone lintel
+  S.a.fillStyle = rgb([148, 30, 32]); S.a.fillRect(x - 7, y - 6, w + 14, h + 12);           // deep red wood frame
   paintGlass(S.a, x, y, w, h, rng, -0.1); S.depth(x, y, w, h, 60);
-  S.a.fillStyle = rgb([150, 34, 34]); S.a.fillRect(x + w / 2 - 3, y, 6, h); S.a.fillRect(x, y + h * 0.4, w, 6);
-  S.a.fillStyle = rgb([200, 200, 196]); S.a.fillRect(x - 10, y + h + 7, w + 20, 8);
+  S.a.fillStyle = rgb([148, 30, 32]); S.a.fillRect(x + w / 2 - 3, y, 6, h); S.a.fillRect(x, y + h * 0.38, w, 6);
+  S.a.fillStyle = rgb([210, 212, 208]); S.a.fillRect(x - 10, y + h + 6, w + 20, 9);         // crisp white stone sill
   S.light(x, y, w, h, PAL.lit, 0.52);
   return S.done(1.4);
 }
@@ -439,13 +441,13 @@ function texRoof(seed, base) {
    dark slate-blue glass with a faint cell grid and thin aluminium frames, as in the school's own aerial stills. */
 function texPV(seed) {
   const rng = mulberry32(seed), c = makeCanvas(256, 256), x = c.getContext('2d');
-  x.fillStyle = rgb([176, 182, 190]); x.fillRect(0, 0, 256, 256);
+  x.fillStyle = rgb([216, 224, 232]); x.fillRect(0, 0, 256, 256);                          // crisp bright aluminum module framing
   for (let r = 0; r < 2; r++) for (let p = 0; p < 4; p++) {
-    const px = p * 64 + 1.5, py = r * 128 + 2, pw = 61, ph = 124, k = (rng() - 0.5) * 0.1;
+    const px = p * 64 + 2.5, py = r * 128 + 3, pw = 59, ph = 122, k = (rng() - 0.5) * 0.08;
     const g = x.createLinearGradient(0, py, 0, py + ph);
-    g.addColorStop(0, rgb(shade([70, 86, 116], k))); g.addColorStop(1, rgb(shade([56, 70, 98], k)));
+    g.addColorStop(0, rgb(shade([96, 122, 156], k))); g.addColorStop(1, rgb(shade([74, 98, 132], k)));
     x.fillStyle = g; x.fillRect(px, py, pw, ph);
-    x.strokeStyle = 'rgba(160,178,210,0.26)'; x.lineWidth = 1;
+    x.strokeStyle = 'rgba(218,230,244,0.44)'; x.lineWidth = 1;
     for (let i = 1; i < 6; i++) { const X = Math.round(px + i * pw / 6) + 0.5; x.beginPath(); x.moveTo(X, py); x.lineTo(X, py + ph); x.stroke(); }
     for (let j = 1; j < 12; j++) { const Y = Math.round(py + j * ph / 12) + 0.5; x.beginPath(); x.moveTo(px, Y); x.lineTo(px + pw, Y); x.stroke(); }
   }

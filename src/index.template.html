@@ -44,7 +44,7 @@
   --accent: #d98468; --accent-ink: #231512; --shadow: 0 6px 24px rgba(0, 0, 0, 0.45); color-scheme: dark;
 }
 html, body { height: 100%; }
-body { margin: 0; background: var(--sky); color: var(--ink); font-family: var(--font-ui); font-size: 14px; line-height: 1.5; overflow: hidden; }
+body { margin: 0; background: var(--sky); color: var(--ink); font-family: var(--font-ui); font-size: 14px; line-height: 1.5; font-feature-settings: "chws" 1; text-spacing-trim: trim-start; hanging-punctuation: allow-end last; overflow: hidden; }
 html, body { overscroll-behavior: none; }
 [hidden] { display: none !important; }
 #app { position: relative; height: 100%; overflow: hidden; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
