@@ -74,8 +74,8 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .time-dot { width: 8px; height: 8px; border-radius: 50%; flex: none; background: #e8a438; box-shadow: 0 0 0 2px color-mix(in srgb, #e8a438 28%, transparent); transition: background 0.3s, box-shadow 0.3s; }
 [data-time="dusk"] .time-dot { background: #e06d44; box-shadow: 0 0 0 2px color-mix(in srgb, #e06d44 30%, transparent); }
 [data-time="night"] .time-dot { background: #6b88c9; box-shadow: 0 0 0 2px color-mix(in srgb, #6b88c9 30%, transparent); }
-.time-sub { font-size: 11.5px; color: var(--ink-soft); letter-spacing: 0.04em; }
-.clock-hud { position: absolute; top: 14px; left: 50%; transform: translateX(-50%); display: inline-flex; align-items: center; justify-content: center; padding: 8px 14px 8px calc(14px + 0.05em); background: var(--panel); border: 1px solid var(--line); border-radius: 999px; box-shadow: var(--shadow); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); font-size: 12.5px; line-height: 1; letter-spacing: 0.05em; color: var(--ink); font-variant-numeric: tabular-nums; white-space: nowrap; pointer-events: none; z-index: 4; }
+.time-sub { color: var(--ink-soft); letter-spacing: 0.04em; margin-right: -0.04em; }
+.clock-hud { position: absolute; top: 14px; left: 50%; transform: translateX(-50%); display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; height: 30.5px; padding: 0 14px 0 calc(14px + 0.05em); background: var(--panel); border: 1px solid var(--line); border-radius: 999px; box-shadow: var(--shadow); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); font-size: 12.5px; line-height: normal; letter-spacing: 0.05em; color: var(--ink); font-variant-numeric: tabular-nums; white-space: nowrap; pointer-events: none; z-index: 4; }
 .clock-hud.active { border-color: var(--accent); }
 .compass { width: 38px; height: 38px; padding: 0; flex: none; display: grid; place-items: center; background: var(--panel); border: 1px solid var(--line); border-radius: 50%; box-shadow: var(--shadow); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
 .compass:hover { background: color-mix(in srgb, var(--accent) 12%, var(--panel)); }
@@ -149,7 +149,7 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   .group button { padding: 0 9px 0 calc(9px + 0.06em); font-size: 12.5px; }
   .time-pill #btnClock { padding: 0 9px; }
   .time-sub { display: none; }
-  .clock-hud { top: 98px; font-size: 11.5px; padding: 6px 12px 6px calc(12px + 0.05em); }
+  .clock-hud { top: 98px; height: 25.5px; padding: 0 12px 0 calc(12px + 0.05em); font-size: 11.5px; }
   .compass { width: 34px; height: 34px; }
   .compass svg { width: 30px; height: 30px; }
   .card { top: auto; bottom: 64px; left: var(--gutter-l); width: auto; right: var(--gutter-r); max-height: 46%; overflow: auto; }
