@@ -12,9 +12,9 @@ const BOULEVARDS = [
 ];
 /* water bodies (x,z). The pond, fountain fish pond, lotus pond and river through the campus form one polygon; it now runs on
    south-east along the campus edge to 金达南路, where it goes under the road (Esri imagery). */
-const WATER_CAMPUS = [[-49, -127.5], [80.0, -127.5], [80.0, -117.0], [60.5, -117.0], [58.5, -97.5], [58.5, -77.5], [33.5, -77.5], [33.5, -65.2], [131, -65.2], [131, 47.0], [150.5, 25.0], [190, 26], [281, 97], [293, 82], [229, 34], [221, 17], [149, 16],
+const WATER_CAMPUS = [[-49, -127.5], [58.5, -127.5], [58.5, -124.5], [60.5, -124.5], [60.5, -117.0], [58.5, -97.5], [58.5, -77.5], [33.5, -77.5], [33.5, -65.2], [131, -65.2], [131, 47.0], [150.5, 25.0], [190, 26], [281, 97], [293, 82], [229, 34], [221, 17], [149, 16],
 [149, -72], [152, -72], [152, -112], [136, -112], [136, -93.5], [91.5, -93.5], [91.5, -117.0], [89.0, -117.0], [89.0, -156], [80, -158], [70, -162], [63, -167], [57, -172],
-[50, -174.5], [41, -174], [29, -172.5], [16, -171], [4, -172.5], [-9, -176], [-24, -184], [-43.7, -197], [-75.9, -228.5], [-99.8, -250], [-107, -233], [-44.3, -178.5], [-40.5, -172], [-38.4, -164.8], [-38.3, -158.4], [-39.8, -151.1], [-43.3, -143.5], [-47.4, -138.7], [-49.6, -134]];
+[50, -174.5], [41, -174], [29, -172.5], [16, -171], [4, -172.5], [-9, -176], [-24, -184], [-43.7, -197], [-75.9, -228.5], [-99.8, -250], [-107, -233], [-44.3, -178.5], [-40.5, -172], [-38.4, -164.8], [-38.3, -158.4], [-39.8, -151.1], [-41.8, -142.8], [-46.2, -136.2], [-49.6, -132.0]];
 const WATER_ARM = [[-141, -285], [-160, -293.8], [-171.5, -306.5], [-181, -318], [-192, -309], [-169.2, -292.9], [-150, -275.5]];
 const WATER_NE = [[72, -443.5], [192.6, -363.5], [414.2, -215.7], [454.2, -188.6], [486.5, -170.4], [479.5, -161.5], [352.6, -243.3], [224.5, -326.7], [87.8, -415.3], [72, -425.6]];
 /* a long strip of water along a centre line (offsetLine is in 01_core) */
@@ -146,7 +146,7 @@ function paintWorld(ctx, level, rng, view) {
   /* paved areas (L0/L1, aligned with lean-corrected buildings) */
   const paved = [
     [-47, -51.5, 36, -40], [-45, 39.5, 43, 58.2], [-27, 55.2, 29, 112], [-58.6, 17.8, -30.5, 30.8], [-30.5, -40, -16.5, 40], [17.5, -40, 36.5, 40],
-    [36, -51.5, 43, 47.2], [115, -51.5, 127, 57], [28, 58.5, 41.2, 69.5], [149, -47, 160, 11.8], [153, -47.5, 312, -40], [160, -55.4, 226, -46.5], [160, -117.5, 168, -52.4], [219, -117.5, 232, -46], [224, -236, 232, -46],
+    [36, -51.5, 43, 47.2], [115, -51.5, 127, 57], [28, 58.5, 41.2, 69.5], [149, -47, 160, 11.8], [153, -47.5, 312, -40], [160, -55.4, 226, -46.5], [160, -117.5, 168, -52.4], [219, -117.5, 232, -46], [224, -225.5, 232, -46],
     [95, -124, 131, -101], [90, -101, 141, -90.5], [115, -63.9, 131, -55.4], [149, -63.9, 168, -55.4], [115, -55.4, 127.5, -46.4], [-49, -127.5, 97, -117.5], [-47, -117.5, 33, -97.5], [-66, -120.5, -47, -108.8], [93, -240, 100, -117], [160, 11.8, 300, 16.5], [293, -48, 346, 16.5],
     [271, -230, 285, -50], [381, -202, 398.5, -78], [-146.8, -53.1, -75, -48.5], [-62.6, -108.8, -47, -51.5], [-62.5, -133.8, -47, -120.8], [-62, -51.5, -47, -33], [-148, -184.8, -60, -179.3],
     [-110, -51.5, -60, -45], [-123, -12, -94, -7.5], [100, -135.2, 168, -117.5], [232, -216, 271, -212], [311, -52, 346, -40]
@@ -206,13 +206,13 @@ function paintWorld(ctx, level, rng, view) {
     /* west garden (-2.8 m, as filmed in 2024-09, photos/oldhouse.jpg & photos/lib.jpg) */
     const cRoad = 'rgb(90,94,100)', brickP = 'rgb(170,112,96)', pale = 'rgb(198,194,186)', rape = 'rgb(168,176,60)';
     // north library striped brick-and-stone promenade (photos/pond.jpg, DJI_0132@72s & DJI_0044@92s)
-    R(ctx, -47, -127.5, 79, -121.6, 'rgb(208,204,194)');
+    R(ctx, -47, -127.5, 60.5, -121.6, 'rgb(208,204,194)');
     R(ctx, 33, -104.2, 58.5, -97.5, lawn);                                                      // lawn strip between annex north facade and promenade
     for (let x = -45; x < 56; x += 4.2) {
       R(ctx, x, -117.8, x + 2.4, -104.2, 'rgb(164,132,122)');
       R(ctx, x + 2.4, -117.8, x + 4.2, -104.2, 'rgb(192,188,180)');
     }
-    strokeLine(ctx, [[-52.2, -114.2], [-45, -119.5], [70, -119.5], [78.5, -121.2]], 3.6, 'rgb(162,160,154)');
+    strokeLine(ctx, [[-52.2, -114.2], [-45, -119.5], [56, -119.5], [60.5, -121.2]], 3.6, 'rgb(162,160,154)');
     // 科艺楼 sunken stone courtyard plaza, central lawn bed, SE entrance steps pad & north pass-through (5D5A4381 & tv_d132_58)
     R(ctx, -132.0, -159.0, -74.0, -134.0, 'rgb(194,192,186)');
     R(ctx, -118.0, -152.5, -104.5, -144.5, lawn);
@@ -269,10 +269,13 @@ function paintWorld(ctx, level, rng, view) {
       // South gate 车入口 → T1 south & 地库入口 mouth → smooth SE bend inside wall → east spine road → car bridge → 东门
       [[[22, 118], [26, 100], [31, 82], [38, 71], [52, 71.5], [74, 72.5], [96, 73.5], [107, 70], [116.5, 65.5], [121, 59], [121, -42.5], [160, -42.5], [176, -44], [330, -44], [343, -41.6], [350, -38.8], [366, -26.6]], 6.2],
       [[[36.5, -41.8], [104, -41.8], [121, -42.5]], 6.0],                                                       // straight campus road through T3–T4 to car bridge
-      [[[228, -44], [228, -232]], 5.6],                                                                          // east road along courts & dorms
+      [[[228, -44], [228, -222.5], [96.5, -222.5]], 5.6],                                                        // east dorm road & north boundary road past Gates 1–2
       [[[96.5, -121.8], [96.5, -238]], 4.8],                                                                     // west dorm road
       [[[90.5, -121.3], [104, -122.5], [128, -124.8], [228, -124.8]], 4.4],                                      // pond bridge → dorm gate → courts
       [[[-153, -184.8], [-153, -128.8], [-153.4, -112.8], [-153.4, -66.8], [-151.8, -55.2], [-146.5, -49.2], [-138, -47.4], [-62, -47.4], [-46, -47.4], [-36.5, -47.4]], 5.2], // west road → 实验楼/校史馆 → 2F wing arch
+      [[[-153, -184.8], [-136, -192], [-120, -205], [-109, -218], [-101.5, -226.0]], 4.4],                       // 科艺楼 NW road to the canal bridge (Gate 3)
+      [[[-85.5, -242.0], [-74, -254], [-60, -267]], 4.4],                                                        // NE approach on 蓝青 side of NW canal bridge
+      [[[-82, -245], [-66, -229], [-40, -212]], 4.0],                                                            // 蓝青 bank path branching SE from NW bridge
       [[[-54.8, -47.4], [-54.8, -114.8]], 5.0],                                                                  // N–S avenue through 科教中心–图书馆 portal
       [[[-153.4, -114.8], [-54.8, -114.8]], 4.6]                                                                 // 林荫路 through 回廊 between 实验楼 & 科艺楼
     ];
@@ -285,9 +288,9 @@ function paintWorld(ctx, level, rng, view) {
     ctx.fillStyle = 'rgba(255,255,255,0.82)';
     for (let z = -117.0; z <= -112.6; z += 0.9) ctx.fillRect(-72.8, z, 2.2, 0.42);
     for (let x = -56.6; x <= -51.4; x += 0.9) ctx.fillRect(x, -84.6, 0.42, 2.2);
-    // curved terrace path around the lecture hall (-2.8 m)
-    ctx.beginPath(); ctx.arc(-62.5, -155.1, 20.2, -1.3, 1.5); ctx.lineWidth = 7.7; ctx.strokeStyle = 'rgb(128,76,68)'; ctx.stroke();          // timber deck of the 演播厅
-    ctx.lineWidth = 0.18; ctx.strokeStyle = 'rgba(70,36,32,0.5)'; for (let rr = 17; rr < 24; rr += 1) { ctx.beginPath(); ctx.arc(-62.5, -155.1, rr, -1.3, 1.5); ctx.stroke(); }
+    // curved terrace path around the lecture hall (-2.8 m, centered at cz = -151.5)
+    ctx.beginPath(); ctx.arc(-62.5, -151.5, 18.2, -1.15, 1.35); ctx.lineWidth = 5.4; ctx.strokeStyle = 'rgb(128,76,68)'; ctx.stroke();          // timber deck of the 演播厅
+    ctx.lineWidth = 0.18; ctx.strokeStyle = 'rgba(70,36,32,0.5)'; for (let rr = 16.0; rr < 20.5; rr += 0.9) { ctx.beginPath(); ctx.arc(-62.5, -151.5, rr, -1.15, 1.35); ctx.stroke(); }
   }
   /* sports: main track & field (verified against 2026-09-28 nadir photo 0044 & 04_gym_egate: rounded stadium-contour green apron,
      blue 400 m track + North & South 100 m west straightaway chutes, full natural football pitch, curved-arc south shot-put wedges) */
@@ -431,9 +434,11 @@ function paintWorld(ctx, level, rng, view) {
     ctx.moveTo(cx - hw, cz - 3); ctx.lineTo(cx + hw, cz - 3); ctx.moveTo(cx - hw, cz + 3); ctx.lineTo(cx + hw, cz + 3);
     ctx.stroke();
   };
-  R(ctx, 232, -212, 271, -50, 'rgb(96,170,128)');
-  R(ctx, 271.5, -210, 283.5, -183.5, 'rgb(72,150,112)');                                      // fitness / pull-up bars pad north of west stands
-  tennis(234.7, -210.5, 253, -182, true); tennis(253, -210.5, 270.2, -182, true);
+  R(ctx, 232, -212, 268.4, -180.5, 'rgb(96,170,128)');
+  R(ctx, 232, -180.5, 271, -50, 'rgb(96,170,128)');
+  R(ctx, 268.4, -211.2, 283.5, -183.0, 'rgb(72,150,112)');                                      // fitness / pull-up bars pad north of west stands
+  R(ctx, 268.4, -183.0, 271.4, -180.5, 'rgb(72,150,112)');
+  tennis(233.6, -210.5, 250.9, -182, true); tennis(250.9, -210.5, 268.1, -182, true);
   for (const z of [[-176, -144], [-143, -112.5], [-112, -82], [-81.5, -51.2]]) { bball(234.8, z[0], 253.1, z[1]); bball(253.1, z[0], 270.3, z[1]); }
   // east of the 风雨跑道 (photos/field.jpg & user satellite image — clear green tree strip before 金达南路!):
   // west column (398.5..414.5): 1 small futsal pitch (-187..-160) + 2 volleyball courts (-159.5..-107.5);
@@ -559,7 +564,7 @@ function buildGround(scene, quality, dyn) {
   /* the shore cut back round the library's lakeside quay and its seven granite steps (buildSpecials), which go down
      from just above the ground to the quay at -0.58 m and used to lie buried under the ground sheet; the bank walls
      follow the cut and line its ends as cheek walls (water, shore shading and trees keep the plain shore) */
-  const shores = [[[-49, -127.5], [-46, -127.5], [-46, -121.2], [76, -121.2], [76, -127.5]].concat(WATER_CAMPUS.slice(1)), WATER_NE];
+  const shores = [[[-49, -127.5], [-46, -127.5], [-46, -121.2], [58.5, -121.2]].concat(WATER_CAMPUS.slice(2)), WATER_NE];
   const groundHoles = shores.concat([GARAGE_RAMP, GARAGE_RAMP_S]);                        // plus both underground car park ramps (floors & walls: buildSpecials)
   const V2 = p => new THREE.Vector2(p[0], p[1]);
   const contour = [[IN.x0, IN.z0], [IN.x0 + IN.span, IN.z0], [IN.x0 + IN.span, IN.z0 + IN.span], [IN.x0, IN.z0 + IN.span]];

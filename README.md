@@ -33,10 +33,10 @@ python build.py
 | --- | --- |
 | `src/` | 场景源码，按文件名顺序拼接 |
 | `photos/` | 地点卡片里的实拍图 |
-| `vendor/` | three.js r128 |
-| `tools/` | 交互测试与截图脚本 |
+| `vendor/` | three.js r128 与子集化的 [Sarasa Ui PD](https://github.com/Mr-Drinking/Sarasa-Ui-PropDigits) 字体（WOFF2） |
+| `tools/` | 交互测试、字体子集化与截图脚本 |
 | `docs/` | 工作文档：源码结构、校园资料、测试与发布 |
 
 ## 权利
 
-代码以 [GNU GPLv3](LICENSE) 许可发布；`photos/` 里的电视台实拍图以及文档与页面文案以 [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hans) 发布。详见 [NOTICE.md](NOTICE.md)。
+代码以 [GNU GPLv3](LICENSE) 许可发布；`photos/` 里的电视台实拍图以及文档与页面文案以 [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hans) 发布；内嵌界面与建筑标注字体采用作者制作的 [Sarasa Ui PD](https://github.com/Mr-Drinking/Sarasa-Ui-PropDigits) 子集（[SIL Open Font License 1.1](https://scripts.sil.org/OFL)）。详见 [NOTICE.md](NOTICE.md)。

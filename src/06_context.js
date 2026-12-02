@@ -178,25 +178,28 @@ function buildTrees(scene, rng, quality) {
     [151.5, -117.5, 168.5, -63.5],                                                                                                         // canteen west waterfront striped promenade
     [-138, -44, -44, -7], [-151, -50.8, -37.0, -44.0], [-29.8, -12.6, -24.5, -3.5],                                                        // 校史馆 plazas, relief square, 实验楼–校史馆 asphalt road & Clock Tower east arched door steps
     [-15.5, -40, 17, 39.5], [-12, 58.7, 18, 91], [-52, 46, 42, 64], [-45.5, 39.5, -24.0, 68.5], [159.5, -44, 344.0, 22.0], [112, -116, 132, -97], // lawns, South Gate + west guardhouse clearance, Gym + East Grand Plaza, Sundial square
-    [296, -196, 366, -85], [232, -212, 275.5, -48.5], [270.8, -185, 286, -92], [270, -219, 285, -182], [281, -203, 302, -77],              // courts, stands, fitness pad + hut, west 100 m track chutes
+    [296, -196, 366, -85], [232, -212, 275.5, -48.5], [270.8, -185, 286, -92], [268, -219, 285, -180], [281, -203, 302, -77],              // courts, stands, fitness pad + hut, west 100 m track chutes
     [380.0, -204, 398.5, -71.5], [396.2, -190.5, 434.0, -99.5], [336, -236, 364, -214],                                                    // 风雨跑道, East Sports Courts (with crown margin), Big Screen sightline
     [113, -65.2, 170, -54.0], [126, -47.5, 153.5, -37.5], [126.8, -36.0, 131.6, 48.0],                                                     // two bridges to canteen & west riverside glass-railed walk + wedge landing
-    [74, -128.5, 97, -113.5], [32, -104, 59, -62],                                                                                         // lotus-pond bridge + waterside pavilion, 喷泉鱼池 & 2F annex
-    [-136.2, -123.1, -62.6, -99.0], [-66, -122.5, -44.5, -106.5], [-47, -127.6, 77, -97.5], [-63.2, -106.5, -46.5, -51.5],                 // the avenue, transition stairs, pond quay, north library steps & Lab–Library alley
+    [57.5, -128.5, 97, -113.5], [32, -104, 59, -62],                                                                                       // extended lotus-pond bridge + waterside pavilion, 喷泉鱼池 & 2F annex
+    [-136.2, -123.1, -62.6, -99.0], [-66, -122.5, -44.5, -106.5], [-47, -127.6, 59, -97.5], [-63.2, -106.5, -46.5, -51.5],                 // the avenue, transition stairs, pond quay, north library steps & Lab–Library alley
     [25, -51.5, 44.5, 48],                                                                                                                 // 教学楼 west corridor & walkway (tidy avenue placed below)
     [-59.6, 17.3, -29.5, 31.4], [40, -13.0, 48, 10.5], [40, 24.0, 48, 47.0], [41, 56.5, 116, 65.5], [103, -16.0, 121, 11.0], [103, 20.5, 121, 48.0], [47, 1.7, 100, 4.7], [47, 38.7, 100, 41.7],   // 行政楼 forecourt, teaching 1F west, south & east entrances
     [312, -48.5, 346, -39.5], [342, -45, 372, -22], [280, -57.5, 314, -47], [95, 70, 112, 98], [62.0, 115.5, 69.0, 122.5], [39.5, 66.0, 118.0, 77.5], // road to 东门, garden beds, 东南门, SE hut inside wall, SE driveway & 车入口
     [270.8, -93, 276.8, -47], [395.4, -202, 398.8, -70], [210, -125, 222, -110],                                                         // fenced walkways, refuse station
     [47.5, -51.8, 93, -44.6], [276.0, -62.6, 292.6, -51.6],                                                                               // the car park ramp beside 教学楼 4, the south fitness pad + bleachers cage
+    [92, -226, 234, -213], [-108, -248, -80, -220],                                                                                       // 鄞中–蓝青 north boundary road, Gates 1–2 & NW canal bridge (Gate 3)
     [-47, -51.5, 36, -40], [-27, 92, 29, 112]];
   const WATER_CAMPUS_RING = WATER_CAMPUS.concat([WATER_CAMPUS[0]]);
   const trackOval = (x, z) => { const T2 = TRACK, dz = Math.max(0, Math.abs(z - T2.cz) - T2.half); return Math.hypot(x - T2.cx, dz) < T2.R + 5.8; };
   const blocked = (x, z) => {
     if (inAnyBox(x, z, 1.6) || inAnyRbuild(x, z, 2.2)) return true;
-    if (x > -62.5 && Math.hypot(x + 62.5, z + 155.1) < 25.5) return true;                       // steps and deck of the 演播厅 (-2.8 m)
+    if (x > -62.5 && Math.hypot(x + 62.5, z + 151.5) < 25.0) return true;                       // steps and deck of the 演播厅 (-2.8 m, cz = -151.5)
     for (const l of lawns) if (x > l[0] && x < l[2] && z > l[1] && z < l[3]) return true;
     if (trackOval(x, z)) return true;
     if (distToPolyline(x, z, BOUNDARY_FIELD) < 1.8 || distToPolyline(x, z, PATH_FIELD) < 2.6) return true;      // the field's boundary railing and the path beside it
+    if (distToPolyline(x, z, [[-153, -184.8], [-136, -192], [-120, -205], [-109, -218], [-101.5, -226.0]]) < 4.0) return true;
+    if (distToPolyline(x, z, [[-85.5, -242.0], [-74, -254], [-60, -267]]) < 4.0 || distToPolyline(x, z, [[-82, -245], [-66, -229], [-40, -212]]) < 3.6) return true;
     const rGs = Math.hypot(x - GARAGE_RAMP_S_SPEC.cx, z - GARAGE_RAMP_S_SPEC.cz);
     if (z > 74.5 && x < 87.0 && rGs > GARAGE_RAMP_S_SPEC.rIn - 1.6 && rGs < GARAGE_RAMP_S_SPEC.rOut + 1.8) return true; // south curved 地库入口 ramp clearance
     if (inPoly(x, z, WATER_CAMPUS) || distToPolyline(x, z, WATER_CAMPUS_RING) < 2.4) return true;
@@ -236,7 +239,7 @@ function buildTrees(scene, rng, quality) {
     const xs = x + 3.2;
     if ((xs < -112.0 || xs > -98.0) && (xs < -76.5 || xs > -62.0)) T.push([xs, -109.4, 0.5 + rg() * 0.08, 0]);
   }
-  for (let x = -42; x <= 70; x += 7.5) T.push([x, -120.4, 0.6 + rg() * 0.1, 0]);
+  for (let x = -42; x <= 56; x += 7.5) T.push([x, -120.4, 0.6 + rg() * 0.1, 0]);
   // three embankment trees lining the east edge of the 2F library annex beside the lotus pond (satellite & DJI_0044@92s)
   for (const [x, z, sc] of [[57.0, -93.2, 0.52], [57.0, -86.6, 0.56], [56.9, -80.4, 0.48]]) T.push([x, z, sc, 0]);
   // tidy camphor avenue along the east edge of the central lawn, keeping the 教学楼 west corridor unobstructed (DJI_0133@18s & DJI_0139)
