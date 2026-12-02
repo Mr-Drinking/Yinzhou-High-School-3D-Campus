@@ -19,10 +19,15 @@ const WATER_ARM = [[-141, -285], [-160, -293.8], [-171.5, -306.5], [-181, -318],
 const WATER_NE = [[72, -443.5], [192.6, -363.5], [414.2, -215.7], [454.2, -188.6], [486.5, -170.4], [479.5, -161.5], [352.6, -243.3], [224.5, -326.7], [87.8, -415.3], [72, -425.6]];
 /* a long strip of water along a centre line (offsetLine is in 01_core) */
 const stripPoly = (c, w) => offsetLine(c, -w / 2).concat(offsetLine(c, w / 2).reverse());
-/* the north river comes out on the far side of 金达南路 and runs south-east to the canal along the big factory (Esri imagery) */
-const WATER_LINK = stripPoly([[508, -147], [545, -122], [582, -97], [622, -72], [662, -51], [705, -34], [760, -25], [818, -20]], 9);
+/* the north river comes out on the far side of 金达南路 and runs south-east to the canal along the big factory (Esri imagery);
+   its east mouth snaps flush onto WATER_SE's west bank ([808, -16] -> [838, -62]) so the two water sheets never overlap */
+const WATER_LINK = (() => {
+  const p = stripPoly([[508, -147], [545, -122], [582, -97], [622, -72], [662, -51], [705, -34], [760, -25], [808, -21]], 9);
+  p[7] = [814.2, -25.5]; p[8] = [808.3, -16.5];
+  return p;
+})();
 const WATER_BIG = [[-1700, 1330], [-881, 483], [-715, 321], [-550, 130], [-455, 5], [-342, -159], [-207, -320], [-62, -500], [108, -712], [197, -828], [292, -940], [640, -1330], [560, -1390], [218, -988], [175, -883], [-108, -537], [-292, -306], [-394, -193], [-464, -93], [-552, 50], [-716, 242], [-926, 454], [-1760, 1270]];
-const WATER_SW = [[-455, 5], [-428, 29], [-386, 64], [-333, 89], [-297, 106], [-236, 140], [-156, 197], [-127, 218], [-126, 231], [-186, 314], [-184, 321], [-120, 370], [-9, 456], [40, 492], [31, 502], [-58, 435], [-141, 371], [-198, 324], [-200, 312], [-192, 298], [-138, 227], [-139, 221], [-207, 173], [-257, 139], [-289, 120], [-335, 99], [-370, 88], [-426, 47], [-462, 13]];
+const WATER_SW = [[-455, 5], [-428, 29], [-386, 64], [-333, 89], [-297, 106], [-236, 140], [-156, 197], [-127, 218], [-126, 231], [-186, 314], [-184, 321], [-120, 370], [-9, 456], [40, 492], [31, 502], [-58, 435], [-141, 371], [-198, 324], [-200, 312], [-192, 298], [-138, 227], [-139, 221], [-207, 173], [-257, 139], [-289, 120], [-335, 99], [-370, 88], [-426, 47], [-461.08, 13]];
 const WATER_SE = [[-78, 1179], [-17, 1107], [34, 1038], [270, 727], [376, 587], [585, 309], [635, 244], [700, 150], [760, 61], [808, -16], [838, -62], [866, -106],
   [878, -99], [850, -55], [820, -9], [772, 68], [712, 158], [646, 252], [291, 724], [120, 948], [-55, 1184]];   // carries on north along the factory's west side
 /* canals drawn as a continuous surface over every ground level (no seam where the detailed square ends); the campus waters stay sunken */
@@ -571,15 +576,19 @@ function buildGround(scene, quality, dyn) {
   g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx);
   const ground = new THREE.Mesh(g, mk(tex0)); ground.receiveShadow = true; ground.matrixAutoUpdate = false; scene.add(ground);
   dyn.ground = ground;
-  // frames for the two outer levels
+  // frames for the two outer levels: four trapezoids flush at y = 0 sharing every whole corner-to-corner edge with IN and MID
+  // (no 2 cm step-down crack leaking the sky dome and no T-junctions around the 900 m satellite-detail square)
   const frame = (L, hole, tex, y) => {
     const G = new Geo(), u = x => (x - L.x0) / L.span, v = z => 1 - (z - L.z0) / L.span;
-    const q = (x0, z0, x1, z1) => G.quad([x0, y, z1], [x1, y, z1], [x1, y, z0], [x0, y, z0], [u(x0), v(z1), u(x1), v(z1), u(x1), v(z0), u(x0), v(z0)]);
+    const trap = (a, b, c, d) => G.quad([a[0], y, a[1]], [b[0], y, b[1]], [c[0], y, c[1]], [d[0], y, d[1]], [u(a[0]), v(a[1]), u(b[0]), v(b[1]), u(c[0]), v(c[1]), u(d[0]), v(d[1])]);
     const X0 = L.x0, X1 = L.x0 + L.span, Z0 = L.z0, Z1 = L.z0 + L.span, hx0 = hole.x0, hx1 = hole.x0 + hole.span, hz0 = hole.z0, hz1 = hole.z0 + hole.span;
-    q(X0, Z0, X1, hz0); q(X0, hz1, X1, Z1); q(X0, hz0, hx0, hz1); q(hx1, hz0, X1, hz1);
+    trap([hx0, hz0], [hx1, hz0], [X1, Z0], [X0, Z0]); // north
+    trap([X0, Z1], [X1, Z1], [hx1, hz1], [hx0, hz1]); // south
+    trap([X0, Z1], [hx0, hz1], [hx0, hz0], [X0, Z0]); // west
+    trap([hx1, hz1], [X1, Z1], [X1, Z0], [hx1, hz0]); // east
     const me = G.mesh(mk(tex), { cast: false }); scene.add(me); return me;
   };
-  frame(MID, IN, tex1, -0.02); frame(OUT, MID, tex2, -0.04);
+  frame(MID, IN, tex1, 0); frame(OUT, MID, tex2, 0);
   /* water: shoreline/depth mask + world-space multi-scale animated Fresnel shader (keeps real shadows & fog) */
   const wn = texWaterNormal(); wn.repeat.set(1, 1);
   const WD = { x0: -140, z0: -460, span: 680 };
@@ -757,7 +766,7 @@ function buildGround(scene, quality, dyn) {
       const ox = nx * 0.2 * s, oz = nz * 0.2 * s;
       if (s > 0) BG.wall(a[0] + ox, a[1] + oz, b[0] + ox, b[1] + oz, y0, y1, 0, 1, 0, 1, con); else BG.wall(b[0] + ox, b[1] + oz, a[0] + ox, a[1] + oz, y0, y1, 0, 1, 0, 1, con);
     }
-    BG.quad([a[0] - nx * 0.2, y1, a[1] - nz * 0.2], [b[0] - nx * 0.2, y1, b[1] - nz * 0.2], [b[0] + nx * 0.2, y1, b[1] + nz * 0.2], [a[0] + nx * 0.2, y1, a[1] + nz * 0.2], null, con);
+    BG.quad([a[0] + nx * 0.2, y1, a[1] + nz * 0.2], [b[0] + nx * 0.2, y1, b[1] + nz * 0.2], [b[0] - nx * 0.2, y1, b[1] - nz * 0.2], [a[0] - nx * 0.2, y1, a[1] - nz * 0.2], null, con);
     const p0 = [lerp(a[0], b[0], 0.22), lerp(a[1], b[1], 0.22)], p1 = [lerp(a[0], b[0], 0.78), lerp(a[1], b[1], 0.78)];
     for (const s of [1, -1]) {
       const ox = nx * 0.23 * s, oz = nz * 0.23 * s;
@@ -768,13 +777,13 @@ function buildGround(scene, quality, dyn) {
   culvert([486.5, -170.4], [479.5, -161.5], yW - 0.4, 0.45, yW + 0.02, -0.3);
   const wm = WG.mesh(waterMat, { cast: false }); scene.add(wm);
   /* the canals beyond the campus: one water surface laid just over the ground and carried across the edge of the detailed square,
-     framed by a strip of stone bank (they used to stop dead at that edge and turn into flat paint) */
-  const FG = new Geo(), bankBand = C([146, 142, 130]), yF = 0.05, flatMat = waterMat.clone();
-  flatMat.polygonOffset = true; flatMat.polygonOffsetFactor = -2; flatMat.polygonOffsetUnits = -4; flatMat.userData.keepEnv = true;
+     framed by a strip of stone bank (kept out of negative polygonOffset so horizontal bands never lift over buildings or bridges) */
+  const FG = new Geo(), FBG = new Geo(true), bankBand = C([146, 142, 130]), yF = 0.09, yB = 0.05, flatMat = waterMat.clone();
+  flatMat.userData.keepEnv = true;
   enhanceWater(flatMat, false);
   const MX0 = MID.x0, MZ0 = MID.z0, MX1 = MID.x0 + MID.span, MZ1 = MID.z0 + MID.span;
-  for (const P0 of FLAT_WATER) {
-    const P = clipPoly(P0, MX0, MZ0, MX1, MZ1);
+  for (let pi = 0; pi < FLAT_WATER.length; pi++) {
+    const P = clipPoly(FLAT_WATER[pi], MX0, MZ0, MX1, MZ1);
     if (P.length < 3) continue;
     const t2 = THREE.ShapeUtils.triangulateShape(P.map(V2), []), base = FG.count;
     for (const p of P) FG._v([p[0], yF, p[1]], [0, 1, 0], p[0] / 14, p[1] / 14);
@@ -788,15 +797,19 @@ function buildGround(scene, quality, dyn) {
       const a = P[i], b = P[(i + 1) % P.length], dx = b[0] - a[0], dz = b[1] - a[1], L = Math.hypot(dx, dz);
       if (L < 0.05 || onEdge(a, b)) continue;
       const s = area > 0 ? 1 : -1, ox = dz / L * 1.6 * s, oz = -dx / L * 1.6 * s;                      // outward, 1.6 m wide bank
-      // just under the water's level: where a band runs out over the next canal the water always covers it, on land it stays 4 cm proud
-      BG.quad([a[0], yF - 0.01, a[1]], [a[0] + ox, yF - 0.01, a[1] + oz], [b[0] + ox, yF - 0.01, b[1] + oz], [b[0], yF - 0.01, b[1]], null, bankBand);
+      const mx = (a[0] + b[0]) / 2 + ox * 0.5, mz = (a[1] + b[1]) / 2 + oz * 0.5;
+      let inOther = false; for (let pj = 0; pj < FLAT_WATER.length; pj++) if (pj !== pi && inPoly(mx, mz, FLAT_WATER[pj])) { inOther = true; break; }
+      if (inOther) continue;                                                                             // skip bank strip across canal junctions
+      if (area > 0) FBG.quad([a[0], yB, a[1]], [b[0], yB, b[1]], [b[0] + ox, yB, b[1] + oz], [a[0] + ox, yB, a[1] + oz], null, bankBand);
+      else FBG.quad([a[0], yB, a[1]], [a[0] + ox, yB, a[1] + oz], [b[0] + ox, yB, b[1] + oz], [b[0], yB, b[1]], null, bankBand);
     }
   }
   const flatMesh = FG.mesh(flatMat, { cast: false }); scene.add(flatMesh);
-  culvert([508 - 4.5 * 0.562, -147 + 4.5 * 0.828], [508 + 4.5 * 0.562, -147 - 4.5 * 0.828], -0.3, 0.75, 0.05, 0.55);   // the north river's outfall east of the road
-  const bankMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 });
+  culvert([508 - 4.5 * 0.562, -147 + 4.5 * 0.828], [508 + 4.5 * 0.562, -147 - 4.5 * 0.828], -0.3, 0.75, 0.09, 0.55);   // the north river's outfall east of the road
+  const bankMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95 });
   scene.add(BG.mesh(bankMat, { cast: false }));
-  const mouthMat = bankMat.clone(); mouthMat.polygonOffsetFactor = -2; mouthMat.polygonOffsetUnits = -4;      // one step above the headwall they sit 3 cm in front of
+  scene.add(FBG.mesh(bankMat, { cast: false }));
+  const mouthMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95, polygonOffset: true, polygonOffsetFactor: -0.5, polygonOffsetUnits: -4 });
   scene.add(OG.mesh(mouthMat, { cast: false }));
   return { IN, MID, OUT };
 }

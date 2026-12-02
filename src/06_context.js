@@ -1,4 +1,14 @@
 /* ---------- trees, neighbouring buildings and the distant city ---------- */
+const RBUILDS = [];
+function inAnyRbuild(x, z, m) {
+  for (const b of RBUILDS) {
+    const dx = x - b.cx, dz = z - b.cz;
+    if (Math.abs(dx) > b.r + m || Math.abs(dz) > b.r + m) continue;
+    const lx = dx * b.ca + dz * b.sa, lz = -dx * b.sa + dz * b.ca;
+    if (Math.abs(lx) < b.hw + m && Math.abs(lz) < b.hd + m) return true;
+  }
+  return false;
+}
 function defineNeighbours() {
   /* 洋江水岸 towers north-east of the canal */
   const ne = [[102, -452, 138, -434, 96], [155, -430, 222, -412, 99], [222, -388, 285, -370, 96], [302, -460, 372, -442, 102], [311, -391, 372, -373, 99], [316, -323, 374, -305, 96],
@@ -19,6 +29,7 @@ function buildContext(G, scene, rng, quality) {
   /* rotated (street-aligned) buildings: wall quads with facade UVs, roof in vertex colours */
   const rbuild = (cx, cz, w, d, h, ang, style, roofCol, mansard) => {
     const geo = G[style], st = STYLES[style], ca = Math.cos(ang), sa = Math.sin(ang), hw = w / 2, hd = d / 2;
+    RBUILDS.push({ cx, cz, hw, hd, ca, sa, r: Math.hypot(hw, hd) });
     const P = (lx, lz) => [cx + lx * ca - lz * sa, cz + lx * sa + lz * ca];
     const c = [P(-hw, hd), P(hw, hd), P(hw, -hd), P(-hw, -hd)], len = [w, d, w, d];
     for (let k = 0; k < 4; k++) {
@@ -71,8 +82,17 @@ function buildContext(G, scene, rng, quality) {
     const im = new THREE.InstancedMesh(mesh0.geometry, mesh0.material, pts.length), M = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0);
     pts.forEach((p, i) => { q.setFromAxisAngle(up, -ang + (rng() < 0.5 ? Math.PI : 0)); M.compose(new THREE.Vector3(p[0], 0, p[1]), q, new THREE.Vector3(0.9 + rng() * 0.3, 0.9 + rng() * 0.25, 0.9 + rng() * 0.3)); im.setMatrixAt(i, M); });
     im.castShadow = quality.farShadows; im.receiveShadow = true; im.frustumCulled = false; scene.add(im);
-    // mid-rise slabs behind the villas (文澜水岸 and beyond)
-    for (let k = 0; k < 16; k++) rbuild(-455 - (k % 4) * 46 + (k / 4 | 0) * 14, -300 + (k / 4 | 0) * 62 + (k % 4) * 30, 62, 15, 20 + (rng() * 3 | 0) * 3, ang + Math.PI / 2, 'apt2', dark());
+    // mid-rise slabs behind the villas (文澜水岸 and beyond), kept strictly west of the big canal
+    for (let k = 0; k < 16; k++) {
+      const sx = -475 - (k % 4) * 46 + (k / 4 | 0) * 14, sz = -315 + (k / 4 | 0) * 62 + (k % 4) * 30;
+      const sa2 = ang + Math.PI / 2, c2 = Math.cos(sa2), s2 = Math.sin(sa2);
+      let wet = false;
+      for (const [lx, lz] of [[0, 0], [-33, -9], [33, -9], [33, 9], [-33, 9]]) {
+        const px = sx + lx * c2 - lz * s2, pz = sz + lx * s2 + lz * c2;
+        if (inPoly(px, pz, WATER_BIG) || inPoly(px, pz, WATER_SW)) { wet = true; break; }
+      }
+      if (!wet) rbuild(sx, sz, 62, 15, 20 + (rng() * 3 | 0) * 3, sa2, 'apt2', dark());
+    }
   })();
 
   /* the distant city: instanced boxes on the street grid, fading into haze */
@@ -86,35 +106,64 @@ function buildContext(G, scene, rng, quality) {
     for (let k = 0; k < 34; k++) { const a = rng() * TAU, r = 900 + rng() * 2500; clusters.push([140 + Math.cos(a) * r, -150 + Math.sin(a) * r, 140 + rng() * 200]); }
     clusters.push([760, -700, 240], [-520, 560, 220], [640, 520, 200], [-900, -200, 200], [300, 760, 220], [-200, -900, 220], [1000, -150, 240], [540, -820, 200]);
     const ca = Math.cos(ROT), sa = Math.sin(ROT), roads = BOULEVARDS.map(b => [b.c, b.sep / 2 + b.hw + 14]);
+    const campusRing = CAMPUS_EDGE.concat([CAMPUS_EDGE[0]]);
+    const villaDist = [[-120, -560], [-292, -330], [-394, -215], [-470, -115], [-640, -200], [-900, -520], [-700, -900], [-330, -900]];
+    const riverPark = [[-640, 330], [-480, 130], [-330, -100], [-215, -270], [-70, -450], [90, -640]];
+    const neComp = [[75, -470], [470, -205], [545, -310], [545, -605], [130, -605]];
+    const sComp = [[-175, 185], [125, 195], [125, 445], [-175, 445]];
+    const lqComp = [[-110, -440], [175, -440], [175, -155], [-110, -155]];
+    const waters = [WATER_BIG, WATER_SE, WATER_SW, WATER_LINK, WATER_NE, WATER_ARM];
+    const waterRings = waters.map(wp => wp.concat([wp[0]]));
+    const occ = new Map(), cellK = (x, z) => ((x / 60) | 0) + ',' + ((z / 60) | 0);
     const step = 52;
     for (let i = -72; i <= 72; i++) for (let j = -72; j <= 72; j++) {
-      const lx = i * step + (rng() - 0.5) * 22, lz = j * step + (rng() - 0.5) * 22;
+      const lx = i * step + (rng() - 0.5) * 20, lz = j * step + (rng() - 0.5) * 20;
       const x = 140 + lx * ca - lz * sa, z = -150 + lx * sa + lz * ca, r = Math.hypot(x - 140, z + 150);
       if (r > 3700) continue;
-      if (x > -470 && x < 640 && z > -610 && z < 320) continue;                    // surveyed neighbourhood is modelled by hand
-      if (x < -100 && x > -960 && z < -80 && z > -940 && inPoly(x, z, [[-120, -560], [-292, -330], [-394, -215], [-470, -115], [-640, -200], [-900, -520], [-700, -900], [-330, -900]])) continue;
-      if (inPoly(x, z, WATER_BIG) || inPoly(x, z, WATER_SE) || inPoly(x, z, WATER_SW) || inPoly(x, z, WATER_LINK)) continue;
-      let onRoad = false; for (const [c, w] of roads) if (distToPolyline(x, z, c) < w) { onRoad = true; break; }
-      if (onRoad) continue;
-      // green wedges (fields / hills) thin the city towards the south-east
+      // exclude only the actual hand-modelled campus, compounds and parks (no oversized empty rectangular ring around the satellite area)
+      if (inPoly(x, z, CAMPUS_EDGE) || distToPolyline(x, z, campusRing) < 22) continue;
+      if (inPoly(x, z, PARKING) || inPoly(x, z, WILDLOT) || inPoly(x, z, lqComp) || inPoly(x, z, neComp) || inPoly(x, z, sComp)) continue;
+      if (inAnyBox(x, z, 26) || inAnyRbuild(x, z, 24)) continue;
+      if (x < -100 && x > -960 && z < -80 && z > -940 && inPoly(x, z, villaDist)) continue;
+      if (distToPolyline(x, z, riverPark) < 52) continue;
+      if (Math.hypot(x + 385, Math.max(0, Math.abs(z - 152) - 32)) < 48) continue;
+      // green wedges (fields / hills) only thin the far outskirts where farmland begins, not the urban blocks right outside campus
       const green = (Math.sin(x * 0.0021 + 1.3) + Math.sin(z * 0.0017 - 0.4) + Math.sin((x + z) * 0.0013)) / 3;
-      if (green > 0.34 || rng() < 0.2 + Math.max(0, r - 2200) / 3000) continue;
+      if ((r > 1350 && green > 0.34) || rng() < 0.18 + Math.max(0, r - 2200) / 3000) continue;
       let tall = 0; for (const c of clusters) { const d = Math.hypot(x - c[0], z - c[1]); if (d < c[2]) tall = Math.max(tall, 1 - d / c[2]); }
       let w, d, h;
-      if (tall > 0.3 && rng() < 0.55) { w = 26 + rng() * 14; d = 16 + rng() * 6; h = 48 + tall * 52 + rng() * 20; }
-      else if (rng() < 0.3) { w = 44 + rng() * 40; d = 30 + rng() * 26; h = 7 + rng() * 6; }
-      else { w = 30 + rng() * 26; d = 12 + rng() * 6; h = 15 + rng() * 14; }
+      if (tall > 0.3 && rng() < 0.55) { w = 24 + rng() * 14; d = 15 + rng() * 6; h = 48 + tall * 52 + rng() * 20; }
+      else if (rng() < 0.3) { w = 32 + rng() * 14; d = 22 + rng() * 10; h = 7 + rng() * 6; }
+      else { w = 26 + rng() * 16; d = 12 + rng() * 6; h = 15 + rng() * 14; }
+      const ang = ROT + (rng() < 0.5 ? 0 : Math.PI / 2), cb = Math.cos(ang), sb = Math.sin(ang), rad = Math.hypot(w, d) * 0.52;
+      let bad = false;
+      for (const [rc, rw] of roads) if (distToPolyline(x, z, rc) < rw + rad * 0.65) { bad = true; break; }
+      if (bad) continue;
+      for (let wi = 0; wi < waters.length; wi++) if (inPoly(x, z, waters[wi]) || distToPolyline(x, z, waterRings[wi]) < rad + 6) { bad = true; break; }
+      if (bad) continue;
+      for (const [ox, oz] of [[0, 0], [-w * 0.52, -d * 0.52], [w * 0.52, -d * 0.52], [w * 0.52, d * 0.52], [-w * 0.52, d * 0.52]]) {
+        const px = x + ox * cb - oz * sb, pz = z + ox * sb + oz * cb;
+        if (inAnyBox(px, pz, 8) || inAnyRbuild(px, pz, 8)) { bad = true; break; }
+      }
+      if (bad) continue;
+      const gx = (x / 60) | 0, gz = (z / 60) | 0;
+      for (let dx = -1; dx <= 1 && !bad; dx++) for (let dz = -1; dz <= 1 && !bad; dz++) {
+        const arr = occ.get((gx + dx) + ',' + (gz + dz));
+        if (arr) for (const o of arr) if (Math.hypot(x - o[0], z - o[1]) < rad + o[2]) { bad = true; break; }
+      }
+      if (bad) continue;
+      const ck = cellK(x, z); if (!occ.has(ck)) occ.set(ck, []); occ.get(ck).push([x, z, rad]);
       const tone = rng(), base = tone < 0.4 ? [214, 204, 190] : tone < 0.7 ? [200, 202, 204] : tone < 0.86 ? [222, 214, 206] : [178, 160, 150];
-      list.push({ x, z, w, d, h, a: ROT + (rng() < 0.5 ? 0 : Math.PI / 2), c: shade(base, (rng() - 0.5) * 0.16) });
+      list.push({ x, z, w, d, h, a: ang, c: shade(base, (rng() - 0.5) * 0.16) });
     }
     const mat = new THREE.MeshLambertMaterial({ vertexColors: true });
     const im = new THREE.InstancedMesh(geo, mat, list.length), M = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0);
     list.forEach((b, i) => { q.setFromAxisAngle(up, -b.a); M.compose(new THREE.Vector3(b.x, 0, b.z), q, new THREE.Vector3(b.w, b.h, b.d)); im.setMatrixAt(i, M); im.setColorAt(i, C(b.c)); });
     im.instanceColor.needsUpdate = true; im.castShadow = false; im.receiveShadow = false; im.frustumCulled = false; scene.add(im);
-    // hills on the horizon (Dongqian Lake side)
+    // hills on the horizon (Dongqian Lake side; openEnded avoids underground base-cap overlaps)
     const hillMat = new THREE.MeshLambertMaterial({ color: C([70, 104, 82]) });
     for (const [x, z, r, h] of [[3300, 900, 1500, 330], [4200, -300, 1300, 260], [2900, 2300, 1700, 380], [4300, 1800, 1500, 420], [1200, 4100, 1700, 300], [-900, 4500, 1500, 240], [4600, -1900, 1400, 280], [-3900, 3300, 1500, 260]]) {
-      const m = new THREE.Mesh(new THREE.ConeGeometry(r, h, 14, 1), hillMat); m.position.set(x, h / 2 - 8, z); m.scale.z = 0.7 + rng() * 0.5; m.rotation.y = rng() * 3; scene.add(m);
+      const m = new THREE.Mesh(new THREE.ConeGeometry(r, h, 14, 1, true), hillMat); m.position.set(x, h / 2 - 8, z); m.scale.z = 0.7 + rng() * 0.5; m.rotation.y = rng() * 3; scene.add(m);
     }
   })();
 }
@@ -143,7 +192,7 @@ function buildTrees(scene, rng, quality) {
   const WATER_CAMPUS_RING = WATER_CAMPUS.concat([WATER_CAMPUS[0]]);
   const trackOval = (x, z) => { const T2 = TRACK, dz = Math.max(0, Math.abs(z - T2.cz) - T2.half); return Math.hypot(x - T2.cx, dz) < T2.R + 5.8; };
   const blocked = (x, z) => {
-    if (inAnyBox(x, z, 1.6)) return true;
+    if (inAnyBox(x, z, 1.6) || inAnyRbuild(x, z, 2.2)) return true;
     if (x > -62.5 && Math.hypot(x + 62.5, z + 155.1) < 25.5) return true;                       // steps and deck of the 演播厅 (-2.8 m)
     for (const l of lawns) if (x > l[0] && x < l[2] && z > l[1] && z < l[3]) return true;
     if (trackOval(x, z)) return true;
@@ -218,8 +267,17 @@ function buildTrees(scene, rng, quality) {
   }
   // pond islands
   for (const [x, z] of [[32, -143], [51, -143], [69, -143]]) for (const [ox, oz] of [[-2, -2], [2, -2], [-2, 2], [2, 2]]) T.push([x + ox, z + oz, 0.62 + rng() * 0.1, 0]);
-  // beyond the surveyed image: street trees, parks, gardens
-  const covered = (x, z) => x > -320 && x < 538 && z > -486 && z < 239;
+  // beyond the surveyed image: street trees, parks, gardens — blend seamlessly with satellite TREE_PTS by proximity instead of a hard rectangle
+  const satGrid = new Map(), sgK = (x, z) => ((x / 10) | 0) + ',' + ((z / 10) | 0);
+  for (let i = 0; i < T.length; i++) { const k = sgK(T[i][0], T[i][1]); if (!satGrid.has(k)) satGrid.set(k, []); satGrid.get(k).push(T[i]); }
+  const hasNearSat = (x, z, d) => {
+    const gx = (x / 10) | 0, gz = (z / 10) | 0, d2 = d * d;
+    for (let dx = -1; dx <= 1; dx++) for (let dz = -1; dz <= 1; dz++) {
+      const arr = satGrid.get((gx + dx) + ',' + (gz + dz));
+      if (arr) for (const t of arr) { const ex = x - t[0], ez = z - t[1]; if (ex * ex + ez * ez < d2) return true; }
+    }
+    return false;
+  };
   for (const b of BOULEVARDS) {
     const offs = b.sep > 0 ? [-(b.sep / 2 + b.hw + 3), 0, b.sep / 2 + b.hw + 3] : [-(b.hw + 3), b.hw + 3];
     for (const o of offs) {
@@ -229,13 +287,15 @@ function buildTrees(scene, rng, quality) {
         const a = ln[s], c = ln[s + 1], L = Math.hypot(c[0] - a[0], c[1] - a[1]), n = Math.floor(L / 10);
         for (let k = 0; k < n; k++) {
           const x = lerp(a[0], c[0], (k + 0.5) / n), z = lerp(a[1], c[1], (k + 0.5) / n);
-          if (covered(x, z) || Math.hypot(x - 140, z + 150) > 1500) continue;
+          if (Math.hypot(x - 140, z + 150) > 1500) continue;
+          if (inPoly(x, z, CAMPUS_EDGE) || hasNearSat(x, z, 7.5)) continue;
+          if (inAnyBox(x, z, 1.8) || inAnyRbuild(x, z, 2.2) || inPoly(x, z, WATER_BIG) || inPoly(x, z, WATER_SW) || inPoly(x, z, WATER_SE) || inPoly(x, z, WATER_LINK) || inPoly(x, z, WATER_NE)) continue;
           T.push([x + (rng() - 0.5) * 1.5, z + (rng() - 0.5) * 1.5, 0.85 + rng() * 0.3, 0]);
         }
       }
     }
   }
-  const scatter = (poly, n, bb) => { for (let k = 0; k < n; k++) { const x = lerp(bb[0], bb[2], rng()), z = lerp(bb[1], bb[3], rng()); if (!covered(x, z) && inPoly(x, z, poly) && !blocked(x, z)) T.push([x, z, 0.8 + rng() * 0.5, rng() < 0.15 ? 1 : 0]); } };
+  const scatter = (poly, n, bb) => { for (let k = 0; k < n; k++) { const x = lerp(bb[0], bb[2], rng()), z = lerp(bb[1], bb[3], rng()); if (!hasNearSat(x, z, 7.5) && inPoly(x, z, poly) && !blocked(x, z)) T.push([x, z, 0.8 + rng() * 0.5, rng() < 0.15 ? 1 : 0]); } };
   scatter([[-640, 330], [-480, 130], [-330, -100], [-215, -270], [-70, -450], [90, -640], [140, -610], [-20, -420], [-170, -240], [-285, -70], [-440, 150], [-600, 350]], 520, [-640, -640, 140, 350]);
   scatter([[-120, -560], [-292, -330], [-394, -215], [-470, -115], [-640, -200], [-900, -520], [-700, -900], [-330, -900]], 700, [-900, -900, -120, -115]);
   scatter([[75, -470], [470, -205], [560, -330], [640, -420], [430, -560], [240, -650]], 240, [75, -650, 640, -205]);

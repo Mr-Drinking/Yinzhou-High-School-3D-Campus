@@ -344,6 +344,57 @@ function startApp(saved) {
       const i0 = cellOf(xa, CLR.x0), i1 = cellOf(xb, CLR.x0), j0 = cellOf(za, CLR.z0), j1 = cellOf(zb, CLR.z0);
       for (let j = j0; j <= j1; j++) for (let i = i0, k = j * n + i0; i <= i1; i++, k++) if (H[k] < y) H[k] = y;
     };
+    const segHitsCell = (ax, az, bx, bz, x0, x1, z0, z1) => {
+      let t0 = 0, t1 = 1;
+      const clip = (p, q) => {
+        if (Math.abs(p) < 1e-9) return q >= 0;
+        const r = q / p;
+        if (p < 0) { if (r > t1) return false; if (r > t0) t0 = r; }
+        else { if (r < t0) return false; if (r < t1) t1 = r; }
+        return true;
+      };
+      const dx = bx - ax, dz = bz - az;
+      return clip(-dx, ax - x0) && clip(dx, x1 - ax) && clip(-dz, az - z0) && clip(dz, z1 - az);
+    };
+    /* exact 2D triangle-to-cell rasterizer so tall rotated walls don't bloat their AABB into empty air in front of the camera */
+    const markTri = (ax, az, bx, bz, cx, cz, y) => {
+      if (!(y > CLR.floor)) return;
+      const i0 = cellOf(Math.min(ax, bx, cx), CLR.x0), i1 = cellOf(Math.max(ax, bx, cx), CLR.x0);
+      const j0 = cellOf(Math.min(az, bz, cz), CLR.z0), j1 = cellOf(Math.max(az, bz, cz), CLR.z0);
+      if (i1 - i0 <= 1 && j1 - j0 <= 1) {
+        for (let j = j0; j <= j1; j++) for (let i = i0, k = j * n + i0; i <= i1; i++, k++) if (H[k] < y) H[k] = y;
+        return;
+      }
+      const area2 = (bx - ax) * (cz - az) - (bz - az) * (cx - ax);
+      if (Math.abs(area2) < 1e-3) {
+        // vertical wall (degenerate 2D segment): find the two furthest endpoints
+        const dAB = (bx - ax) * (bx - ax) + (bz - az) * (bz - az), dBC = (cx - bx) * (cx - bx) + (cz - bz) * (cz - bz), dCA = (ax - cx) * (ax - cx) + (az - cz) * (az - cz);
+        let px = ax, pz = az, qx = bx, qz = bz;
+        if (dBC >= dAB && dBC >= dCA) { px = bx; pz = bz; qx = cx; qz = cz; }
+        else if (dCA >= dAB && dCA >= dBC) { px = cx; pz = cz; qx = ax; qz = az; }
+        for (let j = j0; j <= j1; j++) {
+          const z0 = CLR.z0 + j * cs, z1 = z0 + cs;
+          for (let i = i0, k = j * n + i0; i <= i1; i++, k++) {
+            if (H[k] >= y) continue;
+            const x0 = CLR.x0 + i * cs;
+            if (segHitsCell(px, pz, qx, qz, x0, x0 + cs, z0, z1)) H[k] = y;
+          }
+        }
+        return;
+      }
+      let x1 = ax, z1 = az, x2 = bx, z2 = bz, x3 = cx, z3 = cz;
+      if (area2 < 0) { x2 = cx; z2 = cz; x3 = bx; z3 = bz; }
+      const e1x = x2 - x1, e1z = z2 - z1, e2x = x3 - x2, e2z = z3 - z2, e3x = x1 - x3, e3z = z1 - z3;
+      const hitEdge = (ux, uz, ex, ez, cx0, cx1, cz0, cz1) => ((ex >= 0 ? cz1 : cz0) - uz) * ex - ((ez >= 0 ? cx0 : cx1) - ux) * ez >= -1e-6;
+      for (let j = j0; j <= j1; j++) {
+        const cz0 = CLR.z0 + j * cs, cz1 = cz0 + cs;
+        for (let i = i0, k = j * n + i0; i <= i1; i++, k++) {
+          if (H[k] >= y) continue;
+          const cx0 = CLR.x0 + i * cs, cx1 = cx0 + cs;
+          if (hitEdge(x1, z1, e1x, e1z, cx0, cx1, cz0, cz1) && hitEdge(x2, z2, e2x, e2z, cx0, cx1, cz0, cz1) && hitEdge(x3, z3, e3x, e3z, cx0, cx1, cz0, cz1)) H[k] = y;
+        }
+      }
+    };
     const M = new THREE.Matrix4(), bb = new THREE.Box3();
     scene.updateMatrixWorld(true);
     scene.traverse(o => {
@@ -363,7 +414,7 @@ function startApp(saved) {
       const idx = g.index ? g.index.array : null, nt = idx ? idx.length : nv;
       for (let t = 0; t < nt; t += 3) {
         const a = (idx ? idx[t] : t) * 3, b = (idx ? idx[t + 1] : t + 1) * 3, c = (idx ? idx[t + 2] : t + 2) * 3;
-        mark(Math.min(W[a], W[b], W[c]), Math.max(W[a], W[b], W[c]), Math.min(W[a + 2], W[b + 2], W[c + 2]), Math.max(W[a + 2], W[b + 2], W[c + 2]), Math.max(W[a + 1], W[b + 1], W[c + 1]));
+        markTri(W[a], W[a + 2], W[b], W[b + 2], W[c], W[c + 2], Math.max(W[a + 1], W[b + 1], W[c + 1]));
       }
     });
     const cn = CLR.cn, ck = CLR.ck, Hc = new Float32Array(cn * cn);
@@ -383,6 +434,9 @@ function startApp(saved) {
       return Math.sqrt(dx * dx + dy * dy + dz * dz);
     };
     const inCone = (x0, z0, s, y0, y1) => {
+      // reject any box whose furthest corner still lies behind the camera plane (so towers behind the camera never collapse near to 2 m)
+      const maxDot = (a.x >= 0 ? x0 + s : x0) * a.x + (a.y >= 0 ? y1 : y0) * a.y + (a.z >= 0 ? z0 + s : z0) * a.z - (p.x * a.x + p.y * a.y + p.z * a.z);
+      if (maxDot <= 0) return false;
       const vx = x0 + s / 2 - p.x, vy = (y0 + y1) / 2 - p.y, vz = z0 + s / 2 - p.z, L = Math.sqrt(vx * vx + vy * vy + vz * vz);
       const R = Math.sqrt(s * s / 2 + (y1 - y0) * (y1 - y0) / 4);
       return L <= R || Math.acos(clamp((vx * a.x + vy * a.y + vz * a.z) / L, -1, 1)) - Math.asin(R / L) <= thC;

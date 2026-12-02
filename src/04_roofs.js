@@ -102,25 +102,26 @@ function buildRoofs(G, rng) {
   // both recessed 4F green-turf terrace gardens & open colonnade frames now live at their true y=12.15 m terrace floor in 04_campus.js!)
   (function () {
     const glFrame = C([62, 66, 70]), glPane = C([158, 178, 184]);
-    G.misc.box(-134.5, yK, -133.9, -96.0, yK + 0.55, -132.2, glFrame, glPane, false);
-    for (let x = -134.0; x <= -96.5; x += 2.2) G.misc.box(x - 0.08, yK + 0.55, -133.9, x + 0.08, yK + 0.65, -132.2, glFrame, glFrame, false);
+    G.misc.box(-134.5, yK, -133.9, -96.0, yK + 0.55, -132.2, glFrame, glPane, true);
+    for (let x = -134.0; x <= -96.5; x += 2.2) G.misc.box(x - 0.08, yK + 0.55, -133.9, x + 0.08, yK + 0.65, -132.2, glFrame, glFrame, true);
   })();
   // 行政楼 (-2.2 m): subtle thin dark-grey roof conduit (not a giant bright white cross)
-  G.misc.box(-85, H3 - 1.0, 9.3, -44, H3 - 0.85, 9.5, grey, grey, false);
+  G.misc.box(-85, H3 - 1.0, 9.3, -44, H3 - 0.85, 9.5, grey, grey, true);
 
   /* ===== canteen (-2.4 m; roof terrace with open brick frame, NW stairwell headhouse, blue canopies, east duct) ===== */
   (function () {
     const y = 14.2 - 1.1;
     stack(170, 209.5, -84.7, -60.6, y, { depth: 2.0, pitch: 2.75 });
     for (let k = 0; k < 14; k++) ac(186 + k * 1.5, -59.0, y);                               // the long row of condensers on the south edge
-    // open frame around the roof terrace on the north side: posts, a ring beam and cross beams, in the same brick
+    // open frame around the roof terrace on the north side: posts, ring beam and cross beams split cleanly around the NW headhouse (174.6..181.6)
+    // and at every beam crossing so no faces overlap and no horizontal beams sit in G.decal
     const bk = C(shade(PAL.brick, -0.03)), top = C([206, 176, 160]), y0 = 9.84, yb = 13.3, yt = 14.2;
-    // flush with the canteen's north wall, so drawn to win over it there instead of flickering against it
-    G.decal.box(168, yb, -107.4, 212, yt, -106.6, bk, top); G.decal.box(168, yb, -106.6, 168.8, yt, -86.4, bk, top);
-    for (const x of [182.3, 197]) G.decal.box(x, yb, -106.6, x + 0.7, yt, -86.4, bk, top);
-    G.decal.box(168.8, yb, -97.3, 212, yt, -96.6, bk, top);
-    for (const x of [168, 182.3, 197, 211.3]) G.decal.box(x, y0, -107.4, x + 0.7, yb, -106.7, bk, bk, true);
-    G.decal.box(168, y0, -97.3, 168.7, yb, -96.6, bk, bk, true);
+    for (const [xa, xb] of [[168.0, 174.6], [181.6, 212.0]]) G.misc.box(xa, yb, -107.4, xb, yt, -106.6, bk, top);
+    G.misc.box(168.0, yb, -106.6, 168.8, yt, -86.4, bk, top);
+    for (const x of [182.3, 197.0]) G.misc.box(x, yb, -106.6, x + 0.7, yt, -86.4, bk, top);
+    for (const [xa, xb] of [[168.8, 182.3], [183.0, 197.0], [197.7, 212.0]]) G.misc.box(xa, yb, -97.3, xb, yt, -96.6, bk, top);
+    for (const x of [168.0, 182.3, 197.0, 211.3]) G.misc.box(x, y0, -107.4, x + 0.7, yb, -106.7, bk, bk, true);
+    G.misc.box(168.0, y0, -97.3, 168.7, yb, -96.6, bk, bk, true);
     // east-wing rooftop mechanical plant, duct (strictly on east wing x 212..219, NOT floating over the open 3F terrace) & solar strip (04_gym_egate & full_v24_46_33_dorms)
     stack(212.8, 218.2, -105.6, -90.4, y, { depth: 1.8, pitch: 2.65 });
     G.misc.box(213.2, y, -88.2, 217.6, y + 1.35, -84.0, unit, unitTop, true);
@@ -138,13 +139,13 @@ function buildRoofs(G, rng) {
         const x0 = xa + i * w, x1 = x0 + w, xp = x0 + off, yp = ry + h;
         G.misc.quad([x0, ry, za], [x0, ry, zb], [xp, yp, zb], [xp, yp, za], null, steep);          // short steep glazed face, west
         G.misc.quad([xp, yp, za], [xp, yp, zb], [x1, ry, zb], [x1, ry, za], null, slope);          // long standing-seam face, east
-        G.decal.box(xp - 0.08, yp - 0.04, za, xp + 0.12, yp + 0.08, zb, ridgeC, ridgeC, false);    // crisp bright metal ridge cap (DJI_0138_04/06), crossing the glazing at a shallow angle
-        G.misc.box(x1 - 0.14, ry, za, x1 + 0.06, ry + 0.12, zb, gutterC, gutterC, false);          // dark valley gutter seam
+        G.misc.box(xp - 0.06, yp - 0.04, za + 0.02, xp + 0.10, yp + 0.08, zb - 0.02, ridgeC, ridgeC, true); // bright metal ridge cap seated cleanly on the peak (out of G.decal, clear of end gables)
+        G.misc.box(x1 - 0.14, ry, za + 0.02, x1, ry + 0.12, zb - 0.02, gutterC, gutterC, true);    // dark valley gutter seam (no coplanar bottom on roof or bleed into next bay)
         G.misc.tri([x0, ry, zb], [x1, ry, zb], [xp, yp, zb], null, endC);                           // gable, south
         G.misc.tri([x1, ry, za], [x0, ry, za], [xp, yp, za], null, endC);                           // gable, north
         if (pv && i > 0 && i < n - 1) {
-          // modules laid flat on the long face
-          const e = 0.07, a = za + 3, b = zb - 1.5, t0 = 0.08, t1 = 0.94;
+          // modules mounted on stand-off rails well clear of the standing-seam slope (12.6 cm perpendicular)
+          const e = 0.15, a = za + 3, b = zb - 1.5, t0 = 0.08, t1 = 0.94;
           const P = (t, z) => [lerp(xp, x1, t), lerp(yp, ry, t) + e, z];
           G.pv.quad(P(t0, a), P(t0, b), P(t1, b), P(t1, a), [a / 4.536, 1, b / 4.536, 1, b / 4.536, 0, a / 4.536, 0]);
         }
