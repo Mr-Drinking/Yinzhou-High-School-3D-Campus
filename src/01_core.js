@@ -119,6 +119,45 @@ class Geo {
     this.wall(x1, z1, x1, z0, y0, y1, 0, D / bay, V0, V1, col);
     this.wall(x0, z0, x0, z1, y0, y1, 0, D / bay, V0, V1, col);
   }
+  /* walls() cut at the heights ys (ascending; the first and last are its bottom and top), mapped exactly as walls(), so
+     slabs, balustrades and fascias that meet it part-way up share whole edges with it instead of opening hairline cracks */
+  wallsAt(x0, z0, x1, z1, ys, bay, fh, col) {
+    for (let k = 0; k + 1 < ys.length; k++) if (ys[k + 1] - ys[k] > 1e-4) this.walls(x0, z0, x1, z1, ys[k], ys[k + 1], bay, fh, col);
+  }
+  /* walls() with options o, all optional:
+       R: [X0, Z0, X1, Z1], a larger block this one is a piece of. The faces listed in o.of (all four when omitted; 0 is the
+          z1 face, 1 the z0 face, 2 the x1 face, 3 the x0 face, as walls() emits them) take their texture from R, so a wall
+          split into pieces, or a pier standing in its plane, keeps the brick bond it had as one block instead of restarting
+          it (and drawing a mortar line) at every cut; the other faces are mapped as walls() maps them.
+       skip: faces left out, such as the ends of a piece that butts against a pier: an end face meets the pier's face
+          edge-on, at the same depth, and shows through it as a line of specks; only the pier's own face covers it cleanly.
+       cx, cz: where the faces running along x (0, 1) and along z (2, 3) are cut, so slabs and parapets that meet them
+          part-way across share whole edges with them. */
+  wallsIn(x0, z0, x1, z1, y0, y1, bay, fh, col, o) {
+    const V0 = y0 / fh, V1 = y1 / fh, on = k => o.R && (!o.of || o.of.includes(k));
+    const face = (k, fixed, alongX, tA, tB, u0) => {                // from tA to tB, u = u0 + |t - tA| / bay, as walls() maps it
+      if (o.skip && o.skip.includes(k)) return;
+      const lo = Math.min(tA, tB), hi = Math.max(tA, tB), ts = [tA, tB];
+      for (const t of (alongX ? o.cx : o.cz) || []) if (t > lo + 1e-4 && t < hi - 1e-4) ts.push(t);
+      ts.sort((p, q) => tA < tB ? p - q : q - p);
+      for (let i = 0; i + 1 < ts.length; i++) {
+        const ta = ts[i], tb = ts[i + 1], ua = u0 + Math.abs(ta - tA) / bay, ub = u0 + Math.abs(tb - tA) / bay;
+        if (alongX) this.wall(ta, fixed, tb, fixed, y0, y1, ua, ub, V0, V1, col); else this.wall(fixed, ta, fixed, tb, y0, y1, ua, ub, V0, V1, col);
+      }
+    };
+    face(0, z1, true, x0, x1, on(0) ? (x0 - o.R[0]) / bay : 0);
+    face(1, z0, true, x1, x0, on(1) ? (o.R[2] - x1) / bay : 0);
+    face(2, x1, false, z1, z0, on(2) ? (o.R[3] - z1) / bay : 0);
+    face(3, x0, false, z0, z1, on(3) ? (z0 - o.R[1]) / bay : 0);
+  }
+  /* a level top laid out on the grid xs × zs (cell colour from colAt(i, j)) with its four side walls broken at the same
+     grid lines, so every edge is shared whole by the faces on either side and no crack can open along it */
+  gridBlock(xs, zs, y0, y1, wallCol, colAt) {
+    const nx = xs.length - 1, nz = zs.length - 1, X0 = xs[0], X1 = xs[nx], Z0 = zs[0], Z1 = zs[nz];
+    for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) this.top(xs[i], zs[j], xs[i + 1], zs[j + 1], y1, 1, 1, colAt(i, j));
+    for (let i = 0; i < nx; i++) { this.wall(xs[i], Z1, xs[i + 1], Z1, y0, y1, 0, 1, 0, 1, wallCol); this.wall(xs[i + 1], Z0, xs[i], Z0, y0, y1, 0, 1, 0, 1, wallCol); }
+    for (let j = 0; j < nz; j++) { this.wall(X1, zs[j + 1], X1, zs[j], y0, y1, 0, 1, 0, 1, wallCol); this.wall(X0, zs[j], X0, zs[j + 1], y0, y1, 0, 1, 0, 1, wallCol); }
+  }
   mesh(material, opts) {
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.Float32BufferAttribute(this.p, 3));

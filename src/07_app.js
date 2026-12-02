@@ -325,6 +325,102 @@ function startApp(saved) {
     camera.lookAt(cam.t);
     const f = camera.aspect < 1 ? Math.min(75, cam.fov * 1.18) : cam.fov;
     if (Math.abs(f - camera.fov) > 0.01) { camera.fov = f; camera.updateProjectionMatrix(); }
+    fitDepth();
+  }
+  /* ---- depth range ----
+     A 24-bit depth buffer resolves about z² / (near · 2²⁴) at distance z, so with a fixed 2 m near plane two faces 2 cm
+     apart start to fight about 500 m out (全景 looks from 900 m, the zoom limit is 3 km) — the flicker that kept coming
+     back however many faces were nudged apart. So the near plane is pushed out as far as the scene allows: a height
+     field of everything drawn (tallest point in each 10 m cell, with an 80 m summary level) gives a lower bound for the
+     distance from the camera to any geometry, and the near plane sits at 90 % of that bound scaled by the cosine of the
+     frustum's corner angle, so nothing on screen can ever be clipped. From the air that is tens to hundreds of metres
+     (10–200 × the precision); down among the buildings it falls back to the old 2 m. */
+  const CLR = { x0: -5000, z0: -5000, cell: 10, n: 1000, ck: 8, cn: 125, floor: 0.3, h: null, hc: null, key: '', dist: 0 };
+  function buildClearance() {
+    const n = CLR.n, H = new Float32Array(n * n), cs = CLR.cell;
+    const cellOf = (v, o) => clamp(Math.floor((v - o) / cs), 0, n - 1);
+    const mark = (xa, xb, za, zb, y) => {
+      if (!(y > CLR.floor)) return;
+      const i0 = cellOf(xa, CLR.x0), i1 = cellOf(xb, CLR.x0), j0 = cellOf(za, CLR.z0), j1 = cellOf(zb, CLR.z0);
+      for (let j = j0; j <= j1; j++) for (let i = i0, k = j * n + i0; i <= i1; i++, k++) if (H[k] < y) H[k] = y;
+    };
+    const M = new THREE.Matrix4(), bb = new THREE.Box3();
+    scene.updateMatrixWorld(true);
+    scene.traverse(o => {
+      if (o === sky || !(o.isMesh || o.isPoints) || !o.geometry || !o.geometry.attributes.position) return;
+      const g = o.geometry, pos = g.attributes.position;
+      if (o.isInstancedMesh) {
+        if (!g.boundingBox) g.computeBoundingBox();
+        for (let k = 0; k < o.count; k++) { o.getMatrixAt(k, M); M.premultiply(o.matrixWorld); bb.copy(g.boundingBox).applyMatrix4(M); mark(bb.min.x, bb.max.x, bb.min.z, bb.max.z, bb.max.y); }
+        return;
+      }
+      const e = o.matrixWorld.elements, nv = pos.count, W = new Float32Array(nv * 3);
+      for (let i = 0; i < nv; i++) {
+        const x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i);
+        W[i * 3] = e[0] * x + e[4] * y + e[8] * z + e[12]; W[i * 3 + 1] = e[1] * x + e[5] * y + e[9] * z + e[13]; W[i * 3 + 2] = e[2] * x + e[6] * y + e[10] * z + e[14];
+      }
+      if (o.isPoints) { for (let i = 0; i < nv; i++) mark(W[i * 3] - 1, W[i * 3] + 1, W[i * 3 + 2] - 1, W[i * 3 + 2] + 1, W[i * 3 + 1] + 1); return; }
+      const idx = g.index ? g.index.array : null, nt = idx ? idx.length : nv;
+      for (let t = 0; t < nt; t += 3) {
+        const a = (idx ? idx[t] : t) * 3, b = (idx ? idx[t + 1] : t + 1) * 3, c = (idx ? idx[t + 2] : t + 2) * 3;
+        mark(Math.min(W[a], W[b], W[c]), Math.max(W[a], W[b], W[c]), Math.min(W[a + 2], W[b + 2], W[c + 2]), Math.max(W[a + 2], W[b + 2], W[c + 2]), Math.max(W[a + 1], W[b + 1], W[c + 1]));
+      }
+    });
+    const cn = CLR.cn, ck = CLR.ck, Hc = new Float32Array(cn * cn);
+    for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const k = ((j / ck) | 0) * cn + ((i / ck) | 0); if (Hc[k] < H[j * n + i]) Hc[k] = H[j * n + i]; }
+    CLR.h = H; CLR.hc = Hc; CLR.key = '';
+  }
+  /* lower bound for the distance from p to anything drawn that could lie inside the cone of half-angle thC around the
+     view direction a (the cone holds the whole frustum); the ground counts as a plane at the floor height */
+  function clearance(p, a, thC) {
+    const n = CLR.n, cn = CLR.cn, ck = CLR.ck, cs = CLR.cell, ccs = cs * ck, H = CLR.h, Hc = CLR.hc, fl = CLR.floor;
+    const below = Math.acos(clamp(-a.y, -1, 1)) - thC;                                      // the cone's steepest ray, from straight down
+    let best = below <= 0 ? p.y - fl : below < Math.PI / 2 - 1e-3 ? (p.y - fl) / Math.cos(below) : Infinity;
+    /* distance from p to the box [x0, x0 + s] × [y0, y1] × [z0, z0 + s], and whether the box can reach into the cone
+       (tested on its bounding sphere, so tall columns are cut into short pieces first) */
+    const dist = (x0, z0, s, y0, y1) => {
+      const dx = Math.max(0, x0 - p.x, p.x - x0 - s), dz = Math.max(0, z0 - p.z, p.z - z0 - s), dy = Math.max(0, y0 - p.y, p.y - y1);
+      return Math.sqrt(dx * dx + dy * dy + dz * dz);
+    };
+    const inCone = (x0, z0, s, y0, y1) => {
+      const vx = x0 + s / 2 - p.x, vy = (y0 + y1) / 2 - p.y, vz = z0 + s / 2 - p.z, L = Math.sqrt(vx * vx + vy * vy + vz * vz);
+      const R = Math.sqrt(s * s / 2 + (y1 - y0) * (y1 - y0) / 4);
+      return L <= R || Math.acos(clamp((vx * a.x + vy * a.y + vz * a.z) / L, -1, 1)) - Math.asin(R / L) <= thC;
+    };
+    const column = (x, z, s, h) => {                       // nearest piece of the column [fl, h] that can be on screen
+      for (let y0 = fl; y0 < h; y0 += s) {
+        const y1 = Math.min(h, y0 + s), d = dist(x, z, s, y0, y1);
+        if (d < best && inCone(x, z, s, y0, y1)) best = d;
+      }
+    };
+    const ci = Math.floor((p.x - CLR.x0) / ccs), cj = Math.floor((p.z - CLR.z0) / ccs);
+    for (let r = 0; (r - 1) * ccs < best && r <= cn + Math.max(Math.abs(ci), Math.abs(cj)); r++) {
+      for (let j = cj - r; j <= cj + r; j++) {
+        if (j < 0 || j >= cn) continue;
+        const rim = j === cj - r || j === cj + r;
+        for (let i = ci - r; i <= ci + r; i += rim ? 1 : 2 * r) {
+          if (i < 0 || i >= cn) continue;
+          const hc = Hc[j * cn + i], X = CLR.x0 + i * ccs, Z = CLR.z0 + j * ccs;
+          if (hc <= fl || dist(X, Z, ccs, fl, hc) >= best || !inCone(X, Z, ccs, fl, hc)) continue;
+          for (let jj = j * ck; jj < j * ck + ck; jj++) for (let ii = i * ck, k = jj * n + ii; ii < i * ck + ck; ii++, k++) {
+            if (H[k] <= fl) continue;
+            const x = CLR.x0 + ii * cs, z = CLR.z0 + jj * cs;
+            if (dist(x, z, cs, fl, H[k]) < best) column(x, z, cs, H[k]);
+          }
+        }
+      }
+    }
+    return best;
+  }
+  const viewDir = new THREE.Vector3();
+  function fitDepth() {
+    if (!CLR.h) return;
+    const p = camera.position, tv = Math.tan(camera.fov * Math.PI / 360), cosC = 1 / Math.sqrt(1 + tv * tv * (1 + camera.aspect * camera.aspect));
+    camera.getWorldDirection(viewDir);
+    const key = [p.x, p.y, p.z, viewDir.x, viewDir.y, viewDir.z, cosC].join();
+    if (key !== CLR.key) { CLR.key = key; CLR.dist = clearance(p, viewDir, Math.acos(cosC)); }
+    const near = clamp(0.9 * cosC * CLR.dist, 2, 2000);
+    if (Math.abs(near - camera.near) > 0.01 * near) { camera.near = near; camera.updateProjectionMatrix(); }
   }
   /* ---- input ----
      Direct manipulation throughout: what is under a finger stays under it, and nothing moves against the hand.
@@ -689,10 +785,17 @@ function startApp(saved) {
   window.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#about').hidden) { $('#about').hidden = true; $('#btnAbout').setAttribute('aria-expanded', 'false'); } });
 
   let prScale = 1, slowFrames = 0;
+  let sizeKey = '';
   function resize() {
     const w = app.clientWidth, h = app.clientHeight; if (!w || !h) return;
-    renderer.setPixelRatio(Math.max(0.6, Math.min(quality.dpr, Math.sqrt(4.2e6 / (w * h))) * prScale));
+    const pr = Math.max(0.6, Math.min(quality.dpr, Math.sqrt(4.2e6 / (w * h))) * prScale), key = w + 'x' + h + '@' + pr;
+    if (key === sizeKey) return;                                       // nothing changed: leave the canvas (and its picture) alone
+    sizeKey = key;
+    renderer.setPixelRatio(pr);
     renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); needRender = 3;
+    /* resizing the canvas wipes it, and the resize observer runs after this frame's draw: paint again now, or the page
+       shows one empty frame (a flash of the background) on every step of a window drag or a phone rotation */
+    if (state.built) { placeCamera(); sky.position.copy(camera.position); renderer.render(scene, camera); }
   }
   if (window.ResizeObserver) new ResizeObserver(resize).observe(app); else window.addEventListener('resize', resize);
   resize();
@@ -703,8 +806,10 @@ function startApp(saved) {
     try {
       const rng = mulberry32(20141008);
       await step('烧制红砖与玻璃…', 0.08);
-      const G = { misc: new Geo(true), canopy: new Geo(true), roofDark: new Geo(), roofLight: new Geo(), roofMid: new Geo(), pv: new Geo(), skylight: new Geo(), fence: new Geo(), bars: new Geo(), netDark: new Geo(), netWhite: new Geo() };
+      const G = { misc: new Geo(true), decal: new Geo(true), decal2: new Geo(true), canopy: new Geo(true), roofDark: new Geo(), roofLight: new Geo(), roofMid: new Geo(), pv: new Geo(), skylight: new Geo(), fence: new Geo(), bars: new Geo(), netDark: new Geo(), netWhite: new Geo() };
       for (const k in STYLES) G[k] = new Geo();
+      G.punchD = new Geo(); G.bplainD = new Geo();                                       // textured panels laid just in front of another wall
+      G.hid = new Geo(true);                                                             // closing faces buried inside a pier or under a parapet
       const std = (set, o) => new THREE.MeshStandardMaterial(Object.assign({ map: set.map, normalMap: set.normalMap, emissiveMap: set.emissiveMap, emissive: 0xffffff, emissiveIntensity: 0, roughness: 0.84, metalness: 0 }, o || {}));
       const plainBrick = texBrickPlain(31);
       mats.fin = std(texFin(1, 0.78)); mats.corr = std(texCorrIn(25, 0.76)); mats.dorm = std(texDorm(2, 0.62)); mats.slit = std(texSlit(3, 0.55)); mats.brick = std(texBrick(4)); mats.bplain = std(plainBrick);
@@ -714,6 +819,19 @@ function startApp(saved) {
       mats.cw = std(texCurtain(13), { roughness: 0.18, metalness: 0.25 }); mats.old = std(texOldHouse(15)); mats.euro = std(texEuro(16)); mats.perf = std(texPerf(17)); mats.punch = std(texPunch(18)); mats.terra = std(texTerra(20));
       mats.lattice = new THREE.MeshStandardMaterial({ map: texLattice(19), alphaTest: 0.5, side: THREE.DoubleSide, roughness: 0.88 });
       mats.misc = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.82 });
+      /* panes, doors, plates, grilles and frames laid on or just in front of a wall: same material as misc, drawn with a
+         slope-scaled depth bias so they win against the wall at every distance and viewing angle (a fixed gap of a few
+         centimetres fails far away, and on GPUs that snap vertices to 1/16 px it fails at grazing angles even close up).
+         Half a pixel of slope is 8× that snapping error. Only for upright faces: a floor, deck or cap seen at a grazing
+         angle has so steep a depth slope that the bias would lift it over the foot of the walls standing on it. */
+      mats.decal = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.82, polygonOffset: true, polygonOffsetFactor: -0.5, polygonOffsetUnits: -4 });
+      mats.decal2 = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.82, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -8 });   // frames, sills and plates on top of those
+      for (const k of ['punch', 'bplain']) { const m = mats[k + 'D'] = mats[k].clone(); m.polygonOffset = true; m.polygonOffsetFactor = -0.5; m.polygonOffsetUnits = -4; }
+      /* the deck and soffit of a slab where a pier, party wall or parapet stands on or passes through it: never seen, but kept
+         to close the slab (and fill any crack along its edges with the slab's own colour). Its edge lies in the pier's face,
+         at exactly the depth of that face, so as plain misc it showed through along the edge as a line of specks; pushed
+         back by the same bias the decals pull forward, it always loses there. */
+      mats.hid = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.82, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 4 });
       mats.canopy = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.7, side: THREE.DoubleSide });
       mats.roofDark = new THREE.MeshStandardMaterial({ map: texRoof(21, PAL.roof), roughness: 0.92 });
       mats.roofLight = new THREE.MeshStandardMaterial({ map: texRoof(22, PAL.roofLight), roughness: 0.92 });
@@ -744,6 +862,7 @@ function startApp(saved) {
       const dot = makeCanvas(64, 64), dx = dot.getContext('2d'), gr = dx.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, 'rgba(255,236,190,1)'); gr.addColorStop(0.25, 'rgba(255,206,130,0.55)'); gr.addColorStop(1, 'rgba(255,190,110,0)'); dx.fillStyle = gr; dx.fillRect(0, 0, 64, 64);
       lamps = new THREE.Points(lg, new THREE.PointsMaterial({ map: toTex(dot, { repeat: false }), size: 11, sizeAttenuation: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0, fog: false }));
       lamps.visible = false; lamps.frustumCulled = false; scene.add(lamps);
+      buildClearance();
       await step('调好阳光…', 0.9);
       setView(saved.cam || HOME, goal); if (!saved.cam) { const fv = fitView(HOME); goal.d = fv.d; goal.el = fv.el; }
       cam.t.copy(goal.t); cam.d = goal.d * 1.5; cam.az = goal.az - 0.35; cam.el = Math.min(1.2, goal.el + 0.25);

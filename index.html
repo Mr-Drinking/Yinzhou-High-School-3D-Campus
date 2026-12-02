@@ -381,6 +381,45 @@ class Geo {
     this.wall(x1, z1, x1, z0, y0, y1, 0, D / bay, V0, V1, col);
     this.wall(x0, z0, x0, z1, y0, y1, 0, D / bay, V0, V1, col);
   }
+  /* walls() cut at the heights ys (ascending; the first and last are its bottom and top), mapped exactly as walls(), so
+     slabs, balustrades and fascias that meet it part-way up share whole edges with it instead of opening hairline cracks */
+  wallsAt(x0, z0, x1, z1, ys, bay, fh, col) {
+    for (let k = 0; k + 1 < ys.length; k++) if (ys[k + 1] - ys[k] > 1e-4) this.walls(x0, z0, x1, z1, ys[k], ys[k + 1], bay, fh, col);
+  }
+  /* walls() with options o, all optional:
+       R: [X0, Z0, X1, Z1], a larger block this one is a piece of. The faces listed in o.of (all four when omitted; 0 is the
+          z1 face, 1 the z0 face, 2 the x1 face, 3 the x0 face, as walls() emits them) take their texture from R, so a wall
+          split into pieces, or a pier standing in its plane, keeps the brick bond it had as one block instead of restarting
+          it (and drawing a mortar line) at every cut; the other faces are mapped as walls() maps them.
+       skip: faces left out, such as the ends of a piece that butts against a pier: an end face meets the pier's face
+          edge-on, at the same depth, and shows through it as a line of specks; only the pier's own face covers it cleanly.
+       cx, cz: where the faces running along x (0, 1) and along z (2, 3) are cut, so slabs and parapets that meet them
+          part-way across share whole edges with them. */
+  wallsIn(x0, z0, x1, z1, y0, y1, bay, fh, col, o) {
+    const V0 = y0 / fh, V1 = y1 / fh, on = k => o.R && (!o.of || o.of.includes(k));
+    const face = (k, fixed, alongX, tA, tB, u0) => {                // from tA to tB, u = u0 + |t - tA| / bay, as walls() maps it
+      if (o.skip && o.skip.includes(k)) return;
+      const lo = Math.min(tA, tB), hi = Math.max(tA, tB), ts = [tA, tB];
+      for (const t of (alongX ? o.cx : o.cz) || []) if (t > lo + 1e-4 && t < hi - 1e-4) ts.push(t);
+      ts.sort((p, q) => tA < tB ? p - q : q - p);
+      for (let i = 0; i + 1 < ts.length; i++) {
+        const ta = ts[i], tb = ts[i + 1], ua = u0 + Math.abs(ta - tA) / bay, ub = u0 + Math.abs(tb - tA) / bay;
+        if (alongX) this.wall(ta, fixed, tb, fixed, y0, y1, ua, ub, V0, V1, col); else this.wall(fixed, ta, fixed, tb, y0, y1, ua, ub, V0, V1, col);
+      }
+    };
+    face(0, z1, true, x0, x1, on(0) ? (x0 - o.R[0]) / bay : 0);
+    face(1, z0, true, x1, x0, on(1) ? (o.R[2] - x1) / bay : 0);
+    face(2, x1, false, z1, z0, on(2) ? (o.R[3] - z1) / bay : 0);
+    face(3, x0, false, z0, z1, on(3) ? (z0 - o.R[1]) / bay : 0);
+  }
+  /* a level top laid out on the grid xs × zs (cell colour from colAt(i, j)) with its four side walls broken at the same
+     grid lines, so every edge is shared whole by the faces on either side and no crack can open along it */
+  gridBlock(xs, zs, y0, y1, wallCol, colAt) {
+    const nx = xs.length - 1, nz = zs.length - 1, X0 = xs[0], X1 = xs[nx], Z0 = zs[0], Z1 = zs[nz];
+    for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) this.top(xs[i], zs[j], xs[i + 1], zs[j + 1], y1, 1, 1, colAt(i, j));
+    for (let i = 0; i < nx; i++) { this.wall(xs[i], Z1, xs[i + 1], Z1, y0, y1, 0, 1, 0, 1, wallCol); this.wall(xs[i + 1], Z0, xs[i], Z0, y0, y1, 0, 1, 0, 1, wallCol); }
+    for (let j = 0; j < nz; j++) { this.wall(X1, zs[j + 1], X1, zs[j], y0, y1, 0, 1, 0, 1, wallCol); this.wall(X0, zs[j], X0, zs[j + 1], y0, y1, 0, 1, 0, 1, wallCol); }
+  }
   mesh(material, opts) {
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.Float32BufferAttribute(this.p, 3));
@@ -1406,7 +1445,7 @@ function defineCampus() {
   //   west-half 4F RECESSED OPEN GREEN-TURF TERRACE GALLERY (-134.5..-96.0, tv_d136_keyi_c!), & SE projecting brick+skylight porch!
   box(-146.8, -134.0, -134.5, -123.1, H4, { roof: 'dark', sides: { s: 'bplain', w: 'bplain', n: 'bplain' } });
   box(-134.5, -131.2, -96.0, -123.1, 12.15, { fh: 3.7, vbase: 0.7, roof: 'green', parapet: 0.15, sides: { s: 'fin', n: 'corr' } }); // 1F–3F core below open 4F green roof terrace gallery!
-  box(-134.5, -131.6, -96.0, -131.2, H4 - 1.1, { base: 11.8, fh: 3.7, vbase: 0.7, wall: 'bplain', sides: { n: 'corr', s: 'bplain' }, roof: 'none' }); // 4F north corridor back wall facing green terrace
+  box(-134.5, -131.6, -96.0, -131.2, H4 - 1.3, { base: 11.8, fh: 3.7, vbase: 0.7, wall: 'bplain', sides: { n: 'corr', s: 'bplain' }, roof: 'none' }); // 4F north corridor back wall facing green terrace
   box(-96.0, -131.2, -74.0, -123.1, H4, { fh: 3.7, vbase: 0.7, roof: 'dark', sides: { s: 'fin', n: 'corr', w: 'bplain' } });         // east half full 4F supporting observatory dome
   box(-134.5, -134.0, -74.0, -131.2, H4, { base: H4 - 1.3, wall: 'bplain', roof: 'dark' });                                          // continuous north courtyard 2F–4F open corridor overhang
   box(-74.0, -134.0, -70.6, -123.1, H4, { roof: 'dark', sides: { s: 'fin', n: 'fin' } });
@@ -1420,7 +1459,7 @@ function defineCampus() {
   box(-135.2, -167.3, -131.5, -134.0, H4, { base: H4 - 1.3, wall: 'bplain', roof: 'light', parapet: 0.7 });
   // 科艺楼 east wing (-74..-62.5, -167.3..-134.0): REAL 3D open 1F–4F west courtyard corridor + 4F OPEN GREEN-TURF ROOF TERRACE GALLERY above 演播厅 (tv_d136_keyi_n!)
   box(-74.0, -167.3, -71.4, -134.0, H4, { base: H4 - 1.3, wall: 'bplain', roof: 'light' });        // west courtyard 2F–4F open corridor roof overhang
-  box(-71.8, -167.3, -71.4, -134.0, H4 - 1.1, { base: 11.8, fh: 3.7, vbase: 0.7, wall: 'bplain', sides: { w: 'corr', e: 'bplain' }, roof: 'none' }); // 4F west corridor back wall
+  box(-71.8, -167.3, -71.4, -134.0, H4 - 1.3, { base: 11.8, fh: 3.7, vbase: 0.7, wall: 'bplain', sides: { w: 'corr', e: 'bplain' }, roof: 'none' }); // 4F west corridor back wall
   box(-71.4, -167.3, -62.5, -134.0, 12.15, { fh: 3.7, vbase: 0.7, sides: { e: 'fin', w: 'corr' }, roof: 'green', parapet: 0.15 });   // 1F–3F east core below open 4F green roof terrace!
   // 科艺楼 north bar (-146..-62.5, -178.3..-167.3): 1F north pass-through (-124..-114) & OPEN 3F–4F south courtyard corridors w/ recessed 'corr' inner wall (tv_d136_keyi_c top!)
   box(-146.0, -178.3, -131.5, -167.3, H4, { sides: { w: 'bplain', s: 'bplain', n: 'bplain' }, roof: 'light' });
@@ -1478,10 +1517,10 @@ function defineCampus() {
   }
   // 公寓楼 2 & 1 (south row): symmetric east/west brick stairwell bays (143.6..152 & 168..176.4) with deeply recessed 1F 女寝/男寝入口 & elevated inner stairwell headhouses
   dormBlock(105, -145.3, 143.6, -135.2, HD, 4);
-  box(143.6, -145.3, 152, -135.2, HD, { base: 3.65, wall: 'bplain', roof: 'mid', cap: 1 });
+  box(143.6, -145.3, 152, -135.2, HD, { base: 3.65, wall: 'bplain', roof: 'mid', cap: 1, noBottom: true }); // underside = lobby ceiling (dormEntry)
   box(143.6, -145.3, 152, -136.6, 3.65, { wall: 'bplain', roof: 'none' });
   box(145.6, -145.3, 152, -139.6, HD + 1.5, { base: HD, wall: 'bplain', roof: 'dark', parapet: 0.6, cap: 1, noBottom: true });
-  box(168, -145.3, 176.4, -135.2, HD, { base: 3.65, wall: 'bplain', roof: 'mid', cap: 1 });
+  box(168, -145.3, 176.4, -135.2, HD, { base: 3.65, wall: 'bplain', roof: 'mid', cap: 1, noBottom: true }); // underside = lobby ceiling (dormEntry)
   box(168, -145.3, 176.4, -136.6, 3.65, { wall: 'bplain', roof: 'none' });
   box(168, -145.3, 174.4, -139.6, HD + 1.5, { base: HD, wall: 'bplain', roof: 'dark', parapet: 0.6, cap: 1, noBottom: true });
   dormBlock(176.4, -145.3, 219.6, -135.2, HD, 3);
@@ -1507,7 +1546,7 @@ function defineCampus() {
   // gateway's 回廊 down to the double-deck bridge: the 2F–3F carry on above it, the 1F glass wall stands 4.4 m back
   box(168, -86.4, 172.4, -59.5, 14.2, { base: 4.37, fh: 4.37, sides: { n: 'glass' }, cap: 1 });
   box(172.4, -86.4, 212, -59.5, 14.2, { fh: 4.37, sides: { n: 'glass' }, cap: 1 });        // main hall (recessed south 1F dining wall at -59.5)
-  box(168, -59.5, 212, -55.4, 14.2, { base: 4.37, fh: 4.37, cap: 1 });                     // 2F–3F overhang above shaded 1F round-column colonnade
+  box(168, -59.5, 212, -55.4, 14.2, { base: 4.37, fh: 4.37, cap: 1, noBottom: true });     // 2F–3F overhang above shaded 1F round-column colonnade (its soffit: buildSpecials)
   box(168, -107.4, 172.4, -86.4, 9.84, { base: 4.37, fh: 4.37, roof: 'light' });
   box(172.4, -107.4, 212, -86.4, 9.84, { fh: 4.37, roof: 'light' });                       // 3F roof terrace; doors, balustrade & canopies: buildSpecials
   box(174.6, -107.4, 181.6, -101.6, 14.2, { base: 9.84, wall: 'brick', roof: 'dark', parapet: 0.6, cap: 1 }); // NW brick stairwell headhouse on the 3F terrace (2024 & 2026 aerials)
@@ -1596,37 +1635,84 @@ function buildSpecials(G, scene, dyn) {
     const e0 = Math.min(vOut, vOut - dir * tPar), e1 = Math.max(vOut, vOut - dir * tPar);
     const p0 = Math.min(vOut, vOut - dir * pD), p1 = Math.max(vOut, vOut - dir * pD);
     const yBase = opts.yBase !== undefined ? opts.yBase : floorYs[0] - tSlab;
-    // slabs sit 2 cm inside the pier faces so the two never share a plane (that flickered while dragging the view)
-    const sIn0 = dir < 0 ? sMin + 0.02 : sMin, sIn1 = dir > 0 ? sMax - 0.02 : sMax;
+    /* Piers (and the solid end walls) stand flush with the outer face. Everything else only fills the bays between them:
+       a full-length balustrade or slab edge shares the outer plane with every pier and flickers there, and shrinking the
+       slab 2 cm to dodge that left it short of the end walls (a visible slot) and still fought from far away. The deck
+       and soffit stay single faces over the whole run, so there are no T-junctions to sparkle along the slab. */
+    const pitch = opts.pitch || 2.2, n = Math.max(2, Math.round((u1 - u0) / pitch)), posts = [];
+    if (opts.endA) posts.push([u0, u0 + 0.42]);
+    for (let k = opts.endA ? 1 : 0; k <= (opts.endB ? n - 1 : n); k++) { const u = lerp(u0 + pW * 0.5, u1 - pW * 0.5, k / n); posts.push([u - pW * 0.5, u + pW * 0.5]); }
+    if (opts.endB) posts.push([u1 - 0.42, u1]);
+    const bays = [];
+    for (let i = 0; i + 1 < posts.length; i++) if (posts[i + 1][0] - posts[i][1] > 0.005) bays.push([posts[i][1], posts[i + 1][0]]);
+    const XZ = (u, v) => axis === 'x' ? [u, v] : [v, u];
+    const rect = (ua, va, ub, vb) => { const a = XZ(ua, Math.min(va, vb)), b = XZ(ub, Math.max(va, vb)); return [Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[0], b[0]), Math.max(a[1], b[1])]; };
+    const faceV = (V, ua, ub, y0, y1, s, col) => {          // on the line v = V over u = ua..ub, facing +v when s > 0
+      const fwd = (axis === 'x') === (s > 0), a = XZ(fwd ? ua : ub, V), b = XZ(fwd ? ub : ua, V);
+      G.misc.wall(a[0], a[1], b[0], b[1], y0, y1, 0, 1, 0, 1, col);
+    };
+    const faceU = (U, va, vb, y0, y1, s, col) => {          // on the line u = U over v = va..vb, facing +u when s > 0
+      const lo = Math.min(va, vb), hi = Math.max(va, vb), desc = (axis === 'x') === (s > 0), a = XZ(U, desc ? hi : lo), b = XZ(U, desc ? lo : hi);
+      G.misc.wall(a[0], a[1], b[0], b[1], y0, y1, 0, 1, 0, 1, col);
+    };
+    const sa = opts.endA ? u0 + 0.42 : u0, sb = opts.endB ? u1 - 0.42 : u1, vMid = vOut - dir * pD, inner = (vMid - vIn) * dir > 0.005;
+    const Rb = rect(u0, e0, u1, e1);                                                                        // the balustrade as the one full-length block it was: its brick bond
+    const uEnds = axis === 'x' ? [2, 3] : [0, 1];                                                           // walls() faces across the run (a bay's ends, inside the piers)
+    /* deck, soffit and back face are cut at every pier edge, at the pier line and at the balustrade's inner face, so each of
+       their edges is shared whole with the fascia, pier and end faces they meet: an edge that only meets part of a longer
+       one can open a hairline crack. Where a pier passes through the slab, or the balustrade stands on it, the deck (and the
+       soffit inside a pier) is buried: it goes to the pushed-back layer, as its edge lies in the outer face. */
+    const vPar = vOut - dir * tPar;                                                                         // the balustrade's inner face
+    const us = [sa, sb]; for (const p of posts) for (const u of p) if (u > sa + 1e-6 && u < sb - 1e-6) us.push(u);
+    us.sort((a, b) => a - b);
+    const vs = [vIn]; if (inner) vs.push(vMid); if ((vPar - vIn) * dir > 0.005 && (vPar - vMid) * dir > 1e-4) vs.push(vPar); vs.push(vOut);
+    const within = (ua, ub, list) => list.some(p => ua >= p[0] - 1e-6 && ub <= p[1] + 1e-6);
+    const outside = (va, vb, vEdge) => Math.min((va - vEdge) * dir, (vb - vEdge) * dir) > -1e-6;          // the cell lies on the vOut side of vEdge
+    const through = yy => yy > yBase + 1e-4 && yy < yTop - 1e-4;                                          // the piers pass through this height
     for (const y of floorYs) {
-      if (axis === 'x') {
-        G.misc.box(u0 + 0.02, y - tSlab, sIn0, u1 - 0.02, y, sIn1, bk, deck, false);                       // corridor floor slab (brick fascia + concrete deck + shaded ceiling!)
-        G.bplain.walls(u0, e0, u1, e1, y, y + hPar, 4, 4);                                                 // waist-high outer red-brick balustrade
-        G.misc.top(u0, e0, u1, e1, y + hPar, 1, 1, cap);
-        const zr = vOut - dir * (tPar * 0.5);
-        G.misc.box(u0, y + hPar + 0.10, zr - 0.03, u1, y + hPar + 0.16, zr + 0.03, railD, railD, false);   // slim dark safety handrail above brick parapet
-      } else {
-        G.misc.box(sIn0, y - tSlab, u0 + 0.02, sIn1, y, u1 - 0.02, bk, deck, false);
-        G.bplain.walls(e0, u0, e1, u1, y, y + hPar, 4, 4);
-        G.misc.top(e0, u0, e1, u1, y + hPar, 1, 1, cap);
-        const xr = vOut - dir * (tPar * 0.5);
-        G.misc.box(xr - 0.03, y + hPar + 0.10, u0, xr + 0.03, y + hPar + 0.16, u1, railD, railD, false);
+      const ys = y - tSlab;
+      for (let i = 0; i + 1 < us.length; i++) {
+        if (us[i + 1] - us[i] < 1e-4) continue;
+        for (let j = 0; j + 1 < vs.length; j++) {
+          const r = rect(us[i], vs[j], us[i + 1], vs[j + 1]);
+          const inPier = within(us[i], us[i + 1], posts) && outside(vs[j], vs[j + 1], vMid), underPar = within(us[i], us[i + 1], bays) && outside(vs[j], vs[j + 1], vPar);
+          ((inPier && through(y)) || underPar ? G.hid : G.misc).top(r[0], r[1], r[2], r[3], y, 1, 1, deck);  // concrete deck
+          (inPier && through(ys) ? G.hid : G.misc).bottom(r[0], r[1], r[2], r[3], ys, bk);                  // shaded soffit
+        }
+        faceV(vIn, us[i], us[i + 1], ys, y, -dir, bk);
+      }
+      if (ys >= yBase - 1e-3) for (const [b0, b1] of bays) faceV(vOut, Math.max(b0, sa), Math.min(b1, sb), ys, y, dir, bk);   // brick fascia between the piers (below yBase the wall underneath is the face)
+      if (inner) {                                                                                          // slab ends behind the end piers
+        if (!opts.endA) faceU(sa, vIn, vMid, ys, y, -1, bk);
+        if (!opts.endB) faceU(sb, vIn, vMid, ys, y, 1, bk);
+      }
+      for (const [b0, b1] of bays) {
+        const w = rect(b0, e0, b1, e1);
+        G.bplain.wallsIn(w[0], w[1], w[2], w[3], y, y + hPar, 4, 4, undefined, { R: Rb, skip: uEnds });     // waist-high outer red-brick balustrade
+        G.misc.top(w[0], w[1], w[2], w[3], y + hPar, 1, 1, cap);
+        const vr = vOut - dir * (tPar * 0.5), h = rect(b0, vr - 0.03, b1, vr + 0.03);
+        G.misc.box(h[0], y + hPar + 0.10, h[1], h[2], y + hPar + 0.16, h[3], railD, railD, false);         // slim dark safety handrail above brick parapet
       }
     }
-    const pitch = opts.pitch || 2.2, n = Math.max(2, Math.round((u1 - u0) / pitch));
-    for (let k = 0; k <= n; k++) {
-      const u = lerp(u0 + pW * 0.5, u1 - pW * 0.5, k / n);
-      if (axis === 'x') G.bplain.walls(u - pW * 0.5, p0, u + pW * 0.5, p1, yBase, yTop, 4, 4);
-      else G.bplain.walls(p0, u - pW * 0.5, p1, u + pW * 0.5, yBase, yTop, 4, 4);
-    }
-    if (opts.endA) {
-      if (axis === 'x') G.bplain.walls(u0, sMin, u0 + 0.42, sMax, yBase, yTop, 4, 4);
-      else G.bplain.walls(sMin, u0, sMax, u0 + 0.42, yBase, yTop, 4, 4);
-    }
-    if (opts.endB) {
-      if (axis === 'x') G.bplain.walls(u1 - 0.42, sMin, u1, sMax, yBase, yTop, 4, 4);
-      else G.bplain.walls(sMin, u1 - 0.42, sMax, u1, yBase, yTop, 4, 4);
-    }
+    /* piers and end walls cut where the slabs and balustrades meet them (their sides also at the slab's cut lines vMid and
+       vPar); at balustrade height their outer face carries the balustrade's brick bond, so the brick runs on across them as
+       it did when the balustrade passed in front of them */
+    const cuts = [yBase, yTop];
+    for (const y of floorYs) for (const c of [y - tSlab, y, y + hPar]) if (c > yBase + 1e-4 && c < yTop - 1e-4) cuts.push(c);
+    cuts.sort((a, b) => a - b);
+    const outer = axis === 'x' ? (dir > 0 ? 0 : 1) : (dir > 0 ? 2 : 3);                                    // walls() face in the plane v = vOut
+    const sideCuts = axis === 'x' ? { cz: [vMid, vPar] } : { cx: [vMid, vPar] };
+    const pier = r => {
+      for (let k = 0; k + 1 < cuts.length; k++) {
+        const ya = cuts[k], yb = cuts[k + 1];
+        if (yb - ya < 1e-4) continue;
+        const band = floorYs.some(y => Math.abs(ya - y) < 1e-6 && Math.abs(yb - (y + hPar)) < 1e-6);
+        G.bplain.wallsIn(r[0], r[1], r[2], r[3], ya, yb, 4, 4, undefined, band ? Object.assign({ R: Rb, of: [outer] }, sideCuts) : sideCuts);
+      }
+    };
+    for (const [a, b] of posts.slice(opts.endA ? 1 : 0, opts.endB ? -1 : undefined)) pier(rect(a, p0, b, p1));
+    if (opts.endA) pier(rect(u0, sMin, u0 + 0.42, sMax));
+    if (opts.endB) pier(rect(u1 - 0.42, sMin, u1, sMax));
   };
 
   /* REAL 3D PROJECTING RED-BRICK AC / UTILITY BALCONY BOXES (outer classroom walls of Teaching 1–4, 科艺楼, 实验楼 & north walls of all 9 dorms):
@@ -1645,19 +1731,23 @@ function buildSpecials(G, scene, dyn) {
         const ua = u - w / 2, ub = u + w / 2;
         if (axis === 'x') {
           G.misc.box(ua, y - 0.24, v0, ub, y, v1, bk, cap, false);                                         // projecting bottom slab
-          G.bplain.walls(ua, vf0, ub, vf1, y, y + h, 4, 4); G.misc.top(ua, vf0, ub, vf1, y + h, 1, 1, cap);// front brick parapet
-          G.bplain.walls(ua, v0, ua + t, v1, y, y + h, 4, 4); G.misc.top(ua, v0, ua + t, v1, y + h, 1, 1, cap);
-          G.bplain.walls(ub - t, v0, ub, v1, y, y + h, 4, 4); G.misc.top(ub - t, v0, ub, v1, y + h, 1, 1, cap);
+          // the front parapet stops at the side walls (sharing their corner faces made both flicker)
+          // (both keep the brick bond the full-width parapet had: Rf)
+          const Rf = [ua, vf0, ub, vf1], fr = [dir > 0 ? 0 : 1];
+          G.bplain.wallsIn(ua + t, vf0, ub - t, vf1, y, y + h, 4, 4, undefined, { R: Rf, skip: [2, 3] }); G.misc.top(ua + t, vf0, ub - t, vf1, y + h, 1, 1, cap);// front brick parapet
+          G.bplain.wallsIn(ua, v0, ua + t, v1, y, y + h, 4, 4, undefined, { R: Rf, of: fr }); G.misc.top(ua, v0, ua + t, v1, y + h, 1, 1, cap);
+          G.bplain.wallsIn(ub - t, v0, ub, v1, y, y + h, 4, 4, undefined, { R: Rf, of: fr }); G.misc.top(ub - t, v0, ub, v1, y + h, 1, 1, cap);
           if (opts.ac !== false) {
             const ax0 = ua + 0.36, ax1 = ax0 + 1.12;
             G.misc.box(ax0, y + 0.36, acV0, ax1, y + h + 0.32, acV1, unitW, unitT, true);                  // white AC outdoor condenser peeking crisply above the brick tray (hd_0136_labs!)
-            G.misc.box(ax0 + 0.18, y + 0.56, dir > 0 ? acV1 : acV0 - 0.03, ax0 + 0.78, y + h + 0.18, dir > 0 ? acV1 + 0.03 : acV0, dark, dark, false);
+            G.decal.box(ax0 + 0.18, y + 0.56, dir > 0 ? acV1 : acV0 - 0.03, ax0 + 0.78, y + h + 0.18, dir > 0 ? acV1 + 0.03 : acV0, dark, dark, false);
           }
         } else {
           G.misc.box(v0, y - 0.24, ua, v1, y, ub, bk, cap, false);
-          G.bplain.walls(vf0, ua, vf1, ub, y, y + h, 4, 4); G.misc.top(vf0, ua, vf1, ub, y + h, 1, 1, cap);
-          G.bplain.walls(v0, ua, v1, ua + t, y, y + h, 4, 4); G.misc.top(v0, ua, v1, ua + t, y + h, 1, 1, cap);
-          G.bplain.walls(v0, ub - t, v1, ub, y, y + h, 4, 4); G.misc.top(v0, ub - t, v1, ub, y + h, 1, 1, cap);
+          const Rf = [vf0, ua, vf1, ub], fr = [dir > 0 ? 2 : 3];
+          G.bplain.wallsIn(vf0, ua + t, vf1, ub - t, y, y + h, 4, 4, undefined, { R: Rf, skip: [0, 1] }); G.misc.top(vf0, ua + t, vf1, ub - t, y + h, 1, 1, cap);
+          G.bplain.wallsIn(v0, ua, v1, ua + t, y, y + h, 4, 4, undefined, { R: Rf, of: fr }); G.misc.top(v0, ua, v1, ua + t, y + h, 1, 1, cap);
+          G.bplain.wallsIn(v0, ub - t, v1, ub, y, y + h, 4, 4, undefined, { R: Rf, of: fr }); G.misc.top(v0, ub - t, v1, ub, y + h, 1, 1, cap);
           if (opts.ac !== false) {
             const az0 = ua + 0.36, az1 = az0 + 1.12;
             G.misc.box(acV0, y + 0.36, az0, acV1, y + h + 0.32, az1, unitW, unitT, true);
@@ -1675,21 +1765,56 @@ function buildSpecials(G, scene, dyn) {
     const unitW = C([228, 230, 228]), unitT = C([164, 168, 174]), poleC = C([192, 196, 200]);
     const clothCols = [[236, 236, 232], [68, 102, 168], [206, 86, 78], [224, 188, 92], [116, 162, 132], [198, 200, 204], [64, 68, 78]];
     const nBays = Math.max(2, Math.round((x1 - x0) / 3.6)), bw = (x1 - x0) / nBays, pw = 0.36;
-    // 1) Horizontal balcony floor slabs & continuous outer brick waist parapets + metal top guardrails (2F upwards: the ground floor is the open undercroft)
-    for (let f = 1; f < nFloors; f++) {
-      const y = f * 3.3, yFl = y;
-      G.misc.box(x0, y - 0.26, zIn, x1, y, zOut - 0.02 * Math.sign(zOut - zIn), bk, deck, false);         // 2 cm behind the wall faces (no flicker)
-      G.bplain.walls(x0, zOut - 0.24, x1, zOut, yFl, yFl + 0.80, 4, 4);                                    // red-brick balcony parapet
-      G.misc.top(x0, zOut - 0.24, x1, zOut, yFl + 0.80, 1, 1, cap);                                        // pale precast coping lip
-      G.misc.box(x0, yFl + 1.06, zOut - 0.14, x1, yFl + 1.12, zOut - 0.08, railD, railD, false);           // top open metal rail bar
-      G.misc.box(x0, yFl + 0.92, zOut - 0.14, x1, yFl + 0.96, zOut - 0.09, railD, railD, false);           // mid metal rail bar
-    }
-    // 2) Vertical red-brick party walls dividing every room balcony (aligned 1:1 with texDorm bays); every other one carries on down
+    const s = Math.sign(zOut - zIn), zA = Math.min(zIn, zOut), zB = Math.max(zIn, zOut), zP = zOut - 0.24 * s;
+    const Rp = [x0, Math.min(zP, zOut), x1, Math.max(zP, zOut)], outerP = [s > 0 ? 0 : 1];                // the parapet as the one full-length block it was
+    // 1) Vertical red-brick party walls dividing every room balcony (aligned 1:1 with texDorm bays); every other one carries on down
     //    to the ground as a column of the open ground floor (DJI_20261130 0041)
+    const party = [];
     for (let i = 0; i <= nBays; i++) {
       const xc = x0 + i * bw, xa = Math.max(x0, xc - pw * 0.5), xb = Math.min(x1, xc + pw * 0.5);
       const toGround = i === 0 || i === nBays || i % 2 === 0;
-      G.bplain.walls(toGround ? xa - 0.12 : xa, zIn, toGround ? xb + 0.12 : xb, zOut, toGround ? 0 : 3.04, yTop, 4, 4);
+      const y0 = toGround ? 0 : 3.04, cuts = [y0, yTop];
+      party.push([toGround ? xa - 0.12 : xa, toGround ? xb + 0.12 : xb, y0]);
+      // cut where slabs and parapets meet it (its sides also at the parapet's inner face, where the deck is cut); at parapet
+      // height its outer face carries the parapet's brick bond (as when the parapet ran on in front of it)
+      for (let f = 1; f < nFloors; f++) for (const c of [f * 3.3 - 0.26, f * 3.3, f * 3.3 + 0.8]) if (c > y0 + 1e-4 && c < yTop - 1e-4) cuts.push(c);
+      cuts.sort((a, b) => a - b);
+      for (let k = 0; k + 1 < cuts.length; k++) {
+        const ya = cuts[k], yb = cuts[k + 1];
+        if (yb - ya < 1e-4) continue;
+        let par = false; for (let f = 1; f < nFloors; f++) if (Math.abs(ya - f * 3.3) < 1e-6 && Math.abs(yb - (f * 3.3 + 0.8)) < 1e-6) par = true;
+        G.bplain.wallsIn(party[i][0], zA, party[i][1], zB, ya, yb, 4, 4, undefined, par ? { R: Rp, of: outerP, cz: [zP] } : { cz: [zP] });
+      }
+    }
+    // 2) Balcony floor slabs (2F upwards: the ground floor is the open undercroft), flush with the party walls. Deck and soffit run the
+    //    whole length; the slab edge, brick waist parapet and metal rails only fill each alcove, so none of them shares the outer
+    //    plane with a party wall (full-length ones flickered there, and a slab pulled 2 cm back still fought from a distance)
+    for (let f = 1; f < nFloors; f++) {
+      const y = f * 3.3, yFl = y;
+      /* deck and soffit cut at every party wall edge and at the parapet's inner face (crack-free joints); under a party wall
+         that passes through the slab, and under the parapet, the deck is buried and goes to the pushed-back layer (its edge
+         lies in the outer face) — as does the soffit inside a party wall that carries on below it */
+      for (let i = 0; i <= nBays; i++) {
+        const xs = [i === 0 ? x0 : party[i][0], party[i][1]].concat(i < nBays ? [party[i + 1][0]] : []).map(v => clamp(v, x0, x1));
+        for (let k = 0; k + 1 < xs.length; k++) if (xs[k + 1] - xs[k] > 1e-4) {
+          for (const [za, zb] of [[zA, zP], [zP, zB]]) {                                                    // zA < zP < zB
+            const buried = k === 0 ? y > party[i][2] + 1e-4 : ((za + zb) / 2 - zP) * s > 0;                // in the party wall / under the parapet
+            (buried ? G.hid : G.misc).top(xs[k], za, xs[k + 1], zb, y, 1, 1, deck);
+            (k === 0 && y - 0.26 > party[i][2] + 1e-4 ? G.hid : G.misc).bottom(xs[k], za, xs[k + 1], zb, y - 0.26, bk);
+          }
+          // inner edge: the block above only starts at the slab's top, so this face closes the gap under it (and its shadow)
+          if (s > 0) G.misc.wall(xs[k + 1], zIn, xs[k], zIn, y - 0.26, y, 0, 1, 0, 1, bk); else G.misc.wall(xs[k], zIn, xs[k + 1], zIn, y - 0.26, y, 0, 1, 0, 1, bk);
+        }
+      }
+      for (let i = 0; i < nBays; i++) {
+        const a = party[i][1], b = party[i + 1][0];
+        if (s > 0) G.misc.wall(a, zOut, b, zOut, y - 0.26, y, 0, 1, 0, 1, bk); else G.misc.wall(b, zOut, a, zOut, y - 0.26, y, 0, 1, 0, 1, bk);
+        G.bplain.wallsIn(a, Math.min(zP, zOut), b, Math.max(zP, zOut), yFl, yFl + 0.80, 4, 4, undefined, { R: Rp, skip: [2, 3] }); // red-brick balcony parapet (ends: party walls)
+        G.misc.top(a, Math.min(zP, zOut), b, Math.max(zP, zOut), yFl + 0.80, 1, 1, cap);                  // pale precast coping lip
+        const r0 = zOut - 0.14 * s, r1 = zOut - 0.08 * s, m1 = zOut - 0.09 * s;
+        G.misc.box(a, yFl + 1.06, Math.min(r0, r1), b, yFl + 1.12, Math.max(r0, r1), railD, railD, false); // top open metal rail bar
+        G.misc.box(a, yFl + 0.92, Math.min(r0, m1), b, yFl + 0.96, Math.max(r0, m1), railD, railD, false); // mid metal rail bar
+      }
     }
     // 3) Seeded AC units & drying laundry tucked inside recessed alcoves
     const r = mulberry32(seed);
@@ -1739,10 +1864,10 @@ function buildSpecials(G, scene, dyn) {
     // arched glazed door with a pale frame and steps, on the east face
     const fx = X1, frame = C([150, 160, 166]), glassC = C([46, 58, 66]), stoneC = C([188, 184, 176]);
     const door = (x, w, y0, yc, col) => {
-      G.misc.quad([x, y0, ZC + w], [x, y0, ZC - w], [x, yc, ZC - w], [x, yc, ZC + w], null, col);
+      G.decal.quad([x, y0, ZC + w], [x, y0, ZC - w], [x, yc, ZC - w], [x, yc, ZC + w], null, col);
       for (let k = 0; k < 10; k++) {
         const a0 = Math.PI * k / 10, a1 = Math.PI * (k + 1) / 10;
-        G.misc.tri([x, yc, ZC], [x, yc + w * Math.sin(a1), ZC + w * Math.cos(a1)], [x, yc + w * Math.sin(a0), ZC + w * Math.cos(a0)], null, col);
+        G.decal.tri([x, yc, ZC], [x, yc + w * Math.sin(a1), ZC + w * Math.cos(a1)], [x, yc + w * Math.sin(a0), ZC + w * Math.cos(a0)], null, col);
       }
     };
     door(fx + 0.03, 1.45, 0.35, 3.3, frame); door(fx + 0.06, 1.2, 0.35, 3.3, glassC);
@@ -1862,7 +1987,7 @@ function buildSpecials(G, scene, dyn) {
       G.misc.quad([xm, ys(xm), z1], [xb, yb, z1], [xb, yb, z0], [xm, ys(xm), z0], null, seam);
       for (let j = 1; j < 10; j++) {
         const zm = lerp(z0 + 0.5, z1 - 0.5, j / 10);
-        G.misc.box(xm - 0.04, ys(xm), zm - 0.06, xm + 0.06, ym, zm + 0.06, rim, rim, false);
+        G.decal.box(xm - 0.04, ys(xm), zm - 0.06, xm + 0.06, ym, zm + 0.06, rim, rim, false);
       }
     }
     // west top fascia lip closing bay 0
@@ -1898,20 +2023,20 @@ function buildSpecials(G, scene, dyn) {
       }
       // recessed two-storey dark glass curtain wall with steel mullions
       const zg = zGlass + out * 0.06;
-      if (out > 0) G.misc.wall(-31, zg, 25, zg, yP, 8.0, 0, 1, 0, 1, glDark);
-      else G.misc.wall(25, zg, -31, zg, yP, 8.0, 0, 1, 0, 1, glDark);
-      for (let x = -31; x <= 25.01; x += 2.24) G.misc.box(x - 0.04, yP, zg - 0.04, x + 0.04, 8.0, zg + 0.04, mull, mull, true);
-      for (const ym of [yP + 2.65, yP + 4.85, 7.85]) G.misc.box(-31, ym - 0.05, zg - 0.04, 25, ym + 0.05, zg + 0.04, mull, mull, false);
+      if (out > 0) G.decal.wall(-31, zg, 25, zg, yP, 8.0, 0, 1, 0, 1, glDark);
+      else G.decal.wall(25, zg, -31, zg, yP, 8.0, 0, 1, 0, 1, glDark);
+      for (let x = -31; x <= 25.01; x += 2.24) G.decal2.box(x - 0.04, yP, zg - 0.04, x + 0.04, 8.0, zg + 0.04, mull, mull, true);
+      for (const ym of [yP + 2.65, yP + 4.85, 7.85]) G.decal2.box(-31, ym - 0.05, zg - 0.04, 25, ym + 0.05, zg + 0.04, mull, mull, false);
       // framed glass double entrance doors: 3 pairs in the central bay + side doors in the outer bays
       const dblDoor = (xa, xb, openPair) => {
         const xm = (xa + xb) / 2, yd = yP + 2.55, zd = zg + out * 0.06;
-        if (out > 0) G.misc.wall(xa, zd, xb, zd, yP, yd, 0, 1, 0, 1, openPair ? lob : C([26, 36, 46]));
-        else G.misc.wall(xb, zd, xa, zd, yP, yd, 0, 1, 0, 1, openPair ? lob : C([26, 36, 46]));
-        for (const x of [xa, xm, xb]) G.misc.box(x - 0.05, yP, zd - 0.05, x + 0.05, yd, zd + 0.05, frameL, frameL, true);
-        G.misc.box(xa - 0.05, yd - 0.06, zd - 0.05, xb + 0.05, yd + 0.06, zd + 0.05, frameL, frameL, false);
+        if (out > 0) G.decal2.wall(xa, zd, xb, zd, yP, yd, 0, 1, 0, 1, openPair ? lob : C([26, 36, 46]));
+        else G.decal2.wall(xb, zd, xa, zd, yP, yd, 0, 1, 0, 1, openPair ? lob : C([26, 36, 46]));
+        for (const x of [xa, xm, xb]) G.decal2.box(x - 0.05, yP, zd - 0.05, x + 0.05, yd, zd + 0.05, frameL, frameL, true);
+        G.decal2.box(xa - 0.05, yd - 0.06, zd - 0.05, xb + 0.05, yd + 0.06, zd + 0.05, frameL, frameL, false);
         if (!openPair) {
-          G.misc.box(xa + 0.06, yP + 1.12, zd - 0.04, xb - 0.06, yP + 1.24, zd + 0.04, C([184, 186, 178]), null, false);
-          for (const dx of [-0.14, 0.14]) G.misc.box(xm + dx - 0.025, yP + 0.9, zd + out * 0.03, xm + dx + 0.025, yP + 1.55, zd + out * 0.09, handle, handle, true);
+          G.decal2.box(xa + 0.06, yP + 1.12, zd - 0.04, xb - 0.06, yP + 1.24, zd + 0.04, C([184, 186, 178]), null, false);
+          for (const dx of [-0.14, 0.14]) G.decal2.box(xm + dx - 0.025, yP + 0.9, zd + out * 0.03, xm + dx + 0.025, yP + 1.55, zd + out * 0.09, handle, handle, true);
         } else {
           // doors swung outward slightly (as in DJI_0133.MP4@5s)
           for (const [hx, sg] of [[xa, 1], [xb, -1]]) {
@@ -1929,12 +2054,12 @@ function buildSpecials(G, scene, dyn) {
     // to the north-east corner, kept narrow (about 2 m beyond the facade) with one long flight of steps all along its outer edge
     colonnade(-97.5, -93.8, -1, -99.7, -102.5, -38.3, -37.1);
     // Solid windowless brick panel behind south 5F 「图书馆」 lettering (DJI_0374 & DJI_0133@18s — crisp day & night!)
-    G.bplain.walls(1.4, -51.52, 10.6, -51.45, 17.45, 20.65, 4, 4);
+    G.bplainD.walls(1.4, -51.52, 10.6, -51.45, 17.45, 20.65, 4, 4);
     // South-west solid red-brick facade: 3×4 neat small square punched holes + accessible white-railed stone ramp & side steps (hd_0012_libt4.jpg left!)
     const holeC = C([36, 32, 30]), rampRail = C([218, 222, 224]), tealG = C([56, 168, 186]);
     for (let r = 0; r < 4; r++) for (let c = 0; c < 3; c++) {
       const xh = -36.8 + c * 2.1, yh = 1.65 + r * 1.45;
-      G.misc.wall(xh, -51.45, xh + 0.62, -51.45, yh, yh + 0.56, 0, 1, 0, 1, holeC);
+      G.decal.wall(xh, -51.45, xh + 0.62, -51.45, yh, yh + 0.56, 0, 1, 0, 1, holeC);
     }
     for (let k = 0; k < 8; k++) {
       const xa = lerp(-37.4, -31.0, k / 8), xb = lerp(-37.4, -31.0, (k + 1) / 8), y = lerp(0.08, yP, (k + 1) / 8);
@@ -1954,18 +2079,18 @@ function buildSpecials(G, scene, dyn) {
       if (dir === -1) {
         const xm = x1 - 0.08, zm = (z0 + z1) / 2;
         G.misc.wall(xm, z0, xm, z1, y0, y1, 0, 1, 0, 1, glDark);
-        for (const z of [z0, zm, z1]) G.misc.box(xm - 0.04, y0, z - 0.045, xm + 0.04, y1, z + 0.045, frameL, frameL, true);
-        for (const y of [y0 + 2.45, y1 - 0.05]) G.misc.box(xm - 0.045, y - 0.045, z0, xm + 0.045, y + 0.045, z1, frameL, frameL, false);
+        for (const z of [z0, zm, z1]) G.decal.box(xm - 0.04, y0, z - 0.045, xm + 0.04, y1, z + 0.045, frameL, frameL, true);
+        for (const y of [y0 + 2.45, y1 - 0.05]) G.decal.box(xm - 0.045, y - 0.045, z0, xm + 0.045, y + 0.045, z1, frameL, frameL, false);
       } else if (dir === 1) {
         const xm = x0 + 0.09, zm = (z0 + z1) / 2;
-        G.misc.wall(xm, z1, xm, z0, y0, y1, 0, 1, 0, 1, glDark);
-        for (const z of [z0, zm, z1]) G.misc.box(xm - 0.04, y0, z - 0.045, xm + 0.04, y1, z + 0.045, frameL, frameL, true);
-        for (const y of [y0 + 2.45, y1 - 0.05]) G.misc.box(xm - 0.045, y - 0.045, z0, xm + 0.045, y + 0.045, z1, frameL, frameL, false);
+        G.decal2.wall(xm, z1, xm, z0, y0, y1, 0, 1, 0, 1, glDark);
+        for (const z of [z0, zm, z1]) G.decal2.box(xm - 0.04, y0, z - 0.045, xm + 0.04, y1, z + 0.045, frameL, frameL, true);
+        for (const y of [y0 + 2.45, y1 - 0.05]) G.decal2.box(xm - 0.045, y - 0.045, z0, xm + 0.045, y + 0.045, z1, frameL, frameL, false);
       } else if (dir === -2) {
         const zm = z1 - 0.08, xm = (x0 + x1) / 2;
         G.misc.wall(x1, zm, x0, zm, y0, y1, 0, 1, 0, 1, glDark);
-        for (const x of [x0, xm, x1]) G.misc.box(x - 0.045, y0, zm - 0.04, x + 0.045, y1, zm + 0.04, frameL, frameL, true);
-        for (const y of [y0 + 2.45, y1 - 0.05]) G.misc.box(x0, y - 0.045, zm - 0.045, x1, y + 0.045, zm + 0.045, frameL, frameL, false);
+        for (const x of [x0, xm, x1]) G.decal.box(x - 0.045, y0, zm - 0.04, x + 0.045, y1, zm + 0.04, frameL, frameL, true);
+        for (const y of [y0 + 2.45, y1 - 0.05]) G.decal.box(x0, y - 0.045, zm - 0.045, x1, y + 0.045, zm + 0.045, frameL, frameL, false);
       }
     };
     const nRail = C([158, 192, 196]);
@@ -1986,7 +2111,7 @@ function buildSpecials(G, scene, dyn) {
     G.misc.box(-47.0, 0, -85.18, -45.42, 0.45, -81.82, granS, granT, true);
     for (let k = 0; k < 4; k++) G.misc.box(-48.6 + k * 0.4, 0, -85.18, -48.2 + k * 0.4, 0.1 + k * 0.11, -81.82, granS, granT, true);
     // 3) NW facade small square windows flanking the NW stair tower neck (NW stairwell has no 1F exterior door)
-    for (let r = 0; r < 6; r++) for (const xn of [-44.6, -42.15]) G.misc.wall(xn + 0.56, -97.55, xn, -97.55, 5.4 + r * 2.45, 5.92 + r * 2.45, 0, 1, 0, 1, holeC);
+    for (let r = 0; r < 6; r++) for (const xn of [-44.6, -42.15]) G.decal.wall(xn + 0.56, -97.55, xn, -97.55, 5.4 + r * 2.45, 5.92 + r * 2.45, 0, 1, 0, 1, holeC);
     // NW stair tower: staggered small square windows on its north, west and east faces, a glazed door + steps on its east face
     // (towards the north terrace), and the open ground under the neck between tower and facade
     // (the tower's windows come from its 'punch' brick: deep small square windows in staggered rows)
@@ -2001,11 +2126,25 @@ function buildSpecials(G, scene, dyn) {
     G.misc.box(-31.0, 4.15, -99.15, 25.0, 4.55, -97.5, C(PAL.brick), granT, false);
     G.misc.wall(25.0, -99.1, -31.0, -99.1, 4.55, 5.55, 0, 1, 0, 1, nRail);
     G.misc.wall(-31.0, -99.1, 25.0, -99.1, 4.55, 5.55, 0, 1, 0, 1, nRail);
-    G.misc.box(-31.0, 5.52, -99.16, 25.0, 5.60, -99.04, frameL, frameL, false);
+    G.decal.box(-31.0, 5.52, -99.16, 25.0, 5.60, -99.04, frameL, frameL, false);
     // 3F–4F open balcony decks & slim brick pier inside the north west recessed atrium bay (-31..-10, z -97.5..-93.8)
-    G.bplain.walls(-21.0, -97.5, -19.8, -96.6, 8.0, 17.6, 4, 4);
+    G.bplain.wallsAt(-21.0, -97.5, -19.8, -96.6, [8.0, 12.48, 12.8, 17.6], 4, 4);                                 // cut at the 4F deck edge
     for (const y of [8.0, 12.8]) {
-      G.misc.box(-30.98, y - 0.32, -97.48, -10.02, y, -93.8, C(PAL.brick), granT, false);                  // 2 cm inside the facade (no flicker)
+      /* flush with the bay's side walls and the facade line (pulled 2 cm in all round, it left a slot at both ends), cut at
+         the slim pier's edges; at 4F the pier stands in front of the deck edge and is the face there */
+      const xs = [-31.0, -21.0, -19.8, -10.0], ys = y - 0.32, brick = C(PAL.brick);
+      for (let i = 0; i < 3; i++) {
+        // also cut along the pier's back face (z -96.6): inside the pier the deck, and at 4F the soffit, are buried, their edges
+        // in the pier's faces, and go to the pushed-back layer
+        for (const [za, zb] of [[-97.5, -96.6], [-96.6, -93.8]]) {
+          const inPier = i === 1 && za < -97;
+          (inPier ? G.hid : G.misc).top(xs[i], za, xs[i + 1], zb, y, 1, 1, granT);
+          (inPier && ys > 8.01 ? G.hid : G.misc).bottom(xs[i], za, xs[i + 1], zb, ys, brick);
+        }
+        if (i !== 1 || y < 8.01) G.misc.wall(xs[i + 1], -97.5, xs[i], -97.5, ys, y, 0, 1, 0, 1, brick);
+        G.misc.wall(xs[i], -93.8, xs[i + 1], -93.8, ys, y, 0, 1, 0, 1, brick);
+      }
+      G.misc.wall(-31.0, -97.5, -31.0, -93.8, ys, y, 0, 1, 0, 1, brick); G.misc.wall(-10.0, -93.8, -10.0, -97.5, ys, y, 0, 1, 0, 1, brick);
       G.misc.wall(-10.0, -97.42, -31.0, -97.42, y, y + 1.05, 0, 1, 0, 1, nRail);
       G.misc.wall(-31.0, -97.42, -10.0, -97.42, y, y + 1.05, 0, 1, 0, 1, nRail);
     }
@@ -2018,11 +2157,11 @@ function buildSpecials(G, scene, dyn) {
     }
     // Library EAST deeply recessed glazed side entrance overlooking 喷泉鱼池 (x 31.2..33.0, z -77.3..-63.5; clean_lib_east & plan_lib_1f_low)
     G.misc.wall(31.28, -63.5, 31.28, -77.3, 0.2, 12.6, 0, 1, 0, 1, glDark);
-    for (let z = -77.3; z <= -63.49; z += 1.97) G.misc.box(31.24, 0.2, z - 0.04, 31.34, 12.6, z + 0.04, mull, mull, true);
-    for (const ym of [4.2, 8.4, 12.5]) G.misc.box(31.24, ym - 0.05, -77.3, 31.34, ym + 0.05, -63.5, mull, mull, false);
+    for (let z = -77.3; z <= -63.49; z += 1.97) G.decal2.box(31.24, 0.2, z - 0.04, 31.34, 12.6, z + 0.04, mull, mull, true);
+    for (const ym of [4.2, 8.4, 12.5]) G.decal.box(31.24, ym - 0.05, -77.3, 31.34, ym + 0.05, -63.5, mull, mull, false);
     sideDoor(31.28, -68.0, 31.42, -64.8, 0.2, 3.1, 1);                                                 // recessed east double glass side door to 喷泉鱼池 walkway
     sideDoor(31.28, -75.6, 31.42, -72.8, 0.2, 3.1, 1);
-    G.misc.box(31.22, 0, -77.28, 33.15, 0.22, -63.52, granS, granT, true);                                // pale granite threshold along east glazed side entrance
+    G.decal2.box(31.22, 0, -77.28, 33.15, 0.22, -63.52, granS, granT, true);                                // pale granite threshold along east glazed side entrance
     G.misc.box(33.0, 0, -77.6, 33.55, 8.4, -77.1, tealG, tealG, true);                                 // vertical cyan-teal glass seam where 2F annex meets Library (clean_lib_east)
     // 2-storey Library east annex (x 33..55.5, z -97.5..-77.5, h 8.4 m; 0054@65–102s & IMG_2253/2254/2256):
     // clean solid red-brick massing with dramatic 2-storey-tall deep vertical slit recesses on north, east & pool faces,
@@ -2030,9 +2169,9 @@ function buildSpecials(G, scene, dyn) {
     const hDark = C([34, 38, 44]), slitGl = C([30, 42, 50]), sillC = C([196, 198, 196]), mullC = C([150, 154, 158]);
     // 1) South (pool) facade: 8 tall two-storey slit windows (6 west, 2 east), AC condensers & planting strip
     for (const xs of [34.2, 36.1, 38.0, 39.9, 41.8, 43.7, 47.6, 49.6]) {
-      G.misc.wall(xs, -77.45, xs + 0.95, -77.45, 0.9, 6.8, 0, 1, 0, 1, slitGl);
-      G.misc.box(xs - 0.06, 0.82, -77.56, xs + 1.01, 0.92, -77.42, sillC, sillC, false);
-      G.misc.box(xs, 3.88, -77.52, xs + 0.95, 3.98, -77.42, mullC, null, false);
+      G.decal.wall(xs, -77.45, xs + 0.95, -77.45, 0.9, 6.8, 0, 1, 0, 1, slitGl);
+      G.decal2.box(xs - 0.06, 0.82, -77.56, xs + 1.01, 0.92, -77.42, sillC, sillC, false);
+      G.decal2.box(xs, 3.88, -77.52, xs + 0.95, 3.98, -77.42, mullC, null, false);
     }
     for (const xs of [36.1, 43.7, 49.6]) G.misc.box(xs, 0.2, -77.45, xs + 0.9, 0.85, -77.0, C([232, 234, 232]), C([200, 202, 204]), true);
     G.misc.box(33.56, 0.16, -77.45, 53.3, 0.42, -77.1, C([62, 104, 50]), C([70, 118, 56]), true);
@@ -2040,17 +2179,17 @@ function buildSpecials(G, scene, dyn) {
     //    square hole grids in the middle (with white picket AC enclosure at base), and a tall recessed stairwell slot + steps at NE
     for (let k = 0; k < 7; k++) {
       const xs = 34.4 + k * 1.56;
-      G.misc.wall(xs + 0.86, -97.55, xs, -97.55, 0.55, 6.65, 0, 1, 0, 1, slitGl);
-      G.misc.box(xs - 0.05, 0.48, -97.60, xs + 0.91, 0.58, -97.48, sillC, sillC, false);
-      G.misc.box(xs, 3.82, -97.58, xs + 0.86, 3.92, -97.48, mullC, null, false);
+      G.decal.wall(xs + 0.86, -97.55, xs, -97.55, 0.55, 6.65, 0, 1, 0, 1, slitGl);
+      G.decal2.box(xs - 0.05, 0.48, -97.60, xs + 0.91, 0.58, -97.48, sillC, sillC, false);
+      G.decal2.box(xs, 3.82, -97.58, xs + 0.86, 3.92, -97.48, mullC, null, false);
       G.bplain.walls(xs - 0.34, -97.76, xs, -97.50, 0.45, 6.75, 4, 4);                                 // deep vertical brick fin reveal
     }
     G.bplain.walls(45.26, -97.76, 45.62, -97.50, 0.45, 6.75, 4, 4);
     for (const y of [1.9, 3.05, 4.9, 6.05]) for (const x of [46.8, 48.2, 49.6]) {
-      G.misc.wall(x + 0.42, -97.55, x, -97.55, y, y + 0.44, 0, 1, 0, 1, hDark);                        // two 3×2 small square hole grids (0054@78s)
+      G.decal.wall(x + 0.42, -97.55, x, -97.55, y, y + 0.44, 0, 1, 0, 1, hDark);                        // two 3×2 small square hole grids (0054@78s)
     }
     // tall recessed NE entrance/stairwell vertical slot + 3 granite steps (0054@78s)
-    G.misc.wall(53.25, -97.55, 51.65, -97.55, 0.52, 6.75, 0, 1, 0, 1, C([28, 32, 36]));
+    G.decal.wall(53.25, -97.55, 51.65, -97.55, 0.52, 6.75, 0, 1, 0, 1, C([28, 32, 36]));
     for (const [xa, xb] of [[51.45, 51.65], [53.25, 53.45]]) G.bplain.walls(xa, -97.78, xb, -97.50, 0.52, 6.85, 4, 4);
     for (let k = 0; k < 3; k++) G.misc.box(51.35, 0, -98.45 + k * 0.32, 53.55, 0.18 + k * 0.17, -98.13 + k * 0.32, granS, granT, true);
     // neat grey louvered AC unit behind a low white picket fence on the north lawn strip (0054@78s)
@@ -2061,13 +2200,13 @@ function buildSpecials(G, scene, dyn) {
     // 3) East facade (x 55.5, z -97.5..-77.5; 0054@65s & 92s): solid brick dado + 6 tall deep vertical brick slit bays
     for (let k = 0; k < 6; k++) {
       const zs = -93.8 + k * 2.15;
-      G.misc.wall(55.55, zs + 1.05, 55.55, zs, 1.95, 6.65, 0, 1, 0, 1, slitGl);
-      G.misc.box(55.48, 1.88, zs - 0.05, 55.60, 1.98, zs + 1.10, sillC, sillC, false);
+      G.decal.wall(55.55, zs + 1.05, 55.55, zs, 1.95, 6.65, 0, 1, 0, 1, slitGl);
+      G.decal2.box(55.48, 1.88, zs - 0.05, 55.60, 1.98, zs + 1.10, sillC, sillC, false);
       G.bplain.walls(55.50, zs - 0.42, 55.76, zs, 1.85, 6.75, 4, 4);                                   // deep vertical brick fin reveal
     }
     G.bplain.walls(55.50, -82.0, 55.76, -81.58, 1.85, 6.75, 4, 4);
     // Open square roof lightwell with brick crossbeams atop the Library–T4 bridge (tv_d132_35 bottom-left)
-    G.misc.box(34.6, H5 - 1.18, -61.2, 41.4, H5 - 1.05, -54.0, C([38, 40, 44]), C([38, 40, 44]), false);
+    G.decal.box(34.6, H5 - 1.18, -61.2, 41.4, H5 - 1.05, -54.0, C([38, 40, 44]), C([38, 40, 44]), false);
     for (const x of [36.8, 39.2]) G.misc.box(x - 0.2, H5 - 1.15, -61.2, x + 0.2, H5 - 0.5, -54.0, C(PAL.brick), C(PAL.cap), false);
     for (const z of [-59.0, -56.4]) G.misc.box(34.6, H5 - 1.15, z - 0.2, 41.4, H5 - 0.5, z + 0.2, C(PAL.brick), C(PAL.cap), false);
   })();
@@ -2081,13 +2220,13 @@ function buildSpecials(G, scene, dyn) {
     // 1) Recessed Library–教学楼 4 junction (x 33..43, z -63.5..-52.8; hd_0012_libt4 & hd_2260_libt4):
     //    - Upper 2 floors (12.6..H5): 4 iconic tall narrow vertical slits over west portal + 3 matching slits over east pier (south & north)
     for (const sx of [33.6, 34.9, 36.2, 37.5, 39.4, 40.6, 41.8]) {
-      G.misc.wall(sx, -52.76, sx + 0.62, -52.76, 13.5, 18.8, 0, 1, 0, 1, slitG);
-      G.misc.wall(sx + 0.62, -63.54, sx, -63.54, 13.5, 18.8, 0, 1, 0, 1, slitG);
+      G.decal.wall(sx, -52.76, sx + 0.62, -52.76, 13.5, 18.8, 0, 1, 0, 1, slitG);
+      G.decal.wall(sx + 0.62, -63.54, sx, -63.54, 13.5, 18.8, 0, 1, 0, 1, slitG);
     }
     //    - East full-height brick corner pier (38.8..43.0, -55.4..-52.8): carries 「教学楼4」 on left + 3×4 small square punched holes on right (hd_2260_libt4!)
     for (let r = 0; r < 4; r++) for (let c = 0; c < 3; c++) {
       const xh = 40.95 + c * 0.62, yh = 5.0 + r * 1.65;
-      G.misc.wall(xh, -52.76, xh + 0.34, -52.76, yh, yh + 0.44, 0, 1, 0, 1, holeC);
+      G.decal.wall(xh, -52.76, xh + 0.34, -52.76, yh, yh + 0.44, 0, 1, 0, 1, holeC);
     }
     //    - West 3-storey open portal (33.0..38.8, y 0..12.6) with slim full-height divider brick piers + low glass panels in 1F–2F slits (d2_0001@19–24s)
     for (const px of [34.9, 36.7]) {
@@ -2106,7 +2245,7 @@ function buildSpecials(G, scene, dyn) {
     for (const zb of [-51.1, -50.45]) G.misc.box(33.0, 18.6, zb - 0.16, 43.0, 19.2, zb + 0.16, C(PAL.brick), C(PAL.cap), false); // twin slim sky crossbeams
     //    - Recessed 1F north stairwell doorway inside east junction pier, 4-step granite stair, and dark-brown wooden planter boxes (d2_0001@19–24s)
     G.misc.wall(38.76, -61.2, 38.76, -55.6, 0.1, 3.2, 0, 1, 0, 1, slitG);
-    for (const z of [-61.2, -58.4, -55.6]) G.misc.box(38.72, 0.1, z - 0.05, 38.8, 3.2, z + 0.05, frL, frL, true);
+    for (const z of [-61.2, -58.4, -55.6]) G.decal.box(38.72, 0.1, z - 0.05, 38.8, 3.2, z + 0.05, frL, frL, true);
     for (let k = 0; k < 4; k++) G.misc.box(35.0, 0, -53.6 + k * 0.36, 38.8, 0.64 - k * 0.16, -53.24 + k * 0.36, granS, granT, true);
     const woodBox = C([102, 64, 52]), woodRim = C([86, 52, 42]), shrubC = C([46, 86, 42]);
     for (const [bx0, bx1, bz0, bz1, y0, hasShrub] of [
@@ -2125,8 +2264,8 @@ function buildSpecials(G, scene, dyn) {
     const fx0 = 40.6, fx1 = 53.4, fz0 = -77.1, fz1 = -65.3, yRim = -0.22;
     const turfC = C([74, 156, 70]), turfD = C([62, 134, 60]);
     G.misc.box(33.12, -1.2, fz0, fx0, 0.16, -63.6, granS, turfC, true);                                         // turf terrace (x 33.1..40.6)
-    G.misc.box(33.12, 0.16, fz0, 34.4, 0.2, -63.6, turfD, turfD, false);                                         // darker strip at the library's foot
-    for (let z = fz0 + 1.6; z < -64; z += 2.6) G.misc.box(35.0, 0.16, z, 39.9, 0.18, z + 0.08, C([226, 228, 220]), null, false); // turf seam/ edging lines
+    G.decal.box(33.12, 0.16, fz0, 34.4, 0.2, -63.6, turfD, turfD, false);                                         // darker strip at the library's foot
+    for (let z = fz0 + 1.6; z < -64; z += 2.6) G.decal.box(35.0, 0.16, z, 39.9, 0.18, z + 0.08, C([226, 228, 220]), null, false); // turf seam/ edging lines
     G.misc.box(33.12, 0.16, fz0, 40.6, 0.3, fz0 + 0.5, C([60, 104, 50]), C([66, 118, 54]), true);              // hedge at the annex foot
     G.misc.box(fx0, -1.5, fz0, fx1, -0.72, fz1, slate, slate, true);                                      // dark basin bed
     G.misc.top(fx0 + 0.45, fz0 + 0.45, fx1 - 0.45, fz1 - 0.45, -0.45, 1, 1, poolW);                       // deep reflecting pond water
@@ -2139,9 +2278,9 @@ function buildSpecials(G, scene, dyn) {
     for (let ix = 0; ix < 3; ix++) for (let iz = 0; iz < 2; iz++) {
       const jx = lerp(fx0 + 2.6, fx1 - 2.6, ix / 2), jz = iz ? -68.8 : -73.6;
       G.misc.cyl(jx, jz, 0.12, 0.04, -0.45, 0.32, 6, jetC, jetC);
-      G.misc.cyl(jx, jz, 0.3, 0.3, -0.44, -0.41, 8, jetC, jetC);
+      G.decal.cyl(jx, jz, 0.3, 0.3, -0.44, -0.41, 8, jetC, jetC);
     }
-    for (const [lx, lz] of [[44.2, -71.0], [47.6, -67.6], [49.8, -70.2], [46.0, -75.0]]) G.misc.cyl(lx, lz, 0.32, 0.32, -0.44, -0.42, 8, C([86, 140, 66]), C([96, 156, 72]));
+    for (const [lx, lz] of [[44.2, -71.0], [47.6, -67.6], [49.8, -70.2], [46.0, -75.0]]) G.decal.cyl(lx, lz, 0.32, 0.32, -0.44, -0.42, 8, C([86, 140, 66]), C([96, 156, 72]));
     // 3) the walkway along the pool's east side (x 53.4..56.0): small white-coped brick arch bridge at the north end, glass and
     //    steel railings along the level stretch, three steps up to the landing along 教学楼 4
     const wx0 = 53.4, wx1 = 56.0, yW = 0.35, yL = 0.8, balW = C([236, 234, 228]), glassR = C([168, 200, 206]), steelR = C([206, 210, 214]);
@@ -2167,7 +2306,7 @@ function buildSpecials(G, scene, dyn) {
     const glassRail = (x0, z0, x1, z1, y0, y1) => {                                                                    // glass panel + steel handrail, both faces
       G.misc.quad([x0, y0, z0], [x1, y1, z1], [x1, y1 + 1.05, z1], [x0, y0 + 1.05, z0], null, glassR);
       G.misc.quad([x1, y1, z1], [x0, y0, z0], [x0, y0 + 1.05, z0], [x1, y1 + 1.05, z1], null, glassR);
-      G.misc.tube([x0, y0 + 1.06, z0], [x1, y1 + 1.06, z1], 0.035, 5, steelR, false);
+      G.decal.tube([x0, y0 + 1.06, z0], [x1, y1 + 1.06, z1], 0.035, 5, steelR, false);
     };
     for (const [z0, z1, ya, yb] of [[bz1, -66.2, yW, yW], [-66.2, -65.2, yW, yL]]) {
       glassRail(wx0 + 0.05, z0, wx0 + 0.05, z1, ya, yb);                                                                // pool side
@@ -2177,7 +2316,7 @@ function buildSpecials(G, scene, dyn) {
     glassRail(40.6, -65.15, wx0 + 0.05, -65.15, yL, yL);                                                                // along the landing above the pool
     // 4) the water-plant strip between the walkway and the lake, in a white stone curb
     G.misc.top(wx1, -77.4, 58.3, -65.2, -0.42, 1, 1, C([66, 116, 58]));
-    for (let k = 0; k < 26; k++) { const px = 56.2 + (k * 0.37) % 1.9, pz = -77.0 + k * 0.45; G.misc.cyl(px, pz, 0.28, 0.24, -0.42, -0.36, 6, C([82, 140, 66]), C([96, 158, 74])); }
+    for (let k = 0; k < 26; k++) { const px = 56.2 + (k * 0.37) % 1.9, pz = -77.0 + k * 0.45; G.decal.cyl(px, pz, 0.28, 0.24, -0.42, -0.36, 6, C([82, 140, 66]), C([96, 158, 74])); }
     G.misc.box(58.3, -0.9, -77.6, 58.7, -0.12, -65.2, C([210, 210, 204]), C([226, 226, 220]), true);
     G.misc.box(wx1, -0.9, -77.6, 58.7, -0.12, -77.2, C([210, 210, 204]), C([226, 226, 220]), true);
     // 5) 教学楼 4's ground floor (the user's marked views of 2026-11-30 & 12-01, 0054@117–147s, MC section): laid out like the floors
@@ -2199,7 +2338,7 @@ function buildSpecials(G, scene, dyn) {
     G.misc.bottom(93.2, -65.0, 100.8, -63.5, 5.4, C(PAL.brickDark));
     for (const yw of [7.2, 10.6]) for (let k = 0; k < 4; k++) {
       const xw = 94.1 + k * 1.65;
-      G.misc.wall(xw + 0.56, -65.03, xw, -65.03, yw, yw + 0.62, 0, 1, 0, 1, C([34, 38, 44]));
+      G.decal.wall(xw + 0.56, -65.03, xw, -65.03, yw, yw + 0.62, 0, 1, 0, 1, C([34, 38, 44]));
     }
     // Structural brick piers & 3 huge wide segmental brick arches on BOTH north (-63.5, open onto the corridor) and south (-51.5,
     // an arch wall closed behind) facades of T4
@@ -2249,7 +2388,7 @@ function buildSpecials(G, scene, dyn) {
     G.misc.box(46.46, 0.08, -57.32, 54.9, 4.3, -57.18, plaster, plaster, false);
     for (let k = 0; k < 4; k++) G.misc.box(47.4 + k * 0.75, 1.75, -57.46, 47.62 + k * 0.75, 2.05, -57.32, phoneY, phoneY, true);
     G.misc.box(47.1, 0.8, -57.75, 50.4, 1.55, -57.32, C([222, 214, 196]), C([230, 224, 208]), true);
-    G.misc.wall(52.9, -57.35, 51.8, -57.35, 0.8, 2.95, 0, 1, 0, 1, doorG);
+    G.decal.wall(52.9, -57.35, 51.8, -57.35, 0.8, 2.95, 0, 1, 0, 1, doorG);
     for (const x of [47.6, 49.4, 51.2, 53.0]) {                                                                      // maroon display boards on stands
       G.misc.box(x, 1.05, -59.66, x + 1.3, 2.55, -59.58, board, board, true);
       G.misc.box(x + 0.1, 0.8, -59.65, x + 0.16, 1.05, -59.59, steelR, steelR, true);
@@ -2260,17 +2399,17 @@ function buildSpecials(G, scene, dyn) {
     // lush green artificial-grass wall panel w/ framed white display board on east wall, dark runner mats & metal-grid ceiling (d2_0006@20s)
     G.misc.box(43.03, 0, -61.78, 43.14, 4.3, -53.22, plaster, plaster, false);
     G.misc.box(46.46, 0.08, -57.18, 46.6, 4.3, -53.2, plaster, plaster, false);
-    for (let z = -60.9; z < -53.8; z += 1.5) for (const y of [2.1, 2.75]) G.misc.wall(43.17, z + 0.22, 43.17, z - 0.22, y, y + 0.42, 0, 1, 0, 1, C([60, 66, 70]));
+    for (let z = -60.9; z < -53.8; z += 1.5) for (const y of [2.1, 2.75]) G.decal.wall(43.17, z + 0.22, 43.17, z - 0.22, y, y + 0.42, 0, 1, 0, 1, C([60, 66, 70]));
     for (let k = 0; k < 4; k++) {
       const zp = -58.8 + k * 0.52;
-      G.misc.box(43.15, 1.35, zp, 43.19, 3.15, zp + 0.34, C([216, 214, 206]), C([190, 48, 44]), false);       // tall vertical plaques
-      G.misc.box(43.15, 2.86, zp, 43.20, 3.16, zp + 0.34, C([184, 46, 42]), C([184, 46, 42]), false);         // red top header
+      G.decal2.box(43.15, 1.35, zp, 43.19, 3.15, zp + 0.34, C([216, 214, 206]), C([190, 48, 44]), false);       // tall vertical plaques
+      G.decal2.box(43.15, 2.86, zp, 43.20, 3.16, zp + 0.34, C([184, 46, 42]), C([184, 46, 42]), false);         // red top header
     }
     G.misc.box(46.30, 0.8, -57.1, 46.46, 1.24, -53.3, C([128, 130, 128]), C([164, 166, 164]), true);          // stone plinth bench
     G.misc.box(46.38, 1.24, -57.1, 46.46, 3.52, -53.3, C([46, 108, 42]), C([56, 122, 48]), false);            // green artificial-grass wall panel
-    G.misc.box(46.34, 1.68, -56.6, 46.39, 3.08, -53.8, C([192, 114, 82]), C([192, 114, 82]), false);          // terracotta frame
-    G.misc.wall(46.33, -56.5, 46.33, -53.9, 1.76, 3.00, 0, 1, 0, 1, C([236, 238, 238]));                      // white display board
-    G.misc.box(43.65, 0.80, -61.5, 46.05, 0.82, -51.6, C([48, 50, 52]), C([54, 56, 58]), false);              // dark anti-slip rubber runner mats
+    G.decal.box(46.34, 1.68, -56.6, 46.39, 3.08, -53.8, C([192, 114, 82]), C([192, 114, 82]), false);          // terracotta frame
+    G.decal2.wall(46.33, -56.5, 46.33, -53.9, 1.76, 3.00, 0, 1, 0, 1, C([236, 238, 238]));                      // white display board
+    G.decal.box(43.65, 0.80, -61.5, 46.05, 0.82, -51.6, C([48, 50, 52]), C([54, 56, 58]), false);              // dark anti-slip rubber runner mats
     G.misc.bottom(43.14, -57.2, 46.46, -51.5, 3.6, ceilD);
     for (let z = -56.9; z < -51.6; z += 0.6) G.misc.box(43.14, 3.5, z, 46.46, 3.6, z + 0.06, C([90, 94, 98]), null, false);
     for (const [x0, x1] of [[43.4, 43.62], [46.2, 46.42]]) G.misc.box(x0, 1.7, -52.9, x1, 2.02, -52.78, phoneY, phoneY, true);  // phones by the exit
@@ -2288,7 +2427,7 @@ function buildSpecials(G, scene, dyn) {
     }
     G.misc.box(xC0 + 0.02, 0.8, zE1 + 0.02, xC0 + 0.14, 4.3, -51.52, plaster, plaster, false);                       // white walls, small deep windows, phones on south arm
     G.misc.box(xC1 - 0.14, 0.8, zE1 + 0.02, xC1 - 0.02, 4.3, -51.52, plaster, plaster, false);
-    for (let z = -59.6; z < -53.8; z += 1.5) for (const y of [2.1, 2.75]) G.misc.wall(xC1 - 0.16, z - 0.22, xC1 - 0.16, z + 0.22, y, y + 0.42, 0, 1, 0, 1, C([60, 66, 70]));
+    for (let z = -59.6; z < -53.8; z += 1.5) for (const y of [2.1, 2.75]) G.decal.wall(xC1 - 0.16, z - 0.22, xC1 - 0.16, z + 0.22, y, y + 0.42, 0, 1, 0, 1, C([60, 66, 70]));
     G.misc.bottom(xC0, zE0, xC1, -51.5, 3.6, ceilD);
     for (let z = zE0 + 0.3; z < -51.6; z += 0.6) G.misc.box(xC0 + 0.14, 3.5, z, xC1 - 0.14, 3.6, z + 0.06, C([90, 94, 98]), null, false);
     for (const [x0, x1] of [[xC0 + 0.15, xC0 + 0.37], [xC1 - 0.37, xC1 - 0.15]]) G.misc.box(x0, 1.7, -53.4, x1, 2.02, -53.28, phoneY, phoneY, true);
@@ -2311,13 +2450,13 @@ function buildSpecials(G, scene, dyn) {
     }
     for (let x = xFlat + 1.2; x < x1 - 1.5; x += 1.6) {                                                      // anti-skid grooves across the slope
       const ya = yF(x) + 0.02, yb = yF(x + 0.3) + 0.02;
-      G.misc.quad([x, ya, zS - 0.15], [x + 0.3, yb, zS - 0.15], [x + 0.3, yb, zN + 0.15], [x, ya, zN + 0.15], null, C([136, 138, 138]));
+      G.decal.quad([x, ya, zS - 0.15], [x + 0.3, yb, zS - 0.15], [x + 0.3, yb, zN + 0.15], [x, ya, zN + 0.15], null, C([136, 138, 138]));
     }
     G.misc.wall(x0, zS, x0, zN, deep, 0, 0, 1, 0, 1, conc);                                                  // end wall with the car park's mouth
-    G.misc.wall(x0 + 0.02, zS - 0.45, x0 + 0.02, zN + 0.45, deep, deep + 2.45, 0, 1, 0, 1, dark);
+    G.decal.wall(x0 + 0.02, zS - 0.45, x0 + 0.02, zN + 0.45, deep, deep + 2.45, 0, 1, 0, 1, dark);
     G.misc.box(x0 + 0.04, deep + 2.5, zN + 0.35, x0 + 0.2, deep + 2.72, zS - 0.35, barY, barY, false);       // yellow height bar over it
     // copings, the kerb wall along the road and the railings
-    G.misc.box(x0 - 0.3, 0, zN - 0.3, x1 - 1.0, 0.12, zN, granS, granT, true);
+    G.decal.box(x0 - 0.3, 0, zN - 0.3, x1 - 1.0, 0.12, zN, granS, granT, true);
     G.misc.box(x0 - 0.3, 0, zS, x1 - 4.0, 0.45, zS + 0.32, granS, granT, true);
     G.misc.box(x0 - 0.3, 0, zN, x0, 0.45, zS, granS, granT, true);
     const rail = (pts, y0) => {
@@ -2352,11 +2491,11 @@ function buildSpecials(G, scene, dyn) {
       G.misc.quad([oA[0], yA, oA[1]], [oB[0], yB, oB[1]], [iB[0], yB, iB[1]], [iA[0], yA, iA[1]], null, floorC);
       const rMid = (s.rIn + s.rOut) / 2;
       const m0A = pt(rMid + 0.09, aA), m0B = pt(rMid + 0.09, aB), m1A = pt(rMid - 0.09, aA), m1B = pt(rMid - 0.09, aB);
-      G.misc.quad([m0A[0], yA + 0.02, m0A[1]], [m0B[0], yB + 0.02, m0B[1]], [m1B[0], yB + 0.02, m1B[1]], [m1A[0], yA + 0.02, m1A[1]], null, laneC);
+      G.decal.quad([m0A[0], yA + 0.02, m0A[1]], [m0B[0], yB + 0.02, m0B[1]], [m1B[0], yB + 0.02, m1B[1]], [m1A[0], yA + 0.02, m1A[1]], null, laneC);
       if (k % 2 === 1 && k < n - 1) {
         const aG = lerp(aA, aB, 0.25), yG = lerp(yA, yB, 0.25) + 0.02;
         const gO0 = pt(s.rOut - 0.15, aA), gO1 = pt(s.rOut - 0.15, aG), gI1 = pt(s.rIn + 0.15, aG), gI0 = pt(s.rIn + 0.15, aA);
-        G.misc.quad([gO0[0], yA + 0.02, gO0[1]], [gO1[0], yG, gO1[1]], [gI1[0], yG, gI1[1]], [gI0[0], yA + 0.02, gI0[1]], null, grooveC);
+        G.decal.quad([gO0[0], yA + 0.02, gO0[1]], [gO1[0], yG, gO1[1]], [gI1[0], yG, gI1[1]], [gI0[0], yA + 0.02, gI0[1]], null, grooveC);
       }
       // Curved retaining walls (inner faces down to ramp floor, outer parapet faces 0..yPar, granite coping tops)
       G.misc.quad([oB[0], yB, oB[1]], [oA[0], yA, oA[1]], [oA[0], yPar, oA[1]], [oB[0], yPar, oB[1]], null, retW);      // outer wall facing in
@@ -2384,7 +2523,7 @@ function buildSpecials(G, scene, dyn) {
     const tx = -uz, tz = ux;                                                                                  // -tangent pointing slightly up-ramp off the end wall
     const mA = [i1[0] + ux * 0.45 + tx * 0.06, i1[1] + uz * 0.45 + tz * 0.06];
     const mB = [o1[0] - ux * 0.45 + tx * 0.06, o1[1] - uz * 0.45 + tz * 0.06];
-    G.misc.wall(mA[0], mA[1], mB[0], mB[1], deep, deep + 2.55, 0, 1, 0, 1, dark);
+    G.decal.wall(mA[0], mA[1], mB[0], mB[1], deep, deep + 2.55, 0, 1, 0, 1, dark);
     G.misc.tube([mA[0], deep + 2.68, mA[1]], [mB[0], deep + 2.68, mB[1]], 0.09, 5, barY, false);              // yellow clearance bar
     for (const yr of [yCap + 0.5, yCap + 0.96]) G.misc.tube([i1[0], yr, i1[1]], [o1[0], yr, o1[1]], 0.026, 5, steel, false);
     // Entry threshold details at west mouth (z = 75.8..78.0): yellow-black speed bump, drainage grate, and blue P garage sign (d2_0002@100s)
@@ -2392,10 +2531,10 @@ function buildSpecials(G, scene, dyn) {
       G.misc.box(x, 0, 75.55, x + 0.34, 0.07, 75.92, barY, barY, false);
       G.misc.box(x + 0.34, 0, 75.55, Math.min(59.2, x + 0.65), 0.07, 75.92, dark, dark, false);
     }
-    G.misc.box(52.7, 0.01, 77.65, 59.3, 0.04, 78.02, C([154, 158, 162]), C([192, 196, 200]), false);          // steel drainage trench grate
+    G.decal.box(52.7, 0.01, 77.65, 59.3, 0.04, 78.02, C([154, 158, 162]), C([192, 196, 200]), false);          // steel drainage trench grate
     G.misc.cyl(60.6, 76.2, 0.045, 0.045, 0, 2.35, 6, steel, steel);                                           // blue P underground garage sign
-    G.misc.box(60.22, 1.55, 76.16, 60.98, 2.32, 76.24, signB, signB, false);
-    G.misc.box(60.45, 1.82, 76.14, 60.75, 2.18, 76.26, C([242, 244, 246]), C([242, 244, 246]), false);
+    G.decal.box(60.22, 1.55, 76.16, 60.98, 2.32, 76.24, signB, signB, false);
+    G.decal2.box(60.45, 1.82, 76.14, 60.75, 2.18, 76.26, C([242, 244, 246]), C([242, 244, 246]), false);
   })();
 
   /* --- 科艺楼 / 艺术楼 courtyard, asymmetric west wall-vs-corridor, north 3F–4F open corridors & SE projecting entrance porch
@@ -2435,7 +2574,7 @@ function buildSpecials(G, scene, dyn) {
     const deckC = C([116, 76, 62]), paleW = C([218, 216, 212]);
     G.misc.top(-131.0, -129.6, -116.0, -127.0, 12.05, 1, 1, deckC);
     G.misc.top(-116.0, -128.8, -101.0, -126.2, 12.05, 1, 1, deckC);
-    G.misc.wall(-134.5, -131.14, -96.0, -131.14, 12.0, H4 - 1.1, 0, 1, 0, 1, paleW);                       // pale-plaster north gallery wall behind the 4F garden
+    G.decal.wall(-134.5, -131.14, -96.0, -131.14, 12.0, H4 - 1.1, 0, 1, 0, 1, paleW);                       // pale-plaster north gallery wall behind the 4F garden
     for (let x = -132.5; x <= -97.5; x += 2.2) G.misc.box(x - 0.08, 12.0, -131.18, x + 0.08, H4 - 1.1, -131.04, granS, granS, false);
     G.bplain.walls(-134.5, -123.72, -96.0, -123.1, H4 - 1.15, H4, 4, 4);                                   // continuous south top parapet beam bridging over open 4F terrace
     G.misc.top(-134.5, -123.72, -96.0, -123.1, H4, 1, 1, capC);
@@ -2482,34 +2621,34 @@ function buildSpecials(G, scene, dyn) {
       G.misc.cyl(-124.55, z, 0.03, 0.03, y, y + 0.92, 5, steel, steel);
     }
     // Round red-brick colonnade columns UNDER the real south (-134.0..-131.2) & east (-74.0..-71.4) 1F overhangs + recessed wooden doors (5D5A4381 & tv_d136_keyi_n!)
-    for (let x = -128.0; x <= -77.0; x += 7.2) G.misc.cyl(x, -133.4, 0.42, 0.42, yD, 4.4, 12, bk, capC);
+    for (let x = -128.0; x <= -77.0; x += 7.2) G.misc.cyl(x, -133.4, 0.42, 0.42, yD, 4.4, 12, bk);   // no cap: it lay level with the corridor deck above and flickered through it
     G.misc.wall(-75.0, -131.28, -130.5, -131.28, yD, 4.2, 0, 1, 0, 1, glD);
     for (const dx of [-114.5, -96.5, -82.5]) {
       G.misc.wall(dx + 1.1, -131.36, dx - 1.1, -131.36, yD, yD + 2.65, 0, 1, 0, 1, wood);
-      G.misc.box(dx - 0.04, yD, -131.40, dx + 0.04, yD + 2.65, -131.30, dark, dark, true);
-      G.misc.box(dx - 1.15, yD + 2.6, -131.40, dx + 1.15, yD + 2.72, -131.28, dark, dark, false);
+      G.decal.box(dx - 0.04, yD, -131.40, dx + 0.04, yD + 2.65, -131.30, dark, dark, true);
+      G.decal.box(dx - 1.15, yD + 2.6, -131.40, dx + 1.15, yD + 2.72, -131.28, dark, dark, false);
     }
-    for (let z = -163.0; z <= -137.0; z += 6.5) G.misc.cyl(-73.4, z, 0.40, 0.40, 0.08, 4.4, 12, bk, capC);
-    G.misc.wall(-71.46, -165.0, -71.46, -136.0, 0.1, 4.2, 0, 1, 0, 1, glD);
+    for (let z = -163.0; z <= -137.0; z += 6.5) G.misc.cyl(-73.4, z, 0.40, 0.40, 0.08, 4.4, 12, bk);   // (capless under the deck, as above)
+    G.decal.wall(-71.46, -165.0, -71.46, -136.0, 0.1, 4.2, 0, 1, 0, 1, glD);
     // 4) SE projecting brick+skylight entrance porch (-70.6..-63.8, z -123.1..-119.8; tv_d136_keyi_c bottom-right & tv_d132_keyi_w!)
     //    overhanging the recessed 1F glazed doorway & wide white granite steps descending to the 林荫路 zebra crossing + SW corner small holes
     G.misc.box(-70.4, 12.2, -123.0, -64.0, 12.65, -120.0, steel, railG, false);                            // sloped glass skylight atop the SE projecting brick porch
     for (let x = -70.0; x <= -64.4; x += 1.4) G.misc.box(x - 0.05, 12.6, -123.0, x + 0.05, 12.72, -120.0, steel, steel, false);
     for (let r = 0; r < 4; r++) for (let c = 0; c < 4; c++) {
       const xh = -69.8 + c * 1.48, yh = 5.2 + r * 1.65;
-      G.misc.wall(xh, -119.76, xh + 0.44, -119.76, yh, yh + 0.46, 0, 1, 0, 1, holeC);                     // small square punched holes on SE projecting porch
+      G.decal.wall(xh, -119.76, xh + 0.44, -119.76, yh, yh + 0.46, 0, 1, 0, 1, holeC);                     // small square punched holes on SE projecting porch
     }
     for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) {
       const xh = -144.8 + c * 2.8, yh = 9.2 + r * 2.2;
-      G.misc.wall(xh, -123.06, xh + 0.48, -123.06, yh, yh + 0.48, 0, 1, 0, 1, holeC);                     // SW solid brick corner small square holes (tv_d136_keyi_c)
+      G.decal.wall(xh, -123.06, xh + 0.48, -123.06, yh, yh + 0.48, 0, 1, 0, 1, holeC);                     // SW solid brick corner small square holes (tv_d136_keyi_c)
     }
-    G.misc.wall(-70.4, -125.54, -64.0, -125.54, 0.65, 3.85, 0, 1, 0, 1, glD);                             // SE recessed 1F glazed double entrance doors
-    for (const x of [-70.4, -68.25, -66.15, -64.0]) G.misc.box(x - 0.05, 0.65, -125.58, x + 0.05, 3.85, -125.48, steel, steel, true);
+    G.decal.wall(-70.4, -125.54, -64.0, -125.54, 0.65, 3.85, 0, 1, 0, 1, glD);                             // SE recessed 1F glazed double entrance doors
+    for (const x of [-70.4, -68.25, -66.15, -64.0]) G.decal2.box(x - 0.05, 0.65, -125.58, x + 0.05, 3.85, -125.48, steel, steel, true);
     G.misc.box(-70.6, 0, -125.6, -63.8, 0.65, -121.6, granS, granT, true);
     for (let k = 0; k < 5; k++) G.misc.box(-70.6, 0, -121.6 + k * 0.46, -63.8, 0.65 - (k + 1) * 0.12, -121.14 + k * 0.46, granS, granT, true);
     G.bplain.walls(-70.9, -121.6, -70.6, -119.3, 0, 0.72, 4, 4); G.bplain.walls(-63.8, -121.6, -63.5, -119.3, 0, 0.72, 4, 4);
     // SE lakeside 1F entrance south of 演播厅 drum (x = -62.5, z -141.5..-137.5; elev_keyi_ew)
-    G.misc.wall(-62.46, -137.6, -62.46, -141.4, 0.35, 3.4, 0, 1, 0, 1, glD);
+    G.decal.wall(-62.46, -137.6, -62.46, -141.4, 0.35, 3.4, 0, 1, 0, 1, glD);
     G.misc.box(-62.5, 0, -141.6, -61.0, 0.35, -137.4, granS, granT, true);
     // Wide stone staircase between 科艺楼 2F north block and freestanding 2F courtyard hall + east glass canopy skirt (d136_06/07)
     for (let k = 0; k < 6; k++) {
@@ -2528,14 +2667,14 @@ function buildSpecials(G, scene, dyn) {
     // 1) South outer face: low brick screen gallery (-132.5..-90.5) w/ 8 white AC condensers + SW recessed 1F doorway + SE wide open 1F portal (hd_0136_labs!)
     G.bplain.walls(-132.5, -53.1, -90.5, -50.8, 0, 3.4, 4, 4);
     G.misc.top(-132.5, -53.1, -90.5, -50.8, 3.4, 1, 1, capC);
-    G.misc.wall(-131.5, -50.76, -91.5, -50.76, 2.55, 2.95, 0, 1, 0, 1, darkS);
+    G.decal.wall(-131.5, -50.76, -91.5, -50.76, 2.55, 2.95, 0, 1, 0, 1, darkS);
     for (const ax of [-124.2, -120.4, -114.6, -111.0, -108.5, -103.5, -99.8, -93.6]) {
       G.misc.box(ax, 3.4, -52.5, ax + 1.1, 4.35, -51.5, unitW, unitT, true);                               // 8 white AC condensers along gallery top (hd_0136_labs)
     }
     // SW open 1F entrance vestibule (-142.8..-136.2): recessed glazed lobby doors on east jamb + pale stone floor
     G.misc.top(-142.8, -63.1, -136.2, -53.1, 0.08, 1, 1, granT);
-    G.misc.wall(-136.26, -59.5, -136.26, -54.5, 0.08, 3.4, 0, 1, 0, 1, glD);
-    for (const z of [-59.5, -57.0, -54.5]) G.misc.box(-136.3, 0.08, z - 0.05, -136.2, 3.4, z + 0.05, steel, steel, true);
+    G.decal.wall(-136.26, -59.5, -136.26, -54.5, 0.08, 3.4, 0, 1, 0, 1, glD);
+    for (const z of [-59.5, -57.0, -54.5]) G.decal2.box(-136.3, 0.08, z - 0.05, -136.2, 3.4, z + 0.05, steel, steel, true);
     // SE WIDE OPEN 1F PASS-THROUGH PORTAL (-90.5..-75.0, z -63.1..-53.1): round brick piers + paved pass-through floor
     G.misc.top(-90.5, -63.1, -75.0, -53.1, 0.08, 1, 1, granT);
     for (const x of [-89.6, -82.8, -75.8]) for (const z of [-62.3, -53.9]) G.misc.cyl(x, z, 0.36, 0.36, 0.08, 4.4, 12, bk, capC);
@@ -2543,13 +2682,13 @@ function buildSpecials(G, scene, dyn) {
     const yL = 1.05;
     // North courtyard colonnade (under north bar overhang -90.6..-87.8)
     G.misc.box(-136.2, 0, -90.6, -74.0, yL, -82.4, granS, granT, true);
-    for (const cx of [-132.5, -124.2, -115.6, -108.5, -101.5, -94.0, -85.4, -77.0]) G.misc.cyl(cx, -88.3, 0.35, 0.35, yL, 4.4, 12, bk, capC);
-    for (const [xa, xb] of [[-135.5, -111.5], [-98.5, -74.5]]) G.misc.wall(xa, -90.54, xb, -90.54, yL, 4.2, 0, 1, 0, 1, glD);
-    for (const dx of [-124.0, -86.0]) G.misc.wall(dx - 1.0, -90.48, dx + 1.0, -90.48, yL, yL + 2.55, 0, 1, 0, 1, wood);
+    for (const cx of [-132.5, -124.2, -115.6, -108.5, -101.5, -94.0, -85.4, -77.0]) G.misc.cyl(cx, -88.3, 0.35, 0.35, yL, 4.4, 12, bk);   // capless under the deck
+    for (const [xa, xb] of [[-135.5, -111.5], [-98.5, -74.5]]) G.decal.wall(xa, -90.54, xb, -90.54, yL, 4.2, 0, 1, 0, 1, glD);
+    for (const dx of [-124.0, -86.0]) G.decal2.wall(dx - 1.0, -90.48, dx + 1.0, -90.48, yL, yL + 2.55, 0, 1, 0, 1, wood);
     // South courtyard colonnade (under south bar overhang -63.1..-60.3; tv_d132_45 top!)
     G.misc.box(-136.2, 0, -66.5, -90.5, yL, -60.3, granS, granT, true);
-    for (const cx of [-132.5, -124.2, -115.6, -108.5, -101.5, -94.0]) G.misc.cyl(cx, -62.5, 0.35, 0.35, yL, 4.4, 12, bk, capC);
-    G.misc.wall(-91.0, -60.36, -135.5, -60.36, yL, 4.2, 0, 1, 0, 1, glD);
+    for (const cx of [-132.5, -124.2, -115.6, -108.5, -101.5, -94.0]) G.misc.cyl(cx, -62.5, 0.35, 0.35, yL, 4.4, 12, bk);   // capless under the deck
+    G.decal.wall(-91.0, -60.36, -135.5, -60.36, yL, 4.2, 0, 1, 0, 1, glD);
     // Matching 3 granite staircases & 2 raised brick hedge planters on BOTH north & south courtyard edges
     for (const [xa, xb] of [[-135.4, -129.6], [-110.8, -99.2], [-82.0, -75.6]]) {
       for (let k = 0; k < 6; k++) {
@@ -2590,29 +2729,29 @@ function buildSpecials(G, scene, dyn) {
     for (let k = 0; k < 3; k++) G.misc.box(-148.0 + k * 0.4, 0, -75.5, -147.6 + k * 0.4, 0.08 + k * 0.08, -68.5, granS, granT, true);
     // 4) North bar entrances: central-west wide open 1F pass-through (-111..-99) & NE projecting 2F brick porch + steps (-75.5..-68.5; tv_d132_45!)
     G.misc.top(-111.0, -99.0, -99.0, -90.6, 0.08, 1, 1, granT);
-    G.misc.wall(-110.94, -91.2, -110.94, -98.4, 0.08, 3.6, 0, 1, 0, 1, glD);                              // recessed west vestibule glazing inside central portal
-    G.misc.wall(-99.06, -98.4, -99.06, -91.2, 0.08, 3.6, 0, 1, 0, 1, glD);                                // recessed east vestibule glazing inside central portal
-    G.misc.wall(-68.7, -96.66, -75.3, -96.66, 0.65, 3.85, 0, 1, 0, 1, glD);                               // NE recessed 1F glazed double entrance doors
-    for (const x of [-75.3, -73.1, -70.9, -68.7]) G.misc.box(x - 0.05, 0.65, -96.72, x + 0.05, 3.85, -96.60, steel, steel, true);
+    G.decal.wall(-110.94, -91.2, -110.94, -98.4, 0.08, 3.6, 0, 1, 0, 1, glD);                              // recessed west vestibule glazing inside central portal
+    G.decal.wall(-99.06, -98.4, -99.06, -91.2, 0.08, 3.6, 0, 1, 0, 1, glD);                                // recessed east vestibule glazing inside central portal
+    G.decal.wall(-68.7, -96.66, -75.3, -96.66, 0.65, 3.85, 0, 1, 0, 1, glD);                               // NE recessed 1F glazed double entrance doors
+    for (const x of [-75.3, -73.1, -70.9, -68.7]) G.decal2.box(x - 0.05, 0.65, -96.72, x + 0.05, 3.85, -96.60, steel, steel, true);
     G.misc.box(-75.5, 0, -101.6, -68.5, 0.65, -96.6, granS, granT, true);
     for (let k = 0; k < 5; k++) G.misc.box(-75.5, 0, -101.6 - (k + 1) * 0.48, -68.5, 0.65 - (k + 1) * 0.12, -101.6 - k * 0.48, granS, granT, true);
     G.bplain.walls(-75.8, -104.0, -75.5, -101.6, 0, 0.72, 4, 4); G.bplain.walls(-68.5, -104.0, -68.2, -101.6, 0, 0.72, 4, 4);
     for (let r = 0; r < 2; r++) for (let c = 0; c < 4; c++) {
       const xh = -74.6 + c * 1.55, yh = 5.2 + r * 1.7;
-      G.misc.wall(xh + 0.44, -101.64, xh, -101.64, yh, yh + 0.46, 0, 1, 0, 1, darkS);                     // small square holes on NE projecting porch
+      G.decal.wall(xh + 0.44, -101.64, xh, -101.64, yh, yh + 0.46, 0, 1, 0, 1, darkS);                     // small square holes on NE projecting porch
     }
     for (let r = 0; r < 3; r++) for (let c = 0; c < 4; c++) {
       const xh = -67.6 + c * 1.25, yh = 10.6 + r * 1.55;
-      G.misc.wall(xh + 0.42, -99.04, xh, -99.04, yh, yh + 0.44, 0, 1, 0, 1, darkS);                       // NE corner brick small square holes (tv_d132_45!)
+      G.decal.wall(xh + 0.42, -99.04, xh, -99.04, yh, yh + 0.44, 0, 1, 0, 1, darkS);                       // NE corner brick small square holes (tv_d132_45!)
     }
     // 5) East wing: courtyard west 1F round-column colonnade + east alley side door (-86.2..-82.6) + SE vertical open slot (-65.4..-63.1; clean_lab_east!)
     for (let z = -84.5; z <= -66.5; z += 6.0) G.misc.cyl(-73.4, z, 0.36, 0.36, 0.08, 4.4, 12, bk, capC);
-    G.misc.wall(-71.46, -86.5, -71.46, -64.5, 0.08, 4.2, 0, 1, 0, 1, glD);
-    G.misc.wall(-64.34, -82.8, -64.34, -86.0, 0.4, 3.8, 0, 1, 0, 1, glD);                                 // east side recessed 1F door north of 2F brick projection
+    G.decal.wall(-71.46, -86.5, -71.46, -64.5, 0.08, 4.2, 0, 1, 0, 1, glD);
+    G.decal.wall(-64.34, -82.8, -64.34, -86.0, 0.4, 3.8, 0, 1, 0, 1, glD);                                 // east side recessed 1F door north of 2F brick projection
     G.misc.box(-64.4, 0, -86.2, -62.2, 0.4, -82.6, granS, granT, true);
     for (let k = 0; k < 3; k++) G.misc.box(-62.2 + k * 0.36, 0, -86.2, -61.84 + k * 0.36, 0.3 - k * 0.09, -82.6, granS, granT, true);
     // SE vertical open slot (-64.4..-62.6, z -65.4..-63.1): 1F doorway + steps + 2F/3F/4F open floor decks & railings
-    G.misc.wall(-64.34, -63.2, -64.34, -65.3, 0.35, 3.8, 0, 1, 0, 1, glD);
+    G.decal.wall(-64.34, -63.2, -64.34, -65.3, 0.35, 3.8, 0, 1, 0, 1, glD);
     G.misc.box(-64.4, 0, -65.4, -62.0, 0.35, -63.1, granS, granT, true);
     for (const y of [4.2, 8.4, 12.6]) {
       G.misc.box(-64.4, y - 0.3, -65.4, -62.6, y, -63.1, bk, granT, false);
@@ -2651,7 +2790,7 @@ function buildSpecials(G, scene, dyn) {
         G.misc.wall(-61.98, z, -47.02, z, y, y + 1.0, 0, 1, 0, 1, rail);
         G.misc.wall(-47.02, z, -61.98, z, y, y + 1.0, 0, 1, 0, 1, rail);
       }
-      G.misc.box(-61.98, y + 0.98, -58.36, -47.02, y + 1.04, -58.24, C([186, 190, 194]), null, false);
+      G.decal.box(-61.98, y + 0.98, -58.36, -47.02, y + 1.04, -58.24, C([186, 190, 194]), null, false);
     }
     // Inner rear piers supporting the recessed galleries
     for (const xc of [-59.5, -50.2]) G.bplain.walls(xc - 0.35, -58.8, xc + 0.35, -58.1, 0, 15.8, 4, 4);
@@ -2693,7 +2832,7 @@ function buildSpecials(G, scene, dyn) {
     // 2 white AC condenser units on the 演播厅 curved dark roof + small north windows on the NE brick stair tower (zoom_keyi_sign.jpg)
     const acW = C([232, 234, 234]), acT = C([158, 162, 166]), winD = C([34, 38, 44]);
     for (const dz of [-1.2, 0.5]) G.misc.box(-58.2, h - 0.9, -155.8 + dz, -56.4, h + 0.45, -154.5 + dz, acW, acT, true);
-    for (const xw of [-59.8, -58.4]) G.misc.wall(xw + 0.65, -176.24, xw, -176.24, 9.2, 10.4, 0, 1, 0, 1, winD);
+    for (const xw of [-59.8, -58.4]) G.decal.wall(xw + 0.65, -176.24, xw, -176.24, 9.2, 10.4, 0, 1, 0, 1, winD);
   })();
 
   /* --- the arch under the 2F brick wing where the campus road passes + small square holes along the full wing (photos/lib.jpg) --- */
@@ -2709,8 +2848,8 @@ function buildSpecials(G, scene, dyn) {
     // Delicate rows of small deep square punched holes along BOTH east and west solid-brick faces of the 2F wing (photos/lib.jpg)
     const winD = C([38, 42, 46]);
     for (const yw of [5.15, 6.45]) for (let zw = -50.6; zw <= 0.8; zw += 1.65) {
-      G.misc.wall(xa - 0.03, zw - 0.22, xa - 0.03, zw + 0.22, yw, yw + 0.44, 0, 1, 0, 1, winD);
-      if (zw < -12.2 || zw > -3.8) G.misc.wall(xb + 0.03, zw + 0.22, xb + 0.03, zw - 0.22, yw, yw + 0.44, 0, 1, 0, 1, winD);
+      G.decal.wall(xa - 0.03, zw - 0.22, xa - 0.03, zw + 0.22, yw, yw + 0.44, 0, 1, 0, 1, winD);
+      if (zw < -12.2 || zw > -3.8) G.decal.wall(xb + 0.03, zw + 0.22, xb + 0.03, zw - 0.22, yw, yw + 0.44, 0, 1, 0, 1, winD);
     }
   })();
 
@@ -2731,7 +2870,7 @@ function buildSpecials(G, scene, dyn) {
         G.misc.quad([ax0, ye - 0.14, az1], [ax1, ye - 0.14, az1], [ax1, yr, zc], [ax0, yr, zc], null, tileA);
         G.misc.quad([ax1, ye - 0.14, az0], [ax0, ye - 0.14, az0], [ax0, yr, zc], [ax1, yr, zc], null, tileB);
         G.misc.quad([ax0, ye - 0.24, az1], [ax1, ye - 0.24, az1], [ax1, ye - 0.12, az1], [ax0, ye - 0.12, az1], null, fasciaC);
-        G.misc.quad([ax1, ye - 0.24, az0], [ax0, ye - 0.24, az0], [ax0, ye - 0.12, az0], [ax1, ye - 0.12, az0], null, fasciaC);
+        G.decal.quad([ax1, ye - 0.24, az0], [ax0, ye - 0.24, az0], [ax0, ye - 0.12, az0], [ax1, ye - 0.12, az0], null, fasciaC);
         G.misc.box(ax0, yr - 0.04, zc - 0.16, ax1, yr + 0.14, zc + 0.16, ridgeC, ridgeC, false);
         if (endA) {
           G.misc.tri([x0, ye, z0], [x0, ye, z1], [x0, yr, zc], null, gableC);
@@ -2781,15 +2920,15 @@ function buildSpecials(G, scene, dyn) {
     const gWin = (x, out, zc) => {
       const xf = x + out * 0.04;
       if (out > 0) {
-        G.misc.wall(xf, zc + 0.55, xf, zc - 0.55, 1.05, 2.75, 0, 1, 0, 1, winGl);
+        G.decal.wall(xf, zc + 0.55, xf, zc - 0.55, 1.05, 2.75, 0, 1, 0, 1, winGl);
       } else {
-        G.misc.wall(xf, zc - 0.55, xf, zc + 0.55, 1.05, 2.75, 0, 1, 0, 1, winGl);
+        G.decal.wall(xf, zc - 0.55, xf, zc + 0.55, 1.05, 2.75, 0, 1, 0, 1, winGl);
       }
       const sx0 = out > 0 ? x - 0.06 : x - 0.14, sx1 = out > 0 ? x + 0.14 : x + 0.06;
       G.misc.box(sx0, 0.96, zc - 0.68, sx1, 1.08, zc + 0.68, sillW, sillW, false);
-      G.misc.box(x - 0.06, 2.75, zc - 0.66, x + 0.06, 2.88, zc + 0.66, sillW, sillW, false);
-      for (const dz of [-0.58, 0, 0.58]) G.misc.box(xf - 0.03, 1.05, zc + dz - 0.04, xf + 0.03, 2.75, zc + dz + 0.04, winFrm, winFrm, false);
-      for (const yw of [1.06, 1.98, 2.72]) G.misc.box(xf - 0.03, yw - 0.035, zc - 0.60, xf + 0.03, yw + 0.035, zc + 0.60, winFrm, winFrm, false);
+      G.decal.box(x - 0.06, 2.75, zc - 0.66, x + 0.06, 2.88, zc + 0.66, sillW, sillW, false);
+      for (const dz of [-0.58, 0, 0.58]) G.decal2.box(xf - 0.03, 1.05, zc + dz - 0.04, xf + 0.03, 2.75, zc + dz + 0.04, winFrm, winFrm, false);
+      for (const yw of [1.06, 1.98, 2.72]) G.decal2.box(xf - 0.03, yw - 0.035, zc - 0.60, xf + 0.03, yw + 0.035, zc + 0.60, winFrm, winFrm, false);
     };
     for (const zc of [-38.8, -35.4]) { gWin(-103.8, 1, zc); gWin(-124.2, -1, zc); }
     for (const zc of [-19.6, -16.0]) { gWin(-92.5, 1, zc); gWin(-135.5, -1, zc); }
@@ -2799,10 +2938,10 @@ function buildSpecials(G, scene, dyn) {
     const SP = (ang, r) => [sx + r * Math.cos(ang), sy - r * Math.sin(ang), so];
     for (let k = 0; k < 5; k++) {
       const a = -Math.PI / 2 + k * TAU / 5;
-      G.misc.tri([sx, sy, so], SP(a, R1), SP(a - TAU / 10, R2), null, red);
-      G.misc.tri([sx, sy, so], SP(a + TAU / 10, R2), SP(a, R1), null, red);
+      G.decal.tri([sx, sy, so], SP(a, R1), SP(a - TAU / 10, R2), null, red);
+      G.decal.tri([sx, sy, so], SP(a + TAU / 10, R2), SP(a, R1), null, red);
     }
-    G.misc.quad([xc - 0.82, 0.45, pz1 + 0.04], [xc + 0.82, 0.45, pz1 + 0.04], [xc + 0.82, 2.65, pz1 + 0.04], [xc - 0.82, 2.65, pz1 + 0.04], null, C([166, 28, 28]));
+    G.decal.quad([xc - 0.82, 0.45, pz1 + 0.04], [xc + 0.82, 0.45, pz1 + 0.04], [xc + 0.82, 2.65, pz1 + 0.04], [xc - 0.82, 2.65, pz1 + 0.04], null, C([166, 28, 28]));
     G.misc.quad([xc - 1.35, 2.62, pz1 + 1.25], [xc + 1.35, 2.62, pz1 + 1.25], [xc + 1.35, 3.15, pz1], [xc - 1.35, 3.15, pz1], null, awnR);
     for (let k = 0; k < 3; k++) G.misc.box(xc - 1.45, 0, pz1 + k * 0.42, xc + 1.45, 0.45 - k * 0.14, pz1 + (k + 1) * 0.42, stoneC, stoneC, true);
     for (const dx of [-2.4, 2.4]) {
@@ -2824,9 +2963,9 @@ function buildSpecials(G, scene, dyn) {
     /* white capsule in the bay beside the solid west pier: a cylinder lying north–south, its round door face to the north */
     const cx = -165.8, cy = 2.05, r = 1.85, zf = -100.2, zb = -95.0;
     G.misc.tube([cx, cy, zf], [cx, cy, zb], r, 20, white, true);
-    G.misc.tube([cx, cy, zf - 0.06], [cx, cy, zf], r * 0.9, 20, C([246, 246, 242]), true);
-    G.misc.wall(cx + 0.36, zf - 0.08, cx - 0.36, zf - 0.08, 0.75, 2.75, 0, 1, 0, 1, dark);
-    for (const [dx, dy] of [[-1.05, 2.7], [1.05, 2.7], [-1.05, 1.2], [1.05, 1.2]]) G.misc.wall(cx + dx + 0.22, zf - 0.08, cx + dx - 0.22, zf - 0.08, dy, dy + 0.4, 0, 1, 0, 1, dark);
+    G.decal.tube([cx, cy, zf - 0.06], [cx, cy, zf], r * 0.9, 20, C([246, 246, 242]), true);
+    G.decal2.wall(cx + 0.36, zf - 0.08, cx - 0.36, zf - 0.08, 0.75, 2.75, 0, 1, 0, 1, dark);
+    for (const [dx, dy] of [[-1.05, 2.7], [1.05, 2.7], [-1.05, 1.2], [1.05, 1.2]]) G.decal2.wall(cx + dx + 0.22, zf - 0.08, cx + dx - 0.22, zf - 0.08, dy, dy + 0.4, 0, 1, 0, 1, dark);
     for (const z of [zf + 0.9, zb - 0.9]) G.misc.box(cx - 1.25, 0, z - 0.18, cx + 1.25, 0.55, z + 0.18, C([124, 126, 130]), null, true);
     G.misc.box(-169.2, 0, -105.0, -161.2, 0.08, -99.0, paveC, paveC, true);
     G.misc.box(-162.2, 0.08, -103.7, -162.1, 1.0, -103.6, dark, dark, true); G.misc.box(-162.5, 1.0, -103.75, -161.8, 1.45, -103.55, dark, dark, false);   // the little notice board
@@ -2843,18 +2982,18 @@ function buildSpecials(G, scene, dyn) {
     G.misc.box(fx, 0, rz, rx, 0.1, -99.9, paveC, paveC, true);
     // north-facing recessed glass door & shopfront inside the shaded 回廊 (z = rz - 0.06, x = rx..-139.8)
     const gx0 = rx, gx1 = -139.8, gz = rz - 0.06;
-    G.misc.wall(gx1, gz, gx0, gz, 0.1, 2.85, 0, 1, 0, 1, glass);                                                 // recessed entrance glazing facing north into 回廊
-    for (const x of [gx0, -144.4, -142.85, -141.3, gx1]) G.misc.box(x - 0.045, 0.1, gz - 0.05, x + 0.045, 2.85, gz + 0.06, white, white, true);
+    G.decal.wall(gx1, gz, gx0, gz, 0.1, 2.85, 0, 1, 0, 1, glass);                                                 // recessed entrance glazing facing north into 回廊
+    for (const x of [gx0, -144.4, -142.85, -141.3, gx1]) G.decal2.box(x - 0.045, 0.1, gz - 0.05, x + 0.045, 2.85, gz + 0.06, white, white, true);
     G.misc.box(gx0 - 0.05, 2.85, gz - 0.06, gx1 + 0.05, 2.98, gz + 0.06, white, white, false);                   // white transom bar
     for (const dx of [-0.14, 0.14]) G.misc.box(-143.62 + dx - 0.02, 0.9, gz - 0.11, -143.62 + dx + 0.02, 1.55, gz - 0.05, white, white, true);   // double door handles
     // dark sign board cleanly tucked inside the recess above the glass door (clear of every brick pier)
     G.misc.box(-145.7, 2.98, gz - 0.08, -141.5, 3.64, gz + 0.04, C([66, 44, 38]), C([66, 44, 38]), false);
     // west-facing recessed café glazing tucked 0.9 m back beneath the 2F overhang behind the south terrace
     const wx = rx - 0.06;
-    G.misc.wall(wx, rz, wx, -100.0, 0.14, 2.85, 0, 1, 0, 1, glass);
-    for (let z = rz; z <= -99.99; z += 1.8) G.misc.box(wx - 0.05, 0.14, z - 0.045, wx + 0.05, 2.85, z + 0.045, white, white, true);
+    G.decal.wall(wx, rz, wx, -100.0, 0.14, 2.85, 0, 1, 0, 1, glass);
+    for (let z = rz; z <= -99.99; z += 1.8) G.decal2.box(wx - 0.05, 0.14, z - 0.045, wx + 0.05, 2.85, z + 0.045, white, white, true);
     G.misc.box(wx - 0.06, 2.85, rz, wx + 0.05, 2.98, -100.0, white, white, false);
-    G.misc.box(wx - 0.06, 0.1, rz, wx + 0.05, 0.2, -100.0, white, white, false);
+    G.decal2.box(wx - 0.06, 0.1, rz, wx + 0.05, 0.2, -100.0, white, white, false);
     /* the two terraces with their curved timber kerbs; the southern one, in the corner against the tail of the middle bar, is the café terrace:
        umbrellas over timber tables, a dark wall lettered HELLO at its south end, white letters "I ♥ YZZX" on the kerb */
     const S = [[-152, -99.3], [rx, -99.3], [rx, -110.9], [-149.4, -110.9]].concat(arc(-149.4, -108.3, 2.6, -Math.PI / 2, -Math.PI, 7).slice(1));
@@ -2865,11 +3004,11 @@ function buildSpecials(G, scene, dyn) {
     const tbl = C([150, 104, 70]);
     for (const [x, z] of [[-149.5, -106.0], [-149.5, -102.4], [-148.9, -122.2]]) {
       G.misc.box(x - 0.75, 0.9, z - 0.4, x + 0.75, 0.98, z + 0.4, tbl, tbl, false);
-      for (const dz of [-0.75, 0.75]) G.misc.box(x - 0.7, 0.52, z + dz - 0.15, x + 0.7, 0.6, z + dz + 0.15, tbl, tbl, false);
+      for (const dz of [-0.75, 0.75]) G.decal.box(x - 0.7, 0.52, z + dz - 0.15, x + 0.7, 0.6, z + dz + 0.15, tbl, tbl, false);
       for (const dx of [-0.6, 0.6]) G.misc.box(x + dx - 0.04, 0.2, z - 0.8, x + dx + 0.04, 0.9, z + 0.8, C([60, 60, 64]), null, true);
     }
     G.misc.box(-151.7, 0.2, -99.55, -147.4, 2.9, -99.3, C([62, 64, 70]), C([62, 64, 70]), true);
-    for (const x of [-147.75, -151.35]) for (let k = 0; k < 6; k++) G.misc.wall(x + 0.3 - (k % 2) * 0.33, -99.57, x + 0.03 - (k % 2) * 0.33, -99.57, 1.25 + (k >> 1) * 0.42, 1.6 + (k >> 1) * 0.42, 0, 1, 0, 1, white);
+    for (const x of [-147.75, -151.35]) for (let k = 0; k < 6; k++) G.decal.wall(x + 0.3 - (k % 2) * 0.33, -99.57, x + 0.03 - (k % 2) * 0.33, -99.57, 1.25 + (k >> 1) * 0.42, 1.6 + (k >> 1) * 0.42, 0, 1, 0, 1, white);
     G.misc.cyl(-151.2, -107.0, 0.06, 0.06, 0.2, 3.4, 5, C([70, 72, 76])); G.misc.cyl(-151.2, -107.0, 0.34, 0.34, 3.4, 3.55, 10, white, white);
     for (const [x, z] of [[-150.9, -101.0], [-151.2, -104.2]]) { G.misc.cyl(x, z, 0.26, 0.22, 0.2, 0.7, 8, white, C([70, 110, 60])); }
     /* fields west of the road (2026 spring, shifted -2.8 m with the tail/terraces): rapeseed, fenced vegetable plot, pergolas */
@@ -2879,7 +3018,7 @@ function buildSpecials(G, scene, dyn) {
       G.misc.box(x0, 0, z0, x1, 0.5, z1, C([104, 144, 60]), C([150, 168, 58]), true);
       for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) {
         const t = rr(), xa = lerp(x0, x1, i / nx), xb = lerp(x0, x1, (i + 1) / nx), za = lerp(z0, z1, j / nz), zb = lerp(z0, z1, (j + 1) / nz), h = 0.5 + rr() * 0.22;
-        G.misc.box(xa + 0.08, 0.4, za + 0.08, xb - 0.08, h, zb - 0.08, C(mix([120, 158, 60], [196, 190, 56], t)), C(mix([170, 180, 56], [236, 214, 44], Math.min(1, t * 1.5))), true);
+        G.decal.box(xa + 0.08, 0.4, za + 0.08, xb - 0.08, h, zb - 0.08, C(mix([120, 158, 60], [196, 190, 56], t)), C(mix([170, 180, 56], [236, 214, 44], Math.min(1, t * 1.5))), true);   // clumps whose top ties with the bed's win
       }
     };
     rape(-171.4, -124.4, -158.8, -105.7); rape(-163.4, -144.2, -157.6, -128.0); rape(-171.4, -135.6, -163.4, -128.0);
@@ -2888,7 +3027,7 @@ function buildSpecials(G, scene, dyn) {
     for (let x = -184.6; x < -174.6; x += 1.5) G.misc.box(x, 0, -124.0, x + 0.75, 0.14, -106.2, C([118, 96, 74]), C([104, 132, 76]), true);         // planted ridges
     fence([[-171.5, -124.8], [-158.7, -124.8]], 0, 0.8, pick); fence([[-171.5, -127.8], [-163.4, -127.8]], 0, 0.8, pick);
     pergola(-169.6, -142.4, -165.2, -137.4); pergola(-193.2, -106.6, -188.6, -102.0);
-    for (let k = 0; k < 9; k++) G.misc.box(-182.4 + k * 1.0, 0, -96.3 + k * 1.15, -181.7 + k * 1.0, 0.06, -95.8 + k * 1.15, paveC, paveC, true);       // stepping stones across the south-west lawn
+    for (let k = 0; k < 9; k++) G.decal.box(-182.4 + k * 1.0, 0, -96.3 + k * 1.15, -181.7 + k * 1.0, 0.06, -95.8 + k * 1.15, paveC, paveC, true);       // stepping stones across the south-west lawn
   })();
 
   /* --- stairs along the route from the library to 课间物语 & pond lakeside stepped terrace (2024-09 & 2023-12 footage):
@@ -2904,6 +3043,8 @@ function buildSpecials(G, scene, dyn) {
       const za = lerp(-124.8, -121.2, k / 7), zb = lerp(-124.8, -121.2, (k + 1) / 7), y = lerp(yQ, 0.04, (k + 1) / 7);
       G.misc.box(-45, yQ - 0.1, za, 75, y, zb, granS, (k & 1) ? granT : C([208, 206, 200]), true);
     }
+    // granite cheek blocks closing both ends of the flight (the ground is cut back over the quay and steps: 05_ground.js)
+    for (const [xa, xb] of [[-46, -45], [75, 76]]) G.misc.box(xa, yQ, -124.8, xb, 0.04, -121.2, granS, granT, true);
     // neat green planting terrace strips embedded cleanly into the broad granite lakeside steps
     for (const [xa, xb] of [[-42, -26], [-16, -6], [14, 24], [36, 48], [58, 69]]) {
       G.misc.box(xa, -0.36, -124.2, xb, -0.02, -122.4, granS, hedge, true);
@@ -2935,7 +3076,7 @@ function buildSpecials(G, scene, dyn) {
     G.misc.box(164.5, f2 - 0.3, za - 0.4, 168, f2 - 0.05, zb + 0.4, grey, C([176, 178, 180]), false);
     for (const z of [za + 0.3, za + 3.1, zb - 3.1, zb - 0.3]) G.misc.tube([164.8, f2 - 0.05, z], [167.95, f2 + 2.6, z], 0.035, 4, white, false);
     G.misc.wall(167.93, za, 167.93, zb, f2 + 0.1, f2 + 3.5, 0, 1, 0, 1, dark);
-    G.misc.wall(167.9, za, 167.9, zb, f2 + 0.1, f2 + 1.2, 0, 1, 0, 1, lattice); piers(f2 + 0.1, f2 + 3.5);
+    G.decal.wall(167.9, za, 167.9, zb, f2 + 0.1, f2 + 1.2, 0, 1, 0, 1, lattice); piers(f2 + 0.1, f2 + 3.5);
     // west semi-piloti colonnade (x 168..172.4, z -107.4..-59.5): round red-brick columns along the outer line (0043@14s),
     // glazed dining-hall wall set back; granite stairs attach directly to the colonnade west edge (x 168.0) descending onto
     // the open red-and-white striped waterfront promenade, with slim low hedge curbs between flights & a narrow south ramp (user 2026-12-01)
@@ -2943,7 +3084,7 @@ function buildSpecials(G, scene, dyn) {
     const colS = C([170, 166, 158]), yC = 0.45, colBk = C(PAL.brick);
     const granT2 = C([204, 202, 196]), granS2 = C([170, 168, 162]), curbB = C([150, 98, 84]), shrub = C([62, 108, 50]);
     G.misc.box(168.0, 0, -107.4, 172.4, yC, -66.0, colS, colF, true);                                       // raised colonnade floor
-    for (let k = 0; k < 3; k++) G.misc.box(168.0, 0, -66.0 + k * 0.33, 172.4, yC - (k + 1) * 0.15 + 0.001, -65.67 + k * 0.33, colS, colF, true); // steps down at bridge end
+    for (let k = 0; k < 3; k++) G.decal.box(168.0, 0, -66.0 + k * 0.33, 172.4, yC - (k + 1) * 0.15 + 0.001, -65.67 + k * 0.33, colS, colF, true); // steps down at bridge end
     // Granite steps directly attached to the colonnade west edge (x 166.74..168.0): north step bay meeting 回廊 + 3 wide promenade flights aligned cleanly between columns
     for (const [za2, zb2] of [[-107.4, -105.05], [-104.35, -99.75], [-88.45, -83.85], [-77.85, -73.25]]) {
       for (let k = 0; k < 3; k++) G.misc.box(168.0 - (k + 1) * 0.42, 0, za2, 168.0 - k * 0.42, yC - k * 0.15, zb2, granS2, granT2, true);
@@ -2961,10 +3102,10 @@ function buildSpecials(G, scene, dyn) {
       G.misc.cyl(166.78, zp, 0.025, 0.025, yp, yp + 0.92, 5, C([204, 208, 212]));
     }
     G.misc.wall(172.32, -107.3, 172.32, -59.6, 0.07, 4.2, 0, 1, 0, 1, glW);
-    for (let z = -107.0; z <= -59.8; z += 2.4) G.misc.box(172.26, 0.07, z - 0.05, 172.38, 4.2, z + 0.05, frW, frW, true);
-    G.misc.box(172.26, 2.95, -107.3, 172.38, 3.05, -59.6, frW, frW, false);
+    for (let z = -107.0; z <= -59.8; z += 2.4) G.decal.box(172.26, 0.07, z - 0.05, 172.38, 4.2, z + 0.05, frW, frW, true);
+    G.decal.box(172.26, 2.95, -107.3, 172.38, 3.05, -59.6, frW, frW, false);
     for (let z = -104.7; z < -60; z += 5.3) G.misc.cyl(168.35, z, 0.36, 0.36, z < -66.0 ? yC : 0.0, f1, 12, colBk, colBk);
-    G.bplain.walls(167.96, -86.6, 168.02, -82.4, 12.6, 14.15, 4, 4);                                   // clean solid-brick spandrel backing for 「餐厅」 lettering (full_v26_62_20_shop)
+    G.bplainD.walls(167.96, -86.6, 168.02, -82.4, 12.6, 14.15, 4, 4);                                   // clean solid-brick spandrel backing for 「餐厅」 lettering (full_v26_62_20_shop)
 
     // 3rd-floor rooftop terrace (x: 168..212, z: -107.4..-86.4, y = 9.84)
     const yT = 9.84, glC = C([38, 52, 64]), frC = C([210, 214, 216]), stepC = C([192, 188, 180]), blueC = C([62, 102, 168]), bkC = C(PAL.brick);
@@ -2979,10 +3120,10 @@ function buildSpecials(G, scene, dyn) {
     const terraceDoor = (xa, xb, zWall, outZ) => {
       const xm = (xa + xb) / 2, yd = yT + 2.45, zd = zWall + outZ * 0.07;
       if (outZ < 0) G.misc.wall(xb, zd, xa, zd, yT, yd, 0, 1, 0, 1, glC); else G.misc.wall(xa, zd, xb, zd, yT, yd, 0, 1, 0, 1, glC);
-      for (const x of [xa, xm, xb]) G.misc.box(x - 0.05, yT, zd - 0.06, x + 0.05, yd, zd + 0.06, frC, frC, true);
-      G.misc.box(xa - 0.06, yd - 0.06, zd - 0.06, xb + 0.06, yd + 0.06, zd + 0.06, frC, frC, false);
-      for (const dx of [-0.14, 0.14]) G.misc.box(xm + dx - 0.025, yT + 0.85, zd + outZ * 0.05, xm + dx + 0.025, yT + 1.45, zd + outZ * 0.1, white, white, true);
-      G.misc.box(xa - 0.25, yT, Math.min(zWall, zWall + outZ * 0.9), xb + 0.25, yT + 0.14, Math.max(zWall, zWall + outZ * 0.9), stepC, stepC, true);
+      for (const x of [xa, xm, xb]) G.decal.box(x - 0.05, yT, zd - 0.06, x + 0.05, yd, zd + 0.06, frC, frC, true);
+      G.decal.box(xa - 0.06, yd - 0.06, zd - 0.06, xb + 0.06, yd + 0.06, zd + 0.06, frC, frC, false);
+      for (const dx of [-0.14, 0.14]) G.decal.box(xm + dx - 0.025, yT + 0.85, zd + outZ * 0.05, xm + dx + 0.025, yT + 1.45, zd + outZ * 0.1, white, white, true);
+      G.decal2.box(xa - 0.25, yT, Math.min(zWall, zWall + outZ * 0.9), xb + 0.25, yT + 0.14, Math.max(zWall, zWall + outZ * 0.9), stepC, stepC, true);
     };
     terraceDoor(171.0, 173.8, -86.4, -1); terraceDoor(193.0, 195.8, -86.4, -1);                        // two 3F exit doors out to the terrace
     // NW brick stairwell headhouse door (z = -101.6, facing south onto the terrace: walk in to go down the stairs)
@@ -2990,8 +3131,8 @@ function buildSpecials(G, scene, dyn) {
     G.misc.box(176.2, yT + 2.55, -101.6, 180.0, yT + 2.75, -100.6, grey, grey, false);                 // small lintel over the stairwell door
     // NE east-wing glazed stairwell entrance opening onto the terrace (x = 212, z: -106.2..-101.0, facing west; v46_36s)
     G.misc.wall(211.92, -106.0, 211.92, -101.2, yT, yT + 3.1, 0, 1, 0, 1, glC);
-    for (let z = -106.0; z <= -101.19; z += 1.2) G.misc.box(211.86, yT, z - 0.04, 211.96, yT + 3.1, z + 0.04, frC, frC, true);
-    G.misc.box(211.86, yT + 2.45, -106.0, 211.96, yT + 2.55, -101.2, frC, frC, false);
+    for (let z = -106.0; z <= -101.19; z += 1.2) G.decal.box(211.86, yT, z - 0.04, 211.96, yT + 3.1, z + 0.04, frC, frC, true);
+    G.decal.box(211.86, yT + 2.45, -106.0, 211.96, yT + 2.55, -101.2, frC, frC, false);
     G.misc.box(211.0, yT, -105.0, 212.0, yT + 0.14, -102.2, stepC, stepC, true);
     // brick-lattice balustrade along the west and north edges of the 3F terrace (d113_06 diamond brick lattice on west!)
     for (const [za2, zb2] of [[-106.7, -97.3], [-96.6, -86.6]]) {
@@ -3005,10 +3146,10 @@ function buildSpecials(G, scene, dyn) {
     // 1F south shaded colonnade along canteen south edge (z -59.5..-55.4, MVI_0013.MP4 m13_08/09/10):
     // tall round red-brick columns, recessed glazed dining-hall wall, giant diamond brick lattice screen & red fire cabinet!
     const colSoff = C([192, 188, 180]), fireR = C([184, 30, 28]);
-    G.misc.bottom(168.0, -59.5, 212.0, -55.4, f1, colSoff);
+    G.misc.bottom(168.0, -59.5, 212.0, -55.4, f1, colSoff);                                              // the overhang's own underside (it has noBottom)
     G.misc.top(168.0, -59.5, 212.0, -55.4, 0.06, 1, 1, stepC);
-    G.misc.wall(168.0, -59.44, 212.0, -59.44, 0.06, f1 - 0.1, 0, 1, 0, 1, glC);
-    for (let x = 169.5; x <= 210.5; x += 4.5) G.misc.box(x - 0.05, 0.06, -59.48, x + 0.05, f1 - 0.1, -59.38, frC, frC, true);
+    G.decal.wall(168.0, -59.44, 212.0, -59.44, 0.06, f1 - 0.1, 0, 1, 0, 1, glC);
+    for (let x = 169.5; x <= 210.5; x += 4.5) G.decal2.box(x - 0.05, 0.06, -59.48, x + 0.05, f1 - 0.1, -59.38, frC, frC, true);
     for (let x = 174.0; x <= 210.0; x += 4.5) G.misc.cyl(x, -56.2, 0.36, 0.36, 0.06, f1, 12, bkC, bkC);
     // Giant SW corner diamond brick lattice portal wall + flanking brick jambs + bright red fire cabinet behind (m13_08/09)
     G.bplain.walls(168.0, -56.4, 168.8, -55.4, 0, f1, 4, 4);
@@ -3081,8 +3222,8 @@ function buildSpecials(G, scene, dyn) {
         for (let j = 0; j < n; j++) {
           const x0 = lerp(xa, xb, j / n), x1 = lerp(xa, xb, (j + 1) / n), y0 = yArch(j / n), y1 = yArch((j + 1) / n), ze = z + out * 0.035;
           G.misc.quad([x0, y0, zl], [x1, y1, zl], [x1, y1, zh], [x0, y0, zh], null, soff);              // wide curved arch soffit
-          if (out > 0) G.misc.quad([x0, y0, ze], [x1, y1, ze], [x1, y1 + 0.28, ze], [x0, y0 + 0.28, ze], null, trim);    // crisp bold white arch fascia band
-          else G.misc.quad([x1, y1, ze], [x0, y0, ze], [x0, y0 + 0.28, ze], [x1, y1 + 0.28, ze], null, trim);
+          if (out > 0) G.decal.quad([x0, y0, ze], [x1, y1, ze], [x1, y1 + 0.28, ze], [x0, y0 + 0.28, ze], null, trim);    // crisp bold white arch fascia band
+          else G.decal.quad([x1, y1, ze], [x0, y0, ze], [x0, y0 + 0.28, ze], [x1, y1 + 0.28, ze], null, trim);
         }
         G.misc.wall(xa, zh, xa, zl, 0.2, 1.65, 0, 1, 0, 1, soff); G.misc.wall(xb, zl, xb, zh, 0.2, 1.65, 0, 1, 0, 1, soff);
         x = xb;
@@ -3092,7 +3233,7 @@ function buildSpecials(G, scene, dyn) {
     };
     sideWall(Z0, -1, X0 - 1, 149); sideWall(Z1, 1, 131, 149);
     /* at 教学楼 4: the 2F door under a glass canopy; flush with 教学楼 4's east end wall */
-    G.misc.wall(115.04, -57.9, 115.04, -61.2, yD, yD + 2.7, 0, 1, 0, 1, dark);
+    G.decal.wall(115.04, -57.9, 115.04, -61.2, yD, yD + 2.7, 0, 1, 0, 1, dark);
     G.misc.box(115, yD + 3.5, -61.9, 118.4, yD + 3.6, -57.3, glassC, glassC, false);
     for (const z of [-61.6, -59.6, -57.6]) G.misc.tube([118.2, yD + 3.6, z], [115.05, yD + 5.2, z], 0.03, 4, white, false);
   })();
@@ -3184,19 +3325,19 @@ function buildSpecials(G, scene, dyn) {
       face(x, out, zP[1], zP[2], () => lintel, 1); face(x, out, zA, zB, yArch, 14); face(x, out, zP[5], ZS, () => lintel, 1);
       G.misc.top(Math.min(x, x - out * T), ZN, Math.max(x, x - out * T), ZS, top, 1, 1, cap);
       const xp = x + out * 0.03;
-      if (out < 0) G.punch.wall(xp, zP[0], xp, zP[2], lintel + 0.15, top - 0.25, zP[0] / 4, zP[2] / 4, (lintel + 0.15) / 4, (top - 0.25) / 4);
-      else G.punch.wall(xp, zP[2], xp, zP[0], lintel + 0.15, top - 0.25, -zP[2] / 4, -zP[0] / 4, (lintel + 0.15) / 4, (top - 0.25) / 4);
+      if (out < 0) G.punchD.wall(xp, zP[0], xp, zP[2], lintel + 0.15, top - 0.25, zP[0] / 4, zP[2] / 4, (lintel + 0.15) / 4, (top - 0.25) / 4);
+      else G.punchD.wall(xp, zP[2], xp, zP[0], lintel + 0.15, top - 0.25, -zP[2] / 4, -zP[0] / 4, (lintel + 0.15) / 4, (top - 0.25) / 4);
     }
     G.roofDark.top(X0 + T, ZN, X1 - T, ZS, roof, 16);
     G.misc.bottom(X0 + T, ZN, X1 - T, ZS, 4.76, C([44, 44, 46]));
     const slatC = C([128, 126, 122]);
-    for (let z = ZN + 0.08; z < ZS - 0.06; z += 0.17) G.misc.box(X0 + T, 4.6, z, X1 - T, 4.74, z + 0.075, slatC, slatC, false);
+    for (let z = ZN + 0.08; z < ZS - 0.06; z += 0.17) G.decal.box(X0 + T, 4.6, z, X1 - T, 4.74, z + 0.075, slatC, slatC, false);
     const perfM = C([200, 202, 200]), perfD = C([150, 152, 152]);
     for (const zb of [(zP[2] + zP[3]) / 2, (zP[4] + zP[5]) / 2]) {
       G.misc.box(X0 + T, 3.95, zb - 0.32, X1 - T, 4.6, zb + 0.32, perfM, perfM, false);
       for (let x = X0 + T + 0.25; x < X1 - T - 0.1; x += 0.22) for (const y of [4.12, 4.28, 4.44]) for (const s of [-1, 1]) {
         const zz = zb + s * 0.325;
-        G.misc.wall(s > 0 ? x : x + 0.06, zz, s > 0 ? x + 0.06 : x, zz, y, y + 0.06, 0, 1, 0, 1, perfD);    // perforations
+        G.decal.wall(s > 0 ? x : x + 0.06, zz, s > 0 ? x + 0.06 : x, zz, y, y + 0.06, 0, 1, 0, 1, perfD);    // perforations
       }
     }
     for (const [x, z] of [[X0 + 1.35, zA + 0.55], [X0 + 1.35, zB - 0.55], [X1 - 1.35, zB - 0.55]]) G.misc.cyl(x, z, 0.42, 0.42, 0, 3.95, 14, C(PAL.brick), C(PAL.brick));
@@ -3206,9 +3347,9 @@ function buildSpecials(G, scene, dyn) {
     // facing the road
     const xF = 171.8, glF = C([150, 184, 196]), glFd = C([60, 84, 96]);
     G.misc.wall(xF, zP[1] + 0.1, xF, zP[2] - 0.1, 0.12, lintel - 0.1, 0, 1, 0, 1, glF);                     // glass wall onto the walk
-    G.misc.wall(xF - 0.01, -133.4, xF - 0.01, -132.2, 0.12, 2.5, 0, 1, 0, 1, glFd);                          // its side door
+    G.decal.wall(xF - 0.01, -133.4, xF - 0.01, -132.2, 0.12, 2.5, 0, 1, 0, 1, glFd);                          // its side door
     G.misc.wall(X1 - 0.4, zP[2] - 0.1, X1 - 0.4, zP[1] + 0.1, 0.12, lintel - 0.1, 0, 1, 0, 1, glF);         // glass wall to the east
-    for (const z of [zP[1] + 0.1, -133.4, -132.2, zP[2] - 0.1]) G.misc.box(xF - 0.05, 0.12, z - 0.04, xF + 0.05, lintel - 0.1, z + 0.04, frame, frame, true);
+    for (const z of [zP[1] + 0.1, -133.4, -132.2, zP[2] - 0.1]) G.decal2.box(xF - 0.05, 0.12, z - 0.04, xF + 0.05, lintel - 0.1, z + 0.04, frame, frame, true);
     G.misc.box(xF, 0, zP[1], X1 - 0.4, 0.12, zP[2], C([200, 198, 192]), C([212, 210, 204]), true);
     const fruitC = [[214, 58, 46], [236, 150, 40], [232, 206, 70], [96, 160, 64], [150, 70, 120]];
     for (let k = 0; k < 10; k++) {                                                                       // crates of fruit on low stands
@@ -3244,7 +3385,7 @@ function buildSpecials(G, scene, dyn) {
     for (let k = 0; k < sSeg; k++) {
       const u0 = k / sSeg, u1 = (k + 1) / sSeg, xa = lerp(sxA, sxB, u0), xb = lerp(sxA, sxB, u1), ya = yShop(u0), yb = yShop(u1);
       G.misc.quad([xa, ya, zFront], [xb, yb, zFront], [xb, yBand, zFront], [xa, yBand, zFront], null, terraBand);
-      G.misc.quad([xa, ya, zFront + 0.015], [xb, yb, zFront + 0.015], [xb, yb + 0.06, zFront + 0.015], [xa, ya + 0.06, zFront + 0.015], null, archTrim);
+      G.decal.quad([xa, ya, zFront + 0.015], [xb, yb, zFront + 0.015], [xb, yb + 0.06, zFront + 0.015], [xa, ya + 0.06, zFront + 0.015], null, archTrim);
       G.misc.quad([xa, ya, zRec], [xb, yb, zRec], [xb, yb, zFront], [xa, ya, zFront], null, soffit);
     }
     // upper continuous red-brick parapet wall (yBand..top) matching the adjacent dormitories & gateway arch (0043@20.5s)
@@ -3252,8 +3393,8 @@ function buildSpecials(G, scene, dyn) {
     G.misc.top(152.0, zFront - 0.35, X0, zFront, top, 1, 1, cap);
     // spaced small recessed square windows across the upper brick parapet wall (0043@20.5s)
     for (const xw of [152.35, 153.10, 153.85, 155.60, 157.55, 159.70, 163.00]) {
-      G.misc.box(xw - 0.03, 4.66, zFront - 0.01, xw + 0.31, 5.00, zFront + 0.025, winRim, winRim, false);
-      G.misc.wall(xw, zFront + 0.03, xw + 0.28, zFront + 0.03, 4.69, 4.97, 0, 1, 0, 1, doorC);
+      G.decal.box(xw - 0.03, 4.66, zFront - 0.01, xw + 0.31, 5.00, zFront + 0.025, winRim, winRim, false);
+      G.decal2.wall(xw, zFront + 0.03, xw + 0.28, zFront + 0.03, 4.69, 4.97, 0, 1, 0, 1, doorC);
     }
     // recessed flat dark roof tucked behind front parapet
     G.roofDark.top(152.3, zRec, X0 - 0.3, zFront - 0.35, roof - 0.4, 16);
@@ -3271,30 +3412,30 @@ function buildSpecials(G, scene, dyn) {
     // 3 symmetric groups (4 + 5 + 4 cols × 6 rows) of crisp small recessed square brick niches (0043@20.5s)
     for (const [xg, nc] of [[156.42, 4], [158.62, 5], [161.26, 4]]) for (let c = 0; c < nc; c++) for (let r = 0; r < 6; r++) {
       const xn = xg + c * 0.46, yn = 0.78 + r * 0.45;
-      G.misc.wall(xn, zgS + 0.025, xn + 0.24, zgS + 0.025, yn, yn + 0.24, 0, 1, 0, 1, nicheD);
-      G.misc.wall(xn, zgS + 0.028, xn + 0.24, zgS + 0.028, yn, yn + 0.045, 0, 1, 0, 1, nicheL);          // sunlit inner bottom sill
+      G.decal.wall(xn, zgS + 0.025, xn + 0.24, zgS + 0.025, yn, yn + 0.24, 0, 1, 0, 1, nicheD);
+      G.decal2.wall(xn, zgS + 0.028, xn + 0.24, zgS + 0.028, yn, yn + 0.045, 0, 1, 0, 1, nicheL);          // sunlit inner bottom sill
     }
     // slender cream horizontal notice plaques with neat navy-blue label tags (0043@20.5s)
     const plaques = [[156.6, 1.56, 1.05], [158.5, 2.02, 1.15], [159.4, 1.12, 1.10], [160.8, 2.46, 1.05], [161.4, 1.56, 1.15], [157.3, 2.46, 0.95]];
     for (const [xp, yp, wp] of plaques) {
-      G.misc.box(xp, yp, zgS + 0.025, xp + wp, yp + 0.11, zgS + 0.055, C([232, 228, 218]), C([232, 228, 218]), false);
-      G.misc.box(xp + 0.08, yp + 0.02, zgS + 0.05, xp + 0.42, yp + 0.09, zgS + 0.065, C([34, 78, 152]), C([34, 78, 152]), false);
+      G.decal2.box(xp, yp, zgS + 0.025, xp + wp, yp + 0.11, zgS + 0.055, C([232, 228, 218]), C([232, 228, 218]), false);
+      G.decal2.box(xp + 0.08, yp + 0.02, zgS + 0.05, xp + 0.42, yp + 0.09, zgS + 0.065, C([34, 78, 152]), C([34, 78, 152]), false);
     }
     // Two identical dark-framed double glass doors with subtle warm interior depth & slim handles (0043@20.5s)
     const shopDoor = (xa, xb) => {
       const xm = (xa + xb) / 2;
-      G.misc.wall(xa, zgS - 0.02, xb, zgS - 0.02, 0.45, 2.78, 0, 1, 0, 1, doorGl);
-      G.misc.wall(xa + 0.12, zgS - 0.015, xb - 0.12, zgS - 0.015, 0.85, 2.28, 0, 1, 0, 1, doorGlow);     // subtle warm shop interior hint
-      for (const x of [xa, xm, xb]) G.misc.box(x - 0.04, 0.45, zgS - 0.04, x + 0.04, 2.78, zgS + 0.05, doorFrm, doorFrm, true);
+      G.decal.wall(xa, zgS - 0.02, xb, zgS - 0.02, 0.45, 2.78, 0, 1, 0, 1, doorGl);
+      G.decal2.wall(xa + 0.12, zgS - 0.015, xb - 0.12, zgS - 0.015, 0.85, 2.28, 0, 1, 0, 1, doorGlow);     // subtle warm shop interior hint
+      for (const x of [xa, xm, xb]) G.decal.box(x - 0.04, 0.45, zgS - 0.04, x + 0.04, 2.78, zgS + 0.05, doorFrm, doorFrm, true);
       for (const y of [0.50, 2.34, 2.74]) G.misc.box(xa - 0.04, y - 0.035, zgS - 0.04, xb + 0.04, y + 0.035, zgS + 0.05, doorFrm, doorFrm, false);
       for (const dx of [-0.11, 0.11]) G.misc.box(xm + dx - 0.018, 1.24, zgS + 0.03, xm + dx + 0.018, 1.66, zgS + 0.075, C([204, 208, 212]), C([204, 208, 212]), false);
     };
     shopDoor(154.0, 155.9); shopDoor(163.5, 165.4);
     // Clean dark-navy signboards framed cleanly under the arch curve over both doors (0043@20.5s)
     G.misc.box(153.65, 2.82, zgS - 0.01, 156.25, 3.36, zgS + 0.09, signB, signB, false);                 // left 「启真教育超市」 signboard
-    G.misc.box(153.78, 2.99, zgS + 0.085, 154.06, 3.19, zgS + 0.105, signGold, signGold, false);         // small gold wing emblem on left of board
+    G.decal.box(153.78, 2.99, zgS + 0.085, 154.06, 3.19, zgS + 0.105, signGold, signGold, false);         // small gold wing emblem on left of board
     G.misc.box(163.55, 2.82, zgS - 0.01, 165.35, 3.36, zgS + 0.09, signB, signB, false);                 // matching navy signboard over right door
-    G.misc.box(163.75, 2.99, zgS + 0.085, 164.05, 3.19, zgS + 0.105, signGold, signGold, false);         // small gold emblem on right board
+    G.decal.box(163.75, 2.99, zgS + 0.085, 164.05, 3.19, zgS + 0.105, signGold, signGold, false);         // small gold emblem on right board
     /* Symmetric 女寝入口 (公寓楼 2 east bay 143.6..152.0) & 男寝入口 (公寓楼 1 west bay 168.0..176.4, zbr20260519_0716.MP4):
        identical deeply recessed 1F dark-glass entrance lobby behind brick piers + 4 neat rows of 5 recessed small square windows above */
     const zfRec = -136.52, zf = SHOP_Z + 0.04, hedgeC = C([54, 104, 48]), hedgeT = C([68, 122, 56]);
@@ -3302,13 +3443,13 @@ function buildSpecials(G, scene, dyn) {
       const xi0 = x0 + 0.7, xi1 = x1 - 0.7;
       G.bplain.walls(x0, -136.6, xi0, zFront, 0, 3.65, 4, 4);                                           // west jamb pier
       G.bplain.walls(xi1, -136.6, x1, zFront, 0, 3.65, 4, 4);                                           // east jamb pier
-      G.misc.bottom(xi0, -136.6, xi1, zFront, 3.65, soffit);                                            // shaded lobby ceiling
+      G.misc.bottom(xi0, -136.6, xi1, zFront, 3.65, soffit);                                            // shaded lobby ceiling (the block above has noBottom)
       G.misc.wall(xi0, zfRec, xi1, zfRec, 0.14, 3.62, 0, 1, 0, 1, C([24, 34, 40]));
       for (let k = 0; k <= 5; k++) {
         const xm = lerp(xi0, xi1, k / 5);
-        G.misc.box(xm - 0.05, 0.14, zfRec - 0.04, xm + 0.05, 3.62, zfRec + 0.06, C([42, 46, 52]), C([42, 46, 52]), true);
+        G.decal.box(xm - 0.05, 0.14, zfRec - 0.04, xm + 0.05, 3.62, zfRec + 0.06, C([42, 46, 52]), C([42, 46, 52]), true);
       }
-      for (const ym of [2.45, 3.55]) G.misc.box(xi0, ym - 0.05, zfRec - 0.04, xi1, ym + 0.05, zfRec + 0.06, C([42, 46, 52]), C([42, 46, 52]), false);
+      for (const ym of [2.45, 3.55]) G.decal.box(xi0, ym - 0.05, zfRec - 0.04, xi1, ym + 0.05, zfRec + 0.06, C([42, 46, 52]), C([42, 46, 52]), false);
       G.misc.box(xi0 - 0.1, 0, -136.6, xi1 + 0.2, 0.14, zFront + 0.2, granS, granT, true);
       if (withHedges) {
         G.misc.box(x0, 0, zFront + 0.15, x0 + 5.0, 0.78, zFront + 0.95, hedgeC, hedgeT, true);
@@ -3316,8 +3457,8 @@ function buildSpecials(G, scene, dyn) {
       }
       for (const yw of [4.8, 8.0, 11.2, 14.4]) for (let k = 0; k < 5; k++) {
         const x = x0 + 0.7 + k * 1.48;
-        G.misc.box(x - 0.05, yw - 0.05, zFront - 0.02, x + 0.65, yw + 0.67, zf, C([120, 74, 58]), C([120, 74, 58]), false);
-        G.misc.wall(x, zf + 0.01, x + 0.60, zf + 0.01, yw, yw + 0.62, 0, 1, 0, 1, doorC);
+        G.decal.box(x - 0.05, yw - 0.05, zFront - 0.02, x + 0.65, yw + 0.67, zf, C([120, 74, 58]), C([120, 74, 58]), false);
+        G.decal2.wall(x, zf + 0.01, x + 0.60, zf + 0.01, yw, yw + 0.62, 0, 1, 0, 1, doorC);
       }
     };
     dormEntry(143.6, 152.0, true);                                                                      // 女寝入口 (west of 启真教育超市)
@@ -3332,7 +3473,7 @@ function buildSpecials(G, scene, dyn) {
     G.misc.top(hX0, hZ0, hX1, hZ1, 0.05, 1, 1, C([186, 184, 178]));
     G.bplain.walls(hX0, hZ0, hX0 + 0.3, -113.2, 0, 0.9, 4, 4); G.misc.top(hX0, hZ0, hX0 + 0.3, -113.2, 0.9, 1, 1, cap);   // low wall at first
     for (const z of [hZ0, -113.2]) G.bplain.walls(hX0, z, hX0 + 0.45, z + 0.45, 0, hY, 4, 4);
-    G.punch.wall(hX0 - 0.01, -113.2, hX0 - 0.01, hZ1, 0, hY, -113.2 / 4, hZ1 / 4, 0, hY / 4);                // then the square-window wall
+    G.punchD.wall(hX0 - 0.01, -113.2, hX0 - 0.01, hZ1, 0, hY, -113.2 / 4, hZ1 / 4, 0, hY / 4);                // then the square-window wall
     G.punch.wall(hX0 + 0.31, hZ1, hX0 + 0.31, -113.2, 0, hY, -hZ1 / 4, 113.2 / 4, 0, hY / 4);
     G.misc.top(hX0, -113.2, hX0 + 0.3, hZ1 - 0.45, hY, 1, 1, cap);
     G.bplain.walls(hX0, hZ1 - 0.45, hX0 + 0.45, hZ1, 0, hY, 4, 4);                                            // end pier at the colonnade
@@ -3348,14 +3489,14 @@ function buildSpecials(G, scene, dyn) {
       const x1 = x0 + 0.92, z0 = zP[4] + 0.12, z1 = z0 + 0.76;
       G.misc.box(x0, 0, z0, x1, 0.7, z1, vmBody, vmBody, true);
       G.misc.box(x0, 0.7, z0, x1, 1.92, z1, vmTop, vmTop, true);
-      G.misc.wall(x0 + 0.08, z1 + 0.01, x1 - 0.3, z1 + 0.01, 0.78, 1.84, 0, 1, 0, 1, vmGlass);              // lit glass front with the drinks
-      for (let r = 0; r < 4; r++) G.misc.wall(x0 + 0.12, z1 + 0.03, x1 - 0.34, z1 + 0.03, 0.92 + r * 0.24, 0.98 + r * 0.24, 0, 1, 0, 1, C([[210, 70, 60], [60, 150, 90], [230, 200, 80], [70, 110, 190]][r]));
-      G.misc.wall(x1 - 0.22, z1 + 0.01, x1 - 0.05, z1 + 0.01, 1.3, 1.62, 0, 1, 0, 1, vmDark);                 // payment screen
-      G.misc.wall(x0 + 0.1, z1 + 0.01, x1 - 0.1, z1 + 0.01, 0.18, 0.42, 0, 1, 0, 1, vmDark);                  // delivery slot
+      G.decal.wall(x0 + 0.08, z1 + 0.01, x1 - 0.3, z1 + 0.01, 0.78, 1.84, 0, 1, 0, 1, vmGlass);              // lit glass front with the drinks
+      for (let r = 0; r < 4; r++) G.decal2.wall(x0 + 0.12, z1 + 0.03, x1 - 0.34, z1 + 0.03, 0.92 + r * 0.24, 0.98 + r * 0.24, 0, 1, 0, 1, C([[210, 70, 60], [60, 150, 90], [230, 200, 80], [70, 110, 190]][r]));
+      G.decal.wall(x1 - 0.22, z1 + 0.01, x1 - 0.05, z1 + 0.01, 1.3, 1.62, 0, 1, 0, 1, vmDark);                 // payment screen
+      G.decal.wall(x0 + 0.1, z1 + 0.01, x1 - 0.1, z1 + 0.01, 0.18, 0.42, 0, 1, 0, 1, vmDark);                  // delivery slot
     }
     G.bplain.walls(X1 - 0.45, zP[5], X1, ZS - 0.02, 0, 0.75, 4, 4); G.misc.box(X1 - 0.5, 0.75, zP[5] + 0.02, X1 + 0.05, 0.82, ZS - 0.02, cap, cap, false);   // low east wall
     G.misc.box(167.68, 0.6, -116.4, 167.98, 1.95, -115.2, C([184, 30, 28]), C([184, 30, 28]), false);         // red fire cabinet on the annex wall
-    G.punch.wall(167.99, hZ0 + 0.3, 167.99, hZ1, 0, hY, (hZ0 + 0.3) / 4, hZ1 / 4, 0, hY / 4);                 // annex west wall under the walk
+    G.punchD.wall(167.99, hZ0 + 0.3, 167.99, hZ1, 0, hY, (hZ0 + 0.3) / 4, hZ1 / 4, 0, hY / 4);                 // annex west wall under the walk
     // lamp post with two heads on the paving south of the road
     const iron = C([70, 72, 78]), lampC = C([240, 240, 234]);
     G.misc.cyl(163, -121.4, 0.08, 0.08, 0, 4.6, 6, iron);
@@ -3369,12 +3510,12 @@ function buildSpecials(G, scene, dyn) {
     G.misc.tube([199.5, 0, -120.25], [199.5, 1.25, -120.25], 0.09, 6, steelC, true);
     G.misc.box(212.8, 0, -121.4, 218.2, 3.1, -112.8, pinkW, C([168, 170, 172]), true);
     G.misc.box(212.6, 3.1, -121.6, 218.5, 3.28, -112.6, C([150, 150, 152]), C([150, 150, 152]), false);
-    G.misc.box(212.75, 0, -121.45, 218.25, 0.32, -112.75, C([52, 54, 60]), null, true);                       // dark plinth course
+    G.decal.box(212.75, 0, -121.45, 218.25, 0.32, -112.75, C([52, 54, 60]), null, true);                       // dark plinth course
     for (const [za, zb] of [[-120.8, -117.4], [-116.8, -113.4]]) {
-      G.misc.wall(218.22, zb, 218.22, za, 0.32, 2.55, 0, 1, 0, 1, C([26, 26, 28]));                          // open bay, facing east
+      G.decal.wall(218.22, zb, 218.22, za, 0.32, 2.55, 0, 1, 0, 1, C([26, 26, 28]));                          // open bay, facing east
       G.misc.box(218.2, 2.55, za - 0.05, 218.55, 2.85, zb + 0.05, C([236, 236, 232]), C([236, 236, 232]), false); // roll-up door box
     }
-    G.misc.box(218.22, 1.0, -121.2, 218.26, 1.7, -120.9, C([60, 120, 80]), null, false);                      // small green notice board
+    G.decal.box(218.22, 1.0, -121.2, 218.26, 1.7, -120.9, C([60, 120, 80]), null, false);                      // small green notice board
     // diamond brick lattice parapet along the north edge of the canteen annex roof
     G.lattice.wall(211, -117.45, 168, -117.45, 8.85, 10.05, 211 / 1.6, 168 / 1.6, 8.85 / 1.6, 10.05 / 1.6);
     G.misc.box(168, 10.05, -117.6, 211, 10.25, -117.3, C(PAL.brick), C(PAL.cap), false);
@@ -3396,8 +3537,8 @@ function buildSpecials(G, scene, dyn) {
     const marble = C([236, 236, 232]), marbleV = C([214, 214, 210]), gold = C([206, 160, 60]);
     G.misc.box(sx - 0.9, 0, sz - 0.6, sx + 0.9, 0.55, sz + 0.6, stoneD, stone, true);
     G.misc.tube([sx, 1.75, sz - 0.2], [sx, 1.75, sz + 0.2], 1.2, 26, marble, true);
-    G.misc.tube([sx, 1.75, sz + 0.2], [sx, 1.75, sz + 0.24], 0.32, 18, gold, true);
-    G.misc.tube([sx, 1.75, sz - 0.24], [sx, 1.75, sz - 0.2], 0.32, 18, gold, true);
+    G.decal.tube([sx, 1.75, sz + 0.2], [sx, 1.75, sz + 0.24], 0.32, 18, gold, true);
+    G.decal.tube([sx, 1.75, sz - 0.24], [sx, 1.75, sz - 0.2], 0.32, 18, gold, true);
     for (const [dx, dy] of [[-0.6, 0.4], [0.3, -0.7], [0.75, 0.55]]) G.misc.tube([sx + dx - 0.25, 1.75 + dy, sz + 0.205], [sx + dx + 0.25, 1.75 + dy + 0.1, sz + 0.205], 0.02, 4, marbleV, false);   // grey veining
     G.misc.rbox(118.0, -103.0, 2.1, 0.95, 0.0, 0.42, 0.35, C([168, 164, 154]), C([190, 186, 176]));
     G.misc.rbox(117.6, -103.2, 1.6, 0.7, 0.42, 0.62, 0.42, C([176, 172, 162]), C([198, 194, 184]));
@@ -3452,23 +3593,23 @@ function buildSpecials(G, scene, dyn) {
     G.misc.quad([xWN, yB, zN], [xWS, yB, zS], [xWS, yT, zS], [xWN, yT, zN], null, terraD);                        // diagonal west fascia
     G.misc.quad([xWN, yB, zN], [xE, yB, zN], [xE, yB, zS], [xWS, yB, zS], null, soffit);                          // underside soffit
     // terracotta cladding horizontal & vertical joint reveals along the beam (DSC00299)
-    G.misc.box(xWS, yB + 1.25, zS - 0.04, xE, yB + 1.32, zS + 0.04, seamC, seamC, false);
-    G.misc.box(xWN, yB + 1.25, zN - 0.04, xE, yB + 1.32, zN + 0.04, seamC, seamC, false);
-    G.misc.box(xWS, yT - 0.14, zS - 0.05, xE, yT + 0.06, zS + 0.08, terraD, terraD, false);                       // top drip trim
-    G.misc.box(xWN, yT - 0.14, zN - 0.08, xE, yT + 0.06, zN + 0.05, terraD, terraD, false);
+    G.decal.box(xWS, yB + 1.25, zS - 0.04, xE, yB + 1.32, zS + 0.04, seamC, seamC, false);
+    G.decal.box(xWN, yB + 1.25, zN - 0.04, xE, yB + 1.32, zN + 0.04, seamC, seamC, false);
+    G.decal2.box(xWS, yT - 0.14, zS - 0.05, xE, yT + 0.06, zS + 0.08, terraD, terraD, false);                       // top drip trim
+    G.decal2.box(xWN, yT - 0.14, zN - 0.08, xE, yT + 0.06, zN + 0.05, terraD, terraD, false);
     for (let x = -44; x <= 40; x += 2.6) {
-      G.misc.box(x - 0.025, yB, zS - 0.02, x + 0.025, yT, zS + 0.035, seamC, null, false);
-      G.misc.box(x - 0.025, yB, zN - 0.035, x + 0.025, yT, zN + 0.02, seamC, null, false);
+      G.decal.box(x - 0.025, yB, zS - 0.02, x + 0.025, yT, zS + 0.035, seamC, null, false);
+      G.decal.box(x - 0.025, yB, zN - 0.035, x + 0.025, yT, zN + 0.02, seamC, null, false);
     }
     // champagne-gold standing-seam double-slope metal roof (DJI_0132@16s)
     const xWM = (xWN + xWS) / 2;
     G.misc.quad([xWS + 0.3, yT, zS - 0.3], [xE, yT, zS - 0.3], [xE, yR, zM], [xWM + 0.3, yR, zM], null, roofG);
     G.misc.quad([xE, yT, zN + 0.3], [xWN + 0.3, yT, zN + 0.3], [xWM + 0.3, yR, zM], [xE, yR, zM], null, roofG);
     G.misc.tri([xWN + 0.3, yT, zN + 0.3], [xWS + 0.3, yT, zS - 0.3], [xWM + 0.3, yR, zM], null, roofR);
-    G.misc.box(xWM + 0.3, yR - 0.04, zM - 0.1, xE, yR + 0.08, zM + 0.1, roofR, roofR, false);
+    G.decal.box(xWM + 0.3, yR - 0.04, zM - 0.1, xE, yR + 0.08, zM + 0.1, roofR, roofR, false);
     for (let x = -44; x <= 40; x += 1.8) {
-      G.misc.tube([x, yT + 0.04, zS - 0.35], [x, yR + 0.03, zM], 0.03, 4, roofR, false);
-      G.misc.tube([x, yT + 0.04, zN + 0.35], [x, yR + 0.03, zM], 0.03, 4, roofR, false);
+      G.decal.tube([x, yT + 0.04, zS - 0.35], [x, yR + 0.03, zM], 0.03, 4, roofR, false);
+      G.decal.tube([x, yT + 0.04, zN + 0.35], [x, yR + 0.03, zM], 0.03, 4, roofR, false);
     }
     // diagonal terracotta west end abutment descending to the ground
     G.misc.quad([xWN, 0, zN], [xWS, 0, zS], [xWS, yB, zS], [xWN, yB, zN], null, terraD);
@@ -3480,7 +3621,7 @@ function buildSpecials(G, scene, dyn) {
     // Wide east-center monolithic sign pier FLUSH at zS = 55.7 rising seamlessly into the beam fascia (x 13.0..17.8, z 48.8..55.7)
     G.misc.box(12.95, 0, 48.75, 17.85, 0.24, zS + 0.04, plinth, plinth, true);
     G.misc.box(13.0, 0.24, 48.8, 17.8, yB, zS, terra, terra, true);
-    for (let y = 1.1; y < yB - 0.3; y += 0.92) G.misc.box(12.97, y, 48.77, 17.83, y + 0.04, zS + 0.03, seamC, null, false);
+    for (let y = 1.1; y < yB - 0.3; y += 0.92) G.decal.box(12.97, y, 48.77, 17.83, y + 0.04, zS + 0.03, seamC, null, false);
     // Circular silver/white School Emblem mounted HIGH in the flush beam fascia zone (y 8.15..9.55, z = zS + 0.09 — zero beam clip!)
     const geC = makeCanvas(256, 256); drawGateEmblem(geC);
     const geT = toTex(geC, { repeat: false }), geG = new Geo();
@@ -3497,15 +3638,15 @@ function buildSpecials(G, scene, dyn) {
     //    protrudes ~5.3 m south past the bridge fascia (zS = 55.7) and ~2.8 m north inside the gate (zN = 47.2) across the z = 51.8 fence line
     G.bplain.walls(-43.8, 44.4, -32.6, 61.0, 0, 4.05, 4, 4);
     G.misc.box(-44.0, 3.92, 44.2, -32.4, 4.16, 61.2, C([184, 180, 174]), C([212, 208, 200]), false);              // bright pale concrete flat roof & overhang (photos/gate.jpg)
-    for (let x = -42.8; x <= -36.8; x += 1.05) G.misc.wall(x, 61.04, x + 0.42, 61.04, 0.75, 3.2, 0, 1, 0, 1, darkG); // south vertical slit windows (outside gate)
-    G.misc.wall(-35.6, 61.04, -33.6, 61.04, 0, 2.6, 0, 1, 0, 1, darkG);                                           // south entry door
-    G.misc.wall(-32.56, 59.5, -32.56, 53.0, 0.9, 2.9, 0, 1, 0, 1, darkG);                                         // east guard observation window (outside gate)
-    G.misc.wall(-32.56, 50.6, -32.56, 45.8, 0.9, 2.9, 0, 1, 0, 1, darkG);                                         // east guard observation window (inside gate)
-    G.misc.wall(-34.8, 44.36, -41.8, 44.36, 0.85, 2.85, 0, 1, 0, 1, darkG);                                       // north windows facing inside campus
+    for (let x = -42.8; x <= -36.8; x += 1.05) G.decal.wall(x, 61.04, x + 0.42, 61.04, 0.75, 3.2, 0, 1, 0, 1, darkG); // south vertical slit windows (outside gate)
+    G.decal.wall(-35.6, 61.04, -33.6, 61.04, 0, 2.6, 0, 1, 0, 1, darkG);                                           // south entry door
+    G.decal.wall(-32.56, 59.5, -32.56, 53.0, 0.9, 2.9, 0, 1, 0, 1, darkG);                                         // east guard observation window (outside gate)
+    G.decal.wall(-32.56, 50.6, -32.56, 45.8, 0.9, 2.9, 0, 1, 0, 1, darkG);                                         // east guard observation window (inside gate)
+    G.decal.wall(-34.8, 44.36, -41.8, 44.36, 0.85, 2.85, 0, 1, 0, 1, darkG);                                       // north windows facing inside campus
 
     // 4) East security sentry tent, pedestrian turnstile canopy & SE 1-storey flat-roofed house beside 教学楼 1 SW stair tower (photos/gate.jpg, d2_0002@40–91s)
     G.misc.box(17.9, 0, 51.8, 20.8, 2.55, 54.4, navy, navyL, true);                                               // dark-navy sentry booth next to sign pier
-    G.misc.wall(18.7, 54.43, 20.0, 54.43, 1.05, 1.95, 0, 1, 0, 1, C([170, 154, 126]));                            // small window on sentry tent
+    G.decal.wall(18.7, 54.43, 20.0, 54.43, 1.05, 1.95, 0, 1, 0, 1, C([170, 154, 126]));                            // small window on sentry tent
     // arched dark-navy pedestrian entry canopy over student turnstile lanes (x: 24.4..33.4)
     for (let k = 0; k < 6; k++) {
       const a0 = k / 6, a1 = (k + 1) / 6, z0c = lerp(50.4, 54.4, a0), z1c = lerp(50.4, 54.4, a1);
@@ -3517,15 +3658,15 @@ function buildSpecials(G, scene, dyn) {
     // East 1-storey flat-roofed building extending from under the bridge south to align with T1's protruding SW stair tower + south glass canopy (gate.jpg, d2_0002@91s)
     G.bplain.walls(35.4, 48.0, 41.0, 65.2, 0, 3.75, 4, 4);
     G.misc.box(35.2, 3.65, 47.8, 41.0, 3.88, 65.4, C([184, 180, 174]), C([138, 136, 132]), false);
-    G.misc.wall(35.36, 56.5, 35.36, 63.8, 0.85, 2.9, 0, 1, 0, 1, darkG);                                          // west glazing facing plaza
-    G.misc.wall(36.0, 65.24, 40.4, 65.24, 0.2, 3.1, 0, 1, 0, 1, darkG);                                           // south glazed entrance beside 车入口
+    G.decal.wall(35.36, 56.5, 35.36, 63.8, 0.85, 2.9, 0, 1, 0, 1, darkG);                                          // west glazing facing plaza
+    G.decal.wall(36.0, 65.24, 40.4, 65.24, 0.2, 3.1, 0, 1, 0, 1, darkG);                                           // south glazed entrance beside 车入口
     G.misc.box(35.6, 3.55, 65.2, 40.8, 3.72, 67.5, steelD, C([136, 168, 176]), false);                            // cantilevered south glass canopy (d2_0002@91s)
 
     // 5) Continuous silver vertical-picket security fence & electric sliding gates (z = 51.8, DSC00299/301)
     const picketRun = (xa, xb, h) => {
       for (let x = xa + 0.25; x < xb - 0.15; x += 0.42) G.misc.box(x - 0.03, 0.08, 51.75, x + 0.03, h, 51.85, steel, null, true);
       for (const y of [0.16, h * 0.52, h - 0.06]) G.misc.box(xa, y, 51.73, xb, y + 0.08, 51.87, steel, steel, false);
-      for (const x of [xa, xb]) G.misc.box(x - 0.08, 0, 51.68, x + 0.08, h + 0.12, 51.92, steelD, steelD, true);
+      for (const x of [xa, xb]) G.decal2.box(x - 0.08, 0, 51.68, x + 0.08, h + 0.12, 51.92, steelD, steelD, true);
     };
     picketRun(-32.6, -19.3, 2.35);                                                                                // west section (flush with protruding guardhouse)
     picketRun(-17.5, -2.2, 2.35); picketRun(-2.2, 13.0, 2.35);                                                    // central sliding gates
@@ -3573,9 +3714,9 @@ function buildSpecials(G, scene, dyn) {
       G.terra.tri([xF, yG, zS], [xO, yO, zS], [xF, yO, zS], [xF / 4, yG / 4, xO / 4, yO / 4, xF / 4, yO / 4]);        // and south side
       G.misc.wall(xF + 0.07, 4.1, xF + 0.07, -33.8, yP, 7.4, 0, 1, 0, 1, glDark);                                   // the recessed glass storey
       G.misc.wall(xF + 0.07, zS, xF + 0.07, zN, 7.4, yG, 0, 1, 0, 1, glDark);
-      for (let z = -33.8; z <= 4.11; z += 2.65) G.misc.box(xF + 0.02, yP, z - 0.05, xF + 0.14, yG, z + 0.05, frame, frame, true);
+      for (let z = -33.8; z <= 4.11; z += 2.65) G.decal2.box(xF + 0.02, yP, z - 0.05, xF + 0.14, yG, z + 0.05, frame, frame, true);
       for (const y of [7.4, yG - 0.06]) G.misc.box(xF + 0.02, y - 0.06, -33.8, xF + 0.14, y + 0.06, 4.1, frame, frame, false);
-      G.misc.wall(xF + 0.09, -7.9, xF + 0.09, -13.2, yP, yP + 2.6, 0, 1, 0, 1, C([22, 30, 36]));                   // the doors onto the landing
+      G.decal.wall(xF + 0.09, -7.9, xF + 0.09, -13.2, yP, yP + 2.6, 0, 1, 0, 1, C([22, 30, 36]));                   // the doors onto the landing
     }
 
     // Helper: glazed glass railing along a polyline at height y0
@@ -3593,8 +3734,8 @@ function buildSpecials(G, scene, dyn) {
       const yd = 3.2, zd = z + outZ * 0.08;
       if (outZ < 0) G.misc.wall(xb, zd, xa, zd, 0, yd, 0, 1, 0, 1, glDark); else G.misc.wall(xa, zd, xb, zd, 0, yd, 0, 1, 0, 1, glDark);
       const n = Math.max(2, Math.round((xb - xa) / 2.0));
-      for (let k = 0; k <= n; k++) { const x = lerp(xa, xb, k / n); G.misc.box(x - 0.045, 0, zd - 0.05, x + 0.045, yd, zd + 0.05, frame, frame, true); }
-      G.misc.box(xa - 0.05, yd - 0.06, zd - 0.06, xb + 0.05, yd + 0.06, zd + 0.06, frame, frame, false);
+      for (let k = 0; k <= n; k++) { const x = lerp(xa, xb, k / n); G.decal.box(x - 0.045, 0, zd - 0.05, x + 0.045, yd, zd + 0.05, frame, frame, true); }
+      G.decal.box(xa - 0.05, yd - 0.06, zd - 0.06, xb + 0.05, yd + 0.06, zd + 0.06, frame, frame, false);
     };
     gymDoors(178, 204, -33.8, -1); gymDoors(230, 260, -33.8, -1); gymDoors(272, 285, -33.8, -1);                  // north 1F shaded lobby entrances
 
@@ -3616,15 +3757,20 @@ function buildSpecials(G, scene, dyn) {
       const lx = Math.min(x0, x1), rx = Math.max(x0, x1);
       const lBot = x0 <= x1 ? y0Bot : y1Bot, rBot = x0 <= x1 ? y1Bot : y0Bot;
       const lTop = x0 <= x1 ? y0Top : y1Top, rTop = x0 <= x1 ? y1Top : y0Top;
-      G.misc.quad([lx, lBot, z1], [rx, rBot, z1], [rx, rTop, z1], [lx, lTop, z1], null, sideC);                    // south face
-      G.misc.quad([rx, rBot, z0], [lx, lBot, z0], [lx, lTop, z0], [rx, rTop, z0], null, sideC);                    // north face
+      G.decal.quad([lx, lBot, z1], [rx, rBot, z1], [rx, rTop, z1], [lx, lTop, z1], null, sideC);                    // south face
+      G.decal.quad([rx, rBot, z0], [lx, lBot, z0], [lx, lTop, z0], [rx, rTop, z0], null, sideC);                    // north face
       G.misc.quad([lx, lTop, z1], [rx, rTop, z1], [rx, rTop, z0], [lx, lTop, z0], null, topC);                     // smooth sloped top coping
       G.misc.quad([lx, lBot, z0], [lx, lBot, z1], [lx, lTop, z1], [lx, lTop, z0], null, sideC);                    // west end
       G.misc.quad([rx, rBot, z1], [rx, rBot, z0], [rx, rTop, z0], [rx, rTop, z1], null, sideC);                    // east end
     };
 
     // South riverside promenade (x 171.2..294.5, z 4.1..12.2, y = 4.6 m)
-    G.bplain.walls(171.2, 4.1, 294.48, 12.2, 0, yP, 4, 4);
+    // its east end runs into the landing deck below (x 286.2..294.5, z ..11.8): the end wall only where the deck leaves it
+    // showing, flush with the deck's face (it used to stand 2 cm behind that face all the way along and flicker against it)
+    G.bplain.wall(171.2, 12.2, 294.5, 12.2, 0, yP, 0, (294.5 - 171.2) / 4, 0, yP / 4);                         // south brick fascia, one piece
+    G.bplain.wall(294.5, 4.1, 171.2, 4.1, 0, yP, 0, (294.5 - 171.2) / 4, 0, yP / 4);                           // runs on inside the deck, as it always did
+    G.bplain.wall(171.2, 4.1, 171.2, 12.2, 0, yP, 0, 8.1 / 4, 0, yP / 4);
+    G.bplain.wall(294.5, 12.2, 294.5, 11.8, 0, yP, 0, 0.1, 0, yP / 4);
     G.misc.top(171.2, 4.1, 294.5, 12.2, yP, 1, 1, granT);
     // Parapet along south podium with OPEN entrance gaps cleanly feeding the SW (206..210) & SE (238..242) ramp-stairs!
     for (const [xa, xb] of [[160.5, 206.0], [210.0, 238.0], [242.0, 294.5]]) {
@@ -3774,7 +3920,7 @@ function buildSpecials(G, scene, dyn) {
       // front brick podium wall facing the track (+x)
       G.bplain.wall(xF, z1, xF, z0, 0, yF, 0, (z1 - z0) / 4, 0, yF / 4);
       G.misc.top(xF - 0.32, z0, xF, z1, yF + 0.04, 1, 1, capC);
-      if (o.banner) G.misc.wall(xF + 0.04, z1 - 3.5, xF + 0.04, z0 + 3.5, yF - 0.72, yF - 0.14, 0, 1, 0, 1, banner);
+      if (o.banner) G.decal.wall(xF + 0.04, z1 - 3.5, xF + 0.04, z0 + 3.5, yF - 0.72, yF - 0.14, 0, 1, 0, 1, banner);
       // tiered seating or wider ceremonial rostrum terraces
       const n = o.tiers;
       for (let k = 0; k < n; k++) {
@@ -3788,7 +3934,7 @@ function buildSpecials(G, scene, dyn) {
         const ym = lerp(yF, yB, 0.35);
         G.misc.box(279.6, ym, -143.5, 280.9, ym + 0.85, -133.5, cloth, cloth, true);
         // recessed dark VIP room openings along rear concourse wall behind the 主席台
-        for (const [za, zb] of [[-148.5, -144.0], [-141.5, -135.5], [-133.0, -128.5]]) G.misc.wall(xB + 0.04, zb, xB + 0.04, za, yB, yB + 2.9, 0, 1, 0, 1, glC);
+        for (const [za, zb] of [[-148.5, -144.0], [-141.5, -135.5], [-133.0, -128.5]]) G.decal.wall(xB + 0.04, zb, xB + 0.04, za, yB, yB + 2.9, 0, 1, 0, 1, glC);
       }
       // rear brick building behind top tier (x: xo..xB, y: 0..H)
       G.misc.top(xo, z0, xB, z1, H, 1, 1, capC);
@@ -3821,17 +3967,17 @@ function buildSpecials(G, scene, dyn) {
         // 9 tall vertical slit windows on the 2nd floor of the center back facade (3 above each arch)
         for (let k = 0; k < 9; k++) {
           const zc = lerp(z0 + 2.4, z1 - 2.4, k / 8);
-          G.misc.wall(xo - 0.04, zc - 0.42, xo - 0.04, zc + 0.42, 5.0, 8.15, 0, 1, 0, 1, glC);
+          G.decal.wall(xo - 0.04, zc - 0.42, xo - 0.04, zc + 0.42, 5.0, 8.15, 0, 1, 0, 1, glC);
         }
       } else {
         // North & South wing backs: solid red brick wall with lower row of narrow vertical slit windows + outer-end door (NO arches!)
         G.bplain.wall(xo, z0, xo, z1, 0, H, 0, (z1 - z0) / 4, 0, H / 4);
         const zDoor = o.endDoor === 'n' ? z0 + 2.2 : z1 - 2.2;
-        G.misc.wall(xo - 0.04, zDoor - 0.95, xo - 0.04, zDoor + 0.95, 0, 2.85, 0, 1, 0, 1, dark);
+        G.decal.wall(xo - 0.04, zDoor - 0.95, xo - 0.04, zDoor + 0.95, 0, 2.85, 0, 1, 0, 1, dark);
         const s0 = o.endDoor === 'n' ? z0 + 5.0 : z0 + 1.8, s1 = o.endDoor === 'n' ? z1 - 1.8 : z1 - 5.0;
         for (let k = 0; k < 10; k++) {
           const zc = lerp(s0, s1, k / 9);
-          G.misc.wall(xo - 0.04, zc - 0.28, xo - 0.04, zc + 0.28, 0.95, 3.35, 0, 1, 0, 1, glC);
+          G.decal.wall(xo - 0.04, zc - 0.28, xo - 0.04, zc + 0.28, 0.95, 3.35, 0, 1, 0, 1, glC);
         }
       }
 
@@ -3864,8 +4010,8 @@ function buildSpecials(G, scene, dyn) {
       G.misc.top(xo, z0, xEast, z1, yTop, 1, 1, capC);
       G.misc.top(xo, zm - 2.0, xF, zm + 2.0, 0.05, 1, 1, C([192, 190, 184]));                                    // paved walk-through floor
       // dark balcony / stairwell window in the upper bridge face on both east & west
-      G.misc.wall(xEast + 0.04, zm + 1.4, xEast + 0.04, zm - 1.4, yDeck + 0.4, yTop - 0.5, 0, 1, 0, 1, dark);
-      G.misc.wall(xo - 0.04, zm - 1.2, xo - 0.04, zm + 1.2, yDeck + 0.5, yTop - 0.6, 0, 1, 0, 1, glC);
+      G.decal.wall(xEast + 0.04, zm + 1.4, xEast + 0.04, zm - 1.4, yDeck + 0.4, yTop - 0.5, 0, 1, 0, 1, dark);
+      G.decal.wall(xo - 0.04, zm - 1.2, xo - 0.04, zm + 1.2, yDeck + 0.5, yTop - 0.6, 0, 1, 0, 1, glC);
       // curved/tapered white tensioned membrane saddle seamlessly joining the taller center roof to the wing roof (full_d136_65_courts & DJI_0055)
       const ya = centerAtZ1 ? yWing : yCenter, yb = centerAtZ1 ? yCenter : yWing, segL = 8;
       for (let j = 0; j < segL; j++) {
@@ -3904,7 +4050,7 @@ function buildSpecials(G, scene, dyn) {
       for (let j = 0; j < seg; j++) G.misc.tube([vx(j / seg), vy(j / seg) + 0.05, z], [vx((j + 1) / seg), vy((j + 1) / seg) + 0.05, z], 0.11, 5, steel, false);
       for (const [xb, xt] of [[x0 + 0.15, x0 - 0.35], [x1 - 0.15, x1 + 0.35]]) {
         G.misc.box(Math.min(xb, xt) - 0.13, 0, z - 0.14, Math.max(xb, xt) + 0.13, yE, z + 0.14, steel, steel, false);   // white plate leg
-        for (const yh of [1.2, 2.2, 3.2]) for (const s of [-1, 1]) G.misc.wall(s > 0 ? (xb + xt) / 2 - 0.13 : (xb + xt) / 2 + 0.13, z + s * 0.145, s > 0 ? (xb + xt) / 2 + 0.13 : (xb + xt) / 2 - 0.13, z + s * 0.145, yh, yh + 0.26, 0, 1, 0, 1, holeD);   // round holes
+        for (const yh of [1.2, 2.2, 3.2]) for (const s of [-1, 1]) G.decal.wall(s > 0 ? (xb + xt) / 2 - 0.13 : (xb + xt) / 2 + 0.13, z + s * 0.145, s > 0 ? (xb + xt) / 2 + 0.13 : (xb + xt) / 2 - 0.13, z + s * 0.145, yh, yh + 0.26, 0, 1, 0, 1, holeD);   // round holes
       }
     }
     for (const t of [0, 1]) G.misc.tube([vx(t), yE + 0.05, z0], [vx(t), yE + 0.05, z1], 0.08, 5, steel, false);
@@ -3922,7 +4068,7 @@ function buildSpecials(G, scene, dyn) {
       const P = (lx, lz) => [scx + lx * ca - lz * sa, scz + lx * sa + lz * ca];
       G.misc.rbox(scx, scz, hw, hd, base, top, ang, C([40, 42, 46]), C([60, 62, 66]));
       const fL = P(-hw + 0.3, hd + 0.03), fR = P(hw - 0.3, hd + 0.03);
-      G.misc.quad([fL[0], base + 0.3, fL[1]], [fR[0], base + 0.3, fR[1]], [fR[0], top - 0.3, fR[1]], [fL[0], top - 0.3, fL[1]], null, C([22, 34, 66]));
+      G.decal.quad([fL[0], base + 0.3, fL[1]], [fR[0], base + 0.3, fR[1]], [fR[0], top - 0.3, fR[1]], [fL[0], top - 0.3, fL[1]], null, C([22, 34, 66]));
       for (const lx of [-hw + 1.6, hw - 1.6]) {
         const leg = P(lx, 0);
         G.misc.rbox(leg[0], leg[1], 0.3, 0.25, 0, base, ang, steel, steel);
@@ -3940,7 +4086,7 @@ function buildSpecials(G, scene, dyn) {
       // subtle raked sand ridges across the pit
       for (let z = zA + 0.8; z < zB - 0.7; z += 1.1) G.misc.box(xA + t + 0.15, 0.07, z, xB - t - 0.15, 0.1, z + 0.32, sandB, sandA, true);
       // white take-off board on the blue runway just before the pit
-      G.misc.box(xA + 0.5, 0, boardZ - 0.16, xB - 0.5, 0.05, boardZ + 0.16, boardW, boardW, true);
+      G.decal.box(xA + 0.5, 0, boardZ - 0.16, xB - 0.5, 0.05, boardZ + 0.16, boardW, boardW, true);
     };
     sandPit(381.8, 385.5, -200.5, -192.5, -191.2);                                               // north long-jump sand pit
     sandPit(381.8, 385.5, -87.5, -79.5, -88.8);                                                  // south long-jump sand pit
@@ -3963,7 +4109,7 @@ function buildSpecials(G, scene, dyn) {
         const n = Math.max(1, Math.round(L / 3.8));
         for (let k = 0; k <= n; k++) {
           const x = lerp(a[0], b[0], k / n), z = lerp(a[1], b[1], k / n);
-          G.misc.cyl(x, z, 0.055, 0.055, 0, h + 0.05, 5, fPost, fPost);
+          G.decal.cyl(x, z, 0.055, 0.055, 0, h + 0.05, 5, fPost, fPost);
         }
         for (const yr of [0.15, h * 0.5, h]) G.misc.tube([a[0], yr, a[1]], [b[0], yr, b[1]], 0.035, 4, fPost, false);
       }
@@ -3978,8 +4124,8 @@ function buildSpecials(G, scene, dyn) {
       // backboard (1.8 m x 1.05 m) with subtle red inner shooter's square
       G.misc.box(cx - 0.9, 2.92, zb - 0.04, cx + 0.9, 3.97, zb + 0.04, boardW, boardW, false);
       const zf = zb + dirZ * 0.046;
-      if (dirZ > 0) G.misc.wall(cx - 0.3, zf, cx + 0.3, zf, 3.08, 3.52, 0, 1, 0, 1, boardR);
-      else G.misc.wall(cx + 0.3, zf, cx - 0.3, zf, 3.08, 3.52, 0, 1, 0, 1, boardR);
+      if (dirZ > 0) G.decal.wall(cx - 0.3, zf, cx + 0.3, zf, 3.08, 3.52, 0, 1, 0, 1, boardR);
+      else G.decal.wall(cx + 0.3, zf, cx - 0.3, zf, 3.08, 3.52, 0, 1, 0, 1, boardR);
       // orange rim + tapered white net
       G.misc.cyl(cx, zr, 0.25, 0.25, 3.02, 3.08, 10, rimOrg);
       G.misc.cyl(cx, zr, 0.14, 0.23, 2.62, 3.02, 8, white);
@@ -3989,20 +4135,20 @@ function buildSpecials(G, scene, dyn) {
       const geo = dark ? G.netDark : G.netWhite;
       geo.wall(x0, z, x1, z, hBot, hTop - 0.08, 0, (x1 - x0), 0, hTop - hBot);
       G.misc.box(x0, hTop - 0.08, z - 0.03, x1, hTop, z + 0.03, white, white, false);                  // white top tape
-      if (hBot > 0.4) G.misc.box(x0, hBot, z - 0.02, x1, hBot + 0.06, z + 0.02, white, white, false);  // bottom tape (volleyball)
+      if (hBot > 0.4) G.decal.box(x0, hBot, z - 0.02, x1, hBot + 0.06, z + 0.02, white, white, false);  // bottom tape (volleyball)
       for (const x of [x0 - 0.1, x1 + 0.1]) G.misc.cyl(x, z, 0.06, 0.06, 0, hPost, 6, fPost, white);
     };
     // football / futsal goal centred at (cx, zLine), opening facing dirZ (+1 south, -1 north)
     const footballGoal = (cx, zLine, dirZ, w, h, d) => {
       const hw = w / 2, zb = zLine - dirZ * d;
-      G.misc.tube([cx - hw, 0, zLine], [cx - hw, h, zLine], 0.06, 6, white, false);
-      G.misc.tube([cx + hw, 0, zLine], [cx + hw, h, zLine], 0.06, 6, white, false);
+      G.decal.tube([cx - hw, 0, zLine], [cx - hw, h, zLine], 0.06, 6, white, false);
+      G.decal.tube([cx + hw, 0, zLine], [cx + hw, h, zLine], 0.06, 6, white, false);
       G.misc.tube([cx - hw, h, zLine], [cx + hw, h, zLine], 0.06, 6, white, false);
-      G.misc.tube([cx - hw, 0, zb], [cx - hw, h * 0.85, zb], 0.04, 5, white, false);
-      G.misc.tube([cx + hw, 0, zb], [cx + hw, h * 0.85, zb], 0.04, 5, white, false);
-      G.misc.tube([cx - hw, h * 0.85, zb], [cx + hw, h * 0.85, zb], 0.04, 5, white, false);
-      G.misc.tube([cx - hw, h, zLine], [cx - hw, h * 0.85, zb], 0.04, 5, white, false);
-      G.misc.tube([cx + hw, h, zLine], [cx + hw, h * 0.85, zb], 0.04, 5, white, false);
+      G.decal.tube([cx - hw, 0, zb], [cx - hw, h * 0.85, zb], 0.04, 5, white, false);
+      G.decal.tube([cx + hw, 0, zb], [cx + hw, h * 0.85, zb], 0.04, 5, white, false);
+      G.decal.tube([cx - hw, h * 0.85, zb], [cx + hw, h * 0.85, zb], 0.04, 5, white, false);
+      G.decal.tube([cx - hw, h, zLine], [cx - hw, h * 0.85, zb], 0.04, 5, white, false);
+      G.decal.tube([cx + hw, h, zLine], [cx + hw, h * 0.85, zb], 0.04, 5, white, false);
       // white net back, sides and roof
       G.netWhite.wall(cx - hw, zb, cx + hw, zb, 0.05, h * 0.85, 0, w, 0, h * 0.85);
       G.netWhite.wall(cx - hw, zLine, cx - hw, zb, 0.05, h * 0.88, 0, d, 0, h * 0.88);
@@ -4069,7 +4215,7 @@ function buildSpecials(G, scene, dyn) {
     // South one (photos/bars2.jpg, DJI_20261130 0051@58–77s, 0048@0–2s): FOUR north–south 单杠 arranged in two pairs
     // (east & west columns, each with a lower south bar and higher north bar) flanking a central back-to-back white smart-fitness
     // terminal on dark-green rubber tiles; open on north, east and west, backed by the south perimeter fence along z = -55.8
-    G.misc.box(276.4, 0, -62.0, 283.4, 0.06, -55.9, padG, padG, true);
+    G.decal.box(276.4, 0, -62.0, 283.4, 0.06, -55.9, padG, padG, true);
     for (const x of [277.8, 281.8]) {
       for (const [za, zb, hb] of [[-56.4, -58.65, 2.28], [-59.05, -61.35, 2.58]]) {
         for (const z of [za, zb]) G.misc.cyl(x, z, 0.065, 0.065, 0, hb + 0.1, 8, barBlue, C([220, 60, 54]));
@@ -4079,13 +4225,13 @@ function buildSpecials(G, scene, dyn) {
     // central double-sided white smart-fitness terminal between the west & east pairs of bars (photos/bars2.jpg & 0051@70s)
     const kioskW = C([242, 244, 242]), kioskT = C([226, 228, 226]), scrD = C([28, 34, 42]);
     for (const [kx0, kx1, sx, sDir] of [[279.42, 279.74, 279.40, -1], [279.86, 280.18, 280.20, 1]]) {
-      G.misc.box(kx0 - 0.06, 0.06, -59.22, kx1 + 0.06, 0.12, -58.48, kioskT, kioskT, true);                  // base plate
+      G.decal2.box(kx0 - 0.06, 0.06, -59.22, kx1 + 0.06, 0.12, -58.48, kioskT, kioskT, true);                  // base plate
       G.misc.box(kx0, 0.12, -59.14, kx1, 2.08, -58.56, kioskW, kioskT, true);                                // standing column
       if (sDir < 0) {
-        G.misc.wall(sx, -59.02, sx, -58.68, 1.08, 1.62, 0, 1, 0, 1, scrD);                                   // screen facing west pair
+        G.decal.wall(sx, -59.02, sx, -58.68, 1.08, 1.62, 0, 1, 0, 1, scrD);                                   // screen facing west pair
         G.misc.wall(sx, -58.95, sx, -58.75, 1.78, 1.96, 0, 1, 0, 1, scrD);                                   // camera housing
       } else {
-        G.misc.wall(sx, -58.68, sx, -59.02, 1.08, 1.62, 0, 1, 0, 1, scrD);                                   // screen facing east pair
+        G.decal.wall(sx, -58.68, sx, -59.02, 1.08, 1.62, 0, 1, 0, 1, scrD);                                   // screen facing east pair
         G.misc.wall(sx, -58.75, sx, -58.95, 1.78, 1.96, 0, 1, 0, 1, scrD);                                   // camera housing
       }
     }
@@ -4221,7 +4367,7 @@ function buildSpecials(G, scene, dyn) {
     const glassRail = (x, z0, z1, y) => {
       G.misc.wall(x, z0, x, z1, y, y + 1.05, 0, 1, 0, 1, railG);
       G.misc.wall(x, z1, x, z0, y, y + 1.05, 0, 1, 0, 1, railG);
-      G.misc.box(x - 0.05, y + 1.02, z0, x + 0.05, y + 1.10, z1, steel, steel, false);
+      G.decal.box(x - 0.05, y + 1.02, z0, x + 0.05, y + 1.10, z1, steel, steel, false);
     };
     // 1) T3–T4 west corridor bridge (z -51.5..-26.3, 5D5A2260.MP4 & vote_1.jpg):
     //    3 wide bays divided by full-height piers; UNBROKEN continuous 2F (4.6m), 3F (8.6m) & 4F (12.6m) glass-railed walkways;
@@ -4229,7 +4375,7 @@ function buildSpecials(G, scene, dyn) {
     //    the ground floor under it is a covered walkway (0054@143s): 教学楼 4's corridor exit comes out at its north end down four
     //    steps, square brick piers on both sides, a dark open-metal ceiling, the T3–T4 road crossing under the middle arch bay
     for (const [pz0, pz1] of [[-51.5, -49.6], [-44.2, -42.8], [-33.4, -32.0], [-27.4, -26.3]]) {
-      G.bplain.walls(43.0, pz0, 47.0, pz1, 4.26, H4 - 1.1, 4, 4);
+      G.bplain.wallsAt(43.0, pz0, 47.0, pz1, [4.26, 4.6, 8.26, 8.6, 12.26, 12.6, H4 - 1.1], 4, 4);   // cut at the flush deck edges
       const zm = (pz0 + pz1) / 2;
       G.misc.cyl(43.4, zm, 0.36, 0.36, 0, 4.26, 12, bk, bk);                                                   // round brick columns under T3–T4 west bridge (d2_0006@5/30s)
       G.misc.cyl(46.6, zm, 0.36, 0.36, 0, 4.26, 12, bk, bk);
@@ -4263,10 +4409,17 @@ function buildSpecials(G, scene, dyn) {
     G.misc.box(43.7, 0, -33.3, 46.3, 0.1, -26.4, granS, granT, true);
     // Unbroken 2F (y=4.6), 3F (y=8.6) and 4F (y=12.6) corridor decks spanning all the way from T4 (-51.5) to T3 (-26.3)
     // + perforated terracotta spandrel fascia strip under 2F bridge deck (d2_0001@3s)
-    for (const y of [4.6, 8.6, 12.6]) {
-      G.misc.box(43.02, y - 0.34, -51.48, 46.98, y, -26.32, bk, granT, false);                                  // 2 cm inside the pier faces
+    // deck and soffit flush with the piers and cut at each pier edge; the side faces only in the three open bays (at a pier the
+    // pier is the face, and both ends lie inside the end piers) — the old deck pulled 2 cm inside the pier faces fought with them.
+    // Inside a pier the deck (and above 2F the soffit) is buried, its edge in the pier's face: it goes to the pushed-back layer
+    const zCuts = [-51.5, -49.6, -44.2, -42.8, -33.4, -32.0, -27.4, -26.3];
+    for (const y of [4.6, 8.6, 12.6]) for (let i = 0; i + 1 < zCuts.length; i++) {
+      const za = zCuts[i], zb = zCuts[i + 1];
+      const pier = i % 2 === 0;                                                                           // the piers (4.26 .. H4 - 1.1) bury these
+      (pier ? G.hid : G.misc).top(43.0, za, 47.0, zb, y, 1, 1, granT); (pier && y - 0.34 > 4.27 ? G.hid : G.misc).bottom(43.0, za, 47.0, zb, y - 0.34, bk);
+      if (i % 2) { G.misc.wall(43.0, za, 43.0, zb, y - 0.34, y, 0, 1, 0, 1, bk); G.misc.wall(47.0, zb, 47.0, za, y - 0.34, y, 0, 1, 0, 1, bk); }
     }
-    for (const xf of [42.99, 47.01]) G.misc.box(xf - 0.02, 4.18, -51.4, xf + 0.02, 4.62, -26.4, C([158, 100, 80]), C([138, 86, 68]), false);
+    for (const xf of [42.99, 47.01]) G.decal2.box(xf - 0.02, 4.18, -51.4, xf + 0.02, 4.62, -26.4, C([158, 100, 80]), C([138, 86, 68]), false);
     // Glass-and-metal railings on all 3 bays for 2F & 4F, and on north/south bays for 3F (center bay has the brick arch wall)
     for (const y of [4.6, 12.6]) { glassRail(43.16, -49.6, -27.4, y); glassRail(46.84, -49.6, -27.4, y); }
     for (const [za, zb] of [[-49.6, -44.2], [-32.0, -27.4]]) { glassRail(43.16, za, zb, 8.6); glassRail(46.84, za, zb, 8.6); }
@@ -4281,8 +4434,8 @@ function buildSpecials(G, scene, dyn) {
     G.misc.top(43.0, za0, 47.0, za1, yTopA, 1, 1, granT);
     for (let k = 0; k < 7; k++) {
       const zw = lerp(za0 + 0.9, za1 - 0.9, k / 6);
-      G.misc.wall(42.96, zw - 0.28, 42.96, zw + 0.28, 9.4, 10.0, 0, 1, 0, 1, holeC);
-      G.misc.wall(47.04, zw + 0.28, 47.04, zw - 0.28, 9.4, 10.0, 0, 1, 0, 1, holeC);
+      G.decal.wall(42.96, zw - 0.28, 42.96, zw + 0.28, 9.4, 10.0, 0, 1, 0, 1, holeC);
+      G.decal.wall(47.04, zw + 0.28, 47.04, zw - 0.28, 9.4, 10.0, 0, 1, 0, 1, holeC);
     }
     // 2) T2–T3 (-2.5..10.2) & T1–T2 (34.0..47.2) open-air west corridors w/ sleek dark-framed glass/horizontal-rail balconies (DJI_0139_01!)
     //    + RAISED 1F PLINTH (y=1.05m) + wide granite exterior steps (0022/23/24_D.MP4 & photos/teach.jpg)
@@ -4306,7 +4459,7 @@ function buildSpecials(G, scene, dyn) {
     for (const [zB0, zB1] of [[-14.2, -3.6], [22.3, 32.9]]) {
       for (const y of [2.4, 6.2, 10.0, 13.8]) for (let c = 0; c < 3; c++) {
         const zc = lerp(zB0 + 1.2, zB1 - 1.2, c / 2);
-        for (const dz of [-0.52, 0.08]) for (const dy of [0, 0.72]) G.misc.wall(54.04, zc + dz + 0.44, 54.04, zc + dz, y + dy, y + dy + 0.48, 0, 1, 0, 1, holeC);
+        for (const dz of [-0.52, 0.08]) for (const dy of [0, 0.72]) G.decal.wall(54.04, zc + dz + 0.44, 54.04, zc + dz, y + dy, y + dy + 0.48, 0, 1, 0, 1, holeC);
       }
     }
     // Raised brick planter / retaining lawn terrace along south edge of T3–T4 road courtyard (stops cleanly west of the 3rd courtyard brick pavilion at x=85)
@@ -4347,7 +4500,7 @@ function buildSpecials(G, scene, dyn) {
       const x0 = xW || 43.0, xIn = x0 + 0.36, xOut = 46.96;
       if (hasOuterWall) G.bplain.walls(x0, z0, xIn, z1, 0, 4.2, 4, 4);                                   // outer west brick wall
       G.misc.box(xIn, 0, z0, xOut, yF, z1, granS, granT, true);                                          // raised corridor floor
-      G.misc.box(xIn + 0.65, yF, z0 + 0.05, xOut - 0.65, yF + 0.02, z1 - 0.05, C([54, 56, 58]), C([54, 56, 58]), false); // dark rubber floor runner (d2_0002@35–45s)
+      G.decal.box(xIn + 0.65, yF, z0 + 0.05, xOut - 0.65, yF + 0.02, z1 - 0.05, C([54, 56, 58]), C([54, 56, 58]), false); // dark rubber floor runner (d2_0002@35–45s)
       G.misc.box(xIn + 0.02, yF, z0 + 0.02, xIn + 0.12, 4.18, z1 - 0.02, plaster, plaster, false);       // white west interior wall
       // split east interior wall around any open junction into a building's 1F south corridor
       const eSegs = (openEastZ0 !== undefined) ? [[z0 + 0.02, openEastZ0], [openEastZ1, z1 - 0.02]] : [[z0 + 0.02, z1 - 0.02]];
@@ -4357,15 +4510,15 @@ function buildSpecials(G, scene, dyn) {
       // indoor corridor props: wall-mounted TV screen, red/white fire hydrant cabinet & noticeboard (d2_0002@35–60s)
       if (z1 - z0 >= 6.5) {
         const zm = (z0 + z1) / 2;
-        G.misc.box(xOut - 0.20, yF + 1.35, zm - 0.45, xOut - 0.14, yF + 1.85, zm + 0.45, C([24, 28, 34]), C([38, 42, 48]), false); // wall TV
-        G.misc.box(xOut - 0.22, yF, zm + 1.1, xOut - 0.14, yF + 1.55, zm + 1.75, C([220, 218, 212]), C([192, 52, 46]), false);     // fire hydrant box
-        G.misc.wall(xOut - 0.23, zm + 1.15, xOut - 0.23, zm + 1.70, yF + 0.72, yF + 1.48, 0, 1, 0, 1, C([184, 48, 42]));
-        G.misc.wall(xOut - 0.16, zm - 2.2, xOut - 0.16, zm - 1.2, yF + 0.95, yF + 2.1, 0, 1, 0, 1, C([226, 224, 218]));            // noticeboard
+        G.decal2.box(xOut - 0.20, yF + 1.35, zm - 0.45, xOut - 0.14, yF + 1.85, zm + 0.45, C([24, 28, 34]), C([38, 42, 48]), false); // wall TV
+        G.decal2.box(xOut - 0.22, yF, zm + 1.1, xOut - 0.14, yF + 1.55, zm + 1.75, C([220, 218, 212]), C([192, 52, 46]), false);     // fire hydrant box
+        G.decal2.wall(xOut - 0.23, zm + 1.15, xOut - 0.23, zm + 1.70, yF + 0.72, yF + 1.48, 0, 1, 0, 1, C([184, 48, 42]));
+        G.decal.wall(xOut - 0.16, zm - 2.2, xOut - 0.16, zm - 1.2, yF + 0.95, yF + 2.1, 0, 1, 0, 1, C([226, 224, 218]));            // noticeboard
       }
       for (let z = z0 + 1.4; z < z1 - 1.0; z += 1.8) {
-        if (hasOuterWall) for (const y of [1.85, 2.55]) G.misc.wall(xIn + 0.14, z + 0.22, xIn + 0.14, z - 0.22, y, y + 0.42, 0, 1, 0, 1, C([60, 66, 70]));
+        if (hasOuterWall) for (const y of [1.85, 2.55]) G.decal.wall(xIn + 0.14, z + 0.22, xIn + 0.14, z - 0.22, y, y + 0.42, 0, 1, 0, 1, C([60, 66, 70]));
         if ((openEastZ0 === undefined || z < openEastZ0 - 0.6 || z > openEastZ1 + 0.6) && Math.floor((z - z0) / 4.2) !== Math.floor((z - 1.8 - z0) / 4.2)) {
-          G.misc.wall(xOut - 0.16, z - 0.5, xOut - 0.16, z + 0.5, yF, yF + 2.25, 0, 1, 0, 1, doorB);
+          G.decal.wall(xOut - 0.16, z - 0.5, xOut - 0.16, z + 0.5, yF, yF + 2.25, 0, 1, 0, 1, doorB);
         }
       }
     };
@@ -4408,14 +4561,14 @@ function buildSpecials(G, scene, dyn) {
     for (const [vz0, vz1] of [[-14.9, -8.2], [21.6, 28.2]]) {
       G.bplain.walls(54.0, vz0, 55.3, vz1, 0, 1.22, 4, 4);
       G.misc.top(54.0, vz0, 55.3, vz1, 1.22, 1, 1, granT);
-      G.misc.wall(55.33, vz1 - 0.35, 55.33, vz0 + 0.35, 0.25, 1.02, 0, 1, 0, 1, C([172, 166, 152]));
-      for (let y = 0.36; y <= 0.96; y += 0.15) G.misc.box(55.31, y, vz0 + 0.35, 55.38, y + 0.04, vz1 - 0.35, C([122, 118, 108]), null, false);
+      G.decal.wall(55.33, vz1 - 0.35, 55.33, vz0 + 0.35, 0.25, 1.02, 0, 1, 0, 1, C([172, 166, 152]));
+      for (let y = 0.36; y <= 0.96; y += 0.15) G.decal2.box(55.31, y, vz0 + 0.35, 55.38, y + 0.04, vz1 - 0.35, C([122, 118, 108]), null, false);
     }
     // 2e) REAL 3D OPEN CORRIDORS + ASYMMETRIC CLASSROOM AC BOXES on Teaching 1–4 & East Spine (MC N-S sections & 05_teach_bridges!):
     //     - T4: NORTH open 2F–5F corridor (-63.5..-60.9) above 1F brick arches; SOUTH classroom wall (-51.5) w/ 3D projecting brick AC boxes;
     //     - T3, T2, T1: SOUTH raised 1F colonnade (round brick columns per d2_0002@14–25/65s) reaching all the way to x=47 (meeting 1F west corridor!) + OPEN 2F–4F corridors (2.6 m deep);
     //     - East spine: WEST open 2F–4F courtyard corridors (104..106.4) + wide open 11 m 1F east piloti + wide 5.5 m 1F east corridor through T3, T2, T1 to T1 SE stairwell.
-    buildOpenCorridor('x', 43.0, 104.0, -60.9, -63.5, [4.4, 8.2, 12.0, 15.8], H5 - 1.3, { pitch: 2.15, pierW: 0.44, pierD: 0.58, endA: true, endB: true });
+    buildOpenCorridor('x', 43.0, 104.0, -60.9, -63.5, [4.4, 8.2, 12.0, 15.8], H5 - 1.3, { pitch: 2.15, pierW: 0.44, pierD: 0.58, endA: true, endB: true, yBase: 4.4 });   // stands on the arcade wall
     buildACBoxes('x', -51.5, 1, [52.0, 62.5, 73.0, 83.5, 94.0], [4.4, 8.2, 12.0, 15.8], { w: 2.4, d: 0.92, h: 1.30 });
     for (const [xA, xB, zIn, zOut, zNorth, stairs, x2F] of [
       [47.0, 104.0, -17.9, -15.3, -26.3, [[56.0, 62.6], [96.8, 103.0]], 54.0],
@@ -4424,10 +4577,10 @@ function buildSpecials(G, scene, dyn) {
     ]) {
       const yC = 0.85;
       G.misc.box(xA, 0, zIn, xB, yC, zOut, granS, granT, true);                                          // raised 1F south corridor terrace reaching west corridor (x=47)
-      G.misc.wall(xA + 0.4, zIn + 0.06, xB - 0.4, zIn + 0.06, yC, 4.1, 0, 1, 0, 1, glD);                 // recessed 1F classroom strip glazing
+      G.decal.wall(xA + 0.4, zIn + 0.06, xB - 0.4, zIn + 0.06, yC, 4.1, 0, 1, 0, 1, glD);                 // recessed 1F classroom strip glazing
       for (let x = xA + 1.6; x <= xB - 0.8; x += 7.4) {
-        G.misc.cyl(x, zOut - 0.45, 0.36, 0.36, yC, 4.2, 12, bk, bk);                                     // round brick colonnade columns along south rim (d2_0002@14/65s)
-        if (x + 3.8 < xB - 2.0) G.misc.wall(x + 2.6, zIn + 0.11, x + 4.4, zIn + 0.11, yC, yC + 2.45, 0, 1, 0, 1, wood); // recessed wooden classroom doors
+        G.misc.cyl(x, zOut - 0.45, 0.36, 0.36, yC, 4.2, 12, bk, x - 0.36 >= x2F + 0.42 ? null : bk);    // round brick colonnade columns along south rim (d2_0002@14/65s); no cap where the corridor deck lies on it
+        if (x + 3.8 < xB - 2.0) G.decal2.wall(x + 2.6, zIn + 0.11, x + 4.4, zIn + 0.11, yC, yC + 2.45, 0, 1, 0, 1, wood); // recessed wooden classroom doors
       }
       // REAL 3D OPEN 2F–4F SOUTH CORRIDOR directly above the 1F colonnade!
       buildOpenCorridor('x', x2F, xB, zIn, zOut, [4.2, 8.0, 11.8], H4 - 1.3, { pitch: 2.2, pierW: 0.42, pierD: 0.56, endA: true, endB: true });
@@ -4459,11 +4612,11 @@ function buildSpecials(G, scene, dyn) {
       G.misc.box(104.0, y - 0.34, 56.6, 109.5, y, 59.18, bk, granT, false);
       G.misc.wall(104.1, 59.04, 109.4, 59.04, y, y + 1.05, 0, 1, 0, 1, railG);
       G.misc.wall(109.4, 59.04, 104.1, 59.04, y, y + 1.05, 0, 1, 0, 1, railG);
-      G.misc.box(104.1, y + 1.02, 58.99, 109.4, y + 1.10, 59.09, steel, steel, false);
+      G.decal.box(104.1, y + 1.02, 58.99, 109.4, y + 1.10, 59.09, steel, steel, false);
     }
     // tall recessed glazed slots where the spine meets the stair ends of 教学楼 1 and 3 and the south side of 教学楼 2 (MC east elevation)
     for (const [za, zb] of [[46.3, 47.2], [21.2, 22.1], [-27.2, -26.3]]) {
-      G.misc.wall(115.05, zb, 115.05, za, 4.4, H4 - 0.9, 0, 1, 0, 1, C([30, 38, 46]));
+      G.decal.wall(115.05, zb, 115.05, za, 4.4, H4 - 0.9, 0, 1, 0, 1, C([30, 38, 46]));
       for (const y of [8.3, 12.1]) G.misc.box(115.0, y - 0.06, za, 115.12, y + 0.06, zb, frL, frL, false);
       for (const z of [za, zb]) G.misc.box(115.0, 4.4, z - 0.05, 115.14, H4 - 0.9, z + 0.05, frL, frL, false);
     }
@@ -4476,13 +4629,13 @@ function buildSpecials(G, scene, dyn) {
       G.misc.box(115.9, 0, z0, 116.5, 0.18, z1, granS, granT, true);
       // Paired round brick structural columns supporting the wide 11 m open piloti ceiling (d2_0003@60–72s)
       for (const zp of [zp1, zp2]) {
-        G.misc.cyl(104.7, zp, 0.44, 0.44, 0.08, 4.4, 14, bk, bk);
+        G.misc.cyl(104.7, zp, 0.44, 0.44, 0.08, 4.4, 14, bk, z0 > -20 ? null : bk);                  // capless where the spine corridor deck lies on it
         G.misc.cyl(113.8, zp, 0.44, 0.44, 0.08, 4.4, 14, bk, bk);
       }
       // Small recessed 1F glazed room set far back east (110.6..113.4) in south third of T3–T2 span, leaving 6.6+ m wide unobstructed east corridor!
       if (z0 !== -15.3) continue;
       G.bplain.walls(110.6, zp2 + 0.8, 113.4, z1, 0.08, 4.4, 4, 4);
-      G.misc.wall(113.45, z1 - 0.6, 113.45, zp2 + 1.1, 0.36, 3.8, 0, 1, 0, 1, glD);
+      G.decal.wall(113.45, z1 - 0.6, 113.45, zp2 + 1.1, 0.36, 3.8, 0, 1, 0, 1, glD);
       for (let z = zp2 + 1.1; z <= z1 - 0.5; z += 2.2) G.misc.box(113.42, 0.36, z - 0.04, 113.52, 3.8, z + 0.04, frL, frL, true);
     }
     // Wide continuous 1F east corridor bays inside T3 (-26.3..-15.3), T2 (10.2..21.2), and T1 (47.2..59.2):
@@ -4493,7 +4646,7 @@ function buildSpecials(G, scene, dyn) {
       G.misc.box(104.02, 0.85, z0 + 0.02, 104.34, 4.35, zOpenS, plaster, plaster, false);                // white west wall north of south corridor opening
       G.misc.bottom(104.34, z0, 109.34, z1, 3.65, ceilD);                                                // wide dark metal-grid ceiling
       for (let z = z0 + 0.6; z < z1 - 0.2; z += 0.9) G.misc.box(104.34, 3.56, z, 109.34, 3.65, z + 0.06, ceilB, null, false);
-      G.misc.wall(109.32, (z0 + z1) / 2 - 0.85, 109.32, (z0 + z1) / 2 + 0.85, 0.85, 3.15, 0, 1, 0, 1, doorB); // stairwell door
+      G.decal.wall(109.32, (z0 + z1) / 2 - 0.85, 109.32, (z0 + z1) / 2 + 0.85, 0.85, 3.15, 0, 1, 0, 1, doorB); // stairwell door
       G.misc.cyl(104.35, z1 - 0.45, 0.40, 0.40, 0.85, 4.35, 14, bk, bk);                                 // corner round brick column (d2_0003@25–26s)
       for (let k = 0; k < 4; k++) {
         G.misc.box(104.35, 0, z0 - (k + 1) * 0.36, 109.35, 0.85 - (k + 1) * 0.19, z0 - k * 0.36, granS, granT, true); // wide north steps
@@ -4511,17 +4664,17 @@ function buildSpecials(G, scene, dyn) {
       const zM = (zE0 + zE1) / 2;
       for (const yw of [3.6, 9.6]) for (let k = 0; k < 4; k++) {
         const zw = lerp(zE0 + 1.5, zE1 - 1.5, k / 3);
-        G.misc.wall(115.04, zw + 0.45, 115.04, zw - 0.45, yw, yw + 0.95, 0, 1, 0, 1, holeC);             // neat 2×4 small square windows on east stairwell ends
+        G.decal.wall(115.04, zw + 0.45, 115.04, zw - 0.45, yw, yw + 0.95, 0, 1, 0, 1, holeC);             // neat 2×4 small square windows on east stairwell ends
       }
-      G.misc.wall(115.04, zM + 1.35, 115.04, zM - 1.35, 0.3, 3.1, 0, 1, 0, 1, glD);                      // east stairwell 1F exit door
+      G.decal.wall(115.04, zM + 1.35, 115.04, zM - 1.35, 0.3, 3.1, 0, 1, 0, 1, glD);                      // east stairwell 1F exit door
       G.misc.box(115.0, 0, zM - 1.6, 116.4, 0.3, zM + 1.6, granS, granT, true);
     }
     // Small square windows on south face of the protruding SE stairwell (109.5..115, z=61.8)
-    for (const yw of [3.6, 9.6]) for (const xw of [110.6, 113.0]) G.misc.wall(xw, 61.84, xw + 0.9, 61.84, yw, yw + 0.95, 0, 1, 0, 1, holeC);
+    for (const yw of [3.6, 9.6]) for (const xw of [110.6, 113.0]) G.decal.wall(xw, 61.84, xw + 0.9, 61.84, yw, yw + 0.95, 0, 1, 0, 1, holeC);
     // 2g) Recessed 1F glazed doors & pale granite entrance steps on north courtyard faces of all three 2F brick pavilions (85..97)
     for (const zN of [-34.2, -1.5, 35.0]) {
-      G.misc.wall(94.2, zN - 0.04, 87.8, zN - 0.04, 0.48, 3.25, 0, 1, 0, 1, glD);
-      for (const x of [87.8, 91.0, 94.2]) G.misc.box(x - 0.05, 0.48, zN - 0.08, x + 0.05, 3.25, zN + 0.02, frL, frL, true);
+      G.decal.wall(94.2, zN - 0.04, 87.8, zN - 0.04, 0.48, 3.25, 0, 1, 0, 1, glD);
+      for (const x of [87.8, 91.0, 94.2]) G.decal2.box(x - 0.05, 0.48, zN - 0.08, x + 0.05, 3.25, zN + 0.02, frL, frL, true);
       G.misc.box(87.4, 0, zN - 1.2, 94.6, 0.48, zN, granS, granT, true);
       for (let k = 0; k < 3; k++) G.misc.box(87.4, 0, zN - 1.2 - (k + 1) * 0.38, 94.6, 0.48 - (k + 1) * 0.14, zN - 1.2 - k * 0.38, granS, granT, true);
     }
@@ -4535,8 +4688,8 @@ function buildSpecials(G, scene, dyn) {
       for (let y = 2.4; y <= yMax; y += 3.85) {
         for (let z = zH0; z <= zH1; z += 1.45) {
           if (y < 5.0 && z >= zSkip1F && z < 61.8) continue;
-          G.misc.wall(xw - 0.03, z, xw - 0.03, z + 0.56, y, y + 0.56, 0, 1, 0, 1, holeC);
-          G.misc.wall(xw - 0.03, z, xw - 0.03, z + 0.56, y + 1.0, y + 1.56, 0, 1, 0, 1, holeC);
+          G.decal.wall(xw - 0.03, z, xw - 0.03, z + 0.56, y, y + 0.56, 0, 1, 0, 1, holeC);
+          G.decal.wall(xw - 0.03, z, xw - 0.03, z + 0.56, y + 1.0, y + 1.56, 0, 1, 0, 1, holeC);
         }
       }
     }
@@ -4544,13 +4697,13 @@ function buildSpecials(G, scene, dyn) {
     for (const [za, zb] of [[-24.2, -19.2], [13.2, 18.2]]) {
       G.misc.box(36.8, 0, za, 39.6, 0.85, zb, granS, granT, true);
       G.misc.box(36.8, 2.45, za, 39.6, 2.62, zb, steel, glPane, false);
-      for (const x of [36.88, 39.52]) for (const z of [za + 0.08, zb - 0.08]) G.misc.box(x - 0.06, 0.85, z - 0.06, x + 0.06, 2.45, z + 0.06, steel, steel, true);
+      for (const x of [36.88, 39.52]) for (const z of [za + 0.08, zb - 0.08]) G.decal.box(x - 0.06, 0.85, z - 0.06, x + 0.06, 2.45, z + 0.06, steel, steel, true);
       G.misc.wall(36.84, za, 36.84, zb, 0.85, 2.45, 0, 1, 0, 1, glPane);
     }
     for (let z = -14; z <= 34; z += 6.2) {
       if ((z > -9 && z < 10) || (z > 27 && z < 47)) continue;
       G.misc.box(35.2, 0.6, z - 1.6, 35.42, 2.25, z + 1.6, steel, boardBg, true);
-      G.misc.wall(35.18, z - 1.48, 35.18, z + 1.48, 0.72, 2.12, 0, 1, 0, 1, boardBg);
+      G.decal.wall(35.18, z - 1.48, 35.18, z + 1.48, 0.72, 2.12, 0, 1, 0, 1, boardBg);
       for (const dz of [-1.5, 1.5]) G.misc.cyl(35.31, z + dz, 0.05, 0.05, 0, 2.35, 5, steel, steel);
     }
     // 5) T2–T3 courtyard central glass skylight framed by green hedge & dark wood deck (DJI_0132@98s)
@@ -4563,10 +4716,10 @@ function buildSpecials(G, scene, dyn) {
          piers, and in front of it a pale stone forecourt a few steps above the ground --- */
   (function () {
     const glass = C([50, 62, 72]), frame = C([214, 216, 212]), stoneS = C([196, 192, 184]), stoneT = C([214, 210, 202]), z = 17.86;
-    G.misc.wall(-58, z, -32, z, 0.5, 3.7, 0, 1, 0, 1, glass);
+    G.decal.wall(-58, z, -32, z, 0.5, 3.7, 0, 1, 0, 1, glass);
     for (let x = -58; x <= -31.99; x += 4.3333) G.bplain.walls(x - 0.35, 17.8, x + 0.35, 18.25, 0, 4.0, 4, 4);
-    for (let x = -55.8333; x < -32; x += 4.3333) G.misc.box(x - 0.04, 0.5, z, x + 0.04, 3.7, z + 0.05, frame, frame, true);
-    G.misc.box(-58.35, 3.7, 17.8, -31.65, 3.98, 18.3, C([150, 152, 156]), C([176, 178, 180]), false);
+    for (let x = -55.8333; x < -32; x += 4.3333) G.decal2.box(x - 0.04, 0.5, z, x + 0.04, 3.7, z + 0.05, frame, frame, true);
+    G.decal.box(-58.35, 3.7, 17.8, -31.65, 3.98, 18.3, C([150, 152, 156]), C([176, 178, 180]), false);
     G.misc.box(-58.6, 0, 17.8, -31, 0.5, 28.8, stoneS, stoneT, true);
     for (let k = 1; k <= 3; k++) {
       G.misc.box(-58.6, 0, 28.8 + (k - 1) * 0.36, -31, 0.5 - k * 0.125, 28.8 + k * 0.36, stoneS, stoneT, true);                 // steps to the south
@@ -4623,19 +4776,19 @@ function buildSpecials(G, scene, dyn) {
         for (let k = i ? 1 : 0; k <= n; k++) {
           const p = at(k * step), h = k === kg || k === kg + 1 ? 2.6 : 2.3;
           G.misc.rbox(p[0], p[1], 0.28, 0.28, 0, h, ang, pierC, pierC);
-          G.misc.rbox(p[0], p[1], 0.34, 0.34, h, h + 0.12, ang, capC, capC);
+          G.decal.rbox(p[0], p[1], 0.34, 0.34, h, h + 0.12, ang, capC, capC);
         }
         for (let k = 0; k < n; k++) {
           const s0 = k * step + 0.28, s1 = (k + 1) * step - 0.28, m = at((s0 + s1) / 2), hl = (s1 - s0) / 2, p0 = at(s0), p1 = at(s1);
           if (k === kg) {                                                                                   // the sliding vehicle gate
             G.bars.wall(p0[0], p0[1], p1[0], p1[1], 0.1, 2.0, 0, (s1 - s0) * 0.8, 0, 1.9);
-            for (const y of [0.1, 1.05, 1.95]) G.misc.rbox(m[0], m[1], hl, 0.03, y, y + 0.06, ang, gateC, gateC);
+            for (const y of [0.1, 1.05, 1.95]) G.decal.rbox(m[0], m[1], hl, 0.03, y, y + 0.06, ang, gateC, gateC);
             continue;
           }
           G.misc.rbox(m[0], m[1], hl, 0.13, 0, 0.5, ang, pierC, pierC);                                     // brick plinth
-          G.misc.rbox(m[0], m[1], hl, 0.17, 0.5, 0.56, ang, capC, capC);                                    // its coping
+          G.decal.rbox(m[0], m[1], hl, 0.17, 0.5, 0.56, ang, capC, capC);                                    // its coping
           G.bars.wall(p0[0], p0[1], p1[0], p1[1], 0.56, 2.02, s0, s1, 0, 1.46);
-          G.misc.rbox(m[0], m[1], hl, 0.03, 1.96, 2.03, ang, railC, railC);                                 // top rail
+          G.decal.rbox(m[0], m[1], hl, 0.03, 1.96, 2.03, ang, railC, railC);                                 // top rail
         }
       }
     };
@@ -4645,7 +4798,7 @@ function buildSpecials(G, scene, dyn) {
         const mx = (a[0] + b[0]) / 2, mz = (a[1] + b[1]) / 2;
         G.misc.rbox(mx, mz, L / 2 + 0.16, 0.18, 0, 0.32, ang, concB, concB);                                // weathered dark base strip
         G.misc.rbox(mx, mz, L / 2 + 0.16, 0.16, 0.32, 2.38, ang, concW, concT);                             // plastered concrete wall body
-        G.misc.rbox(mx, mz, L / 2 + 0.18, 0.19, 2.38, 2.48, ang, concT, concT);                             // coping
+        G.decal2.rbox(mx, mz, L / 2 + 0.18, 0.19, 2.38, 2.48, ang, concT, concT);                             // coping
       }
     };
     railingWall(BOUNDARY_FIELD, { seg: 0, at: 18.5 });
@@ -4669,13 +4822,13 @@ function buildSpecials(G, scene, dyn) {
       G.misc.quad([ax, y0, az], [bx, y0, bz], [bx, y0 + 1.02, bz], [ax, y0 + 1.02, az], null, rGlass);
       G.misc.quad([bx, y0, bz], [ax, y0, az], [ax, y0 + 1.02, az], [bx, y0 + 1.02, bz], null, rGlass);
       G.misc.tube([ax, y0 + 1.04, az], [bx, y0 + 1.04, bz], 0.032, 5, rSteel, false);
-      for (let k = 0; k <= n; k++) G.misc.cyl(lerp(ax, bx, k / n), lerp(az, bz, k / n), 0.028, 0.028, y0, y0 + 1.04, 5, rSteel, rSteel);
+      for (let k = 0; k <= n; k++) G.decal.cyl(lerp(ax, bx, k / n), lerp(az, bz, k / n), 0.028, 0.028, y0, y0 + 1.04, 5, rSteel, rSteel);
     };
     G.misc.box(128.4, 0, -34.0, 130.98, 0.08, 46.8, rStepS, rDeck, true);                                     // waterside brick walkway above ground
     glassEdge(130.88, -34.0, 130.88, 46.75, 0.08);                                                            // continuous west riverbank glass railing
     for (const zb of [-18.0, 22.0]) {                                                                         // bright orange lifebuoys hung on railing (d2_0003@85s)
       G.misc.box(130.78, 0.34, zb - 0.34, 130.98, 1.02, zb + 0.34, buoyC, buoyC, false);
-      G.misc.box(130.76, 0.50, zb - 0.18, 131.00, 0.86, zb + 0.18, rGlass, rGlass, false);
+      G.decal.box(130.76, 0.50, zb - 0.18, 131.00, 0.86, zb + 0.18, rGlass, rGlass, false);
     }
     for (const zs of [-24.0, 6.0]) {                                                                          // granite terrace steps beside lakeside road
       for (let k = 0; k < 3; k++) G.misc.box(127.3 + k * 0.36, 0, zs - 1.5, 127.66 + k * 0.36, 0.42 - k * 0.11, zs + 1.5, rStepS, rStepT, true);
@@ -4743,8 +4896,8 @@ function buildSpecials(G, scene, dyn) {
       G.misc.quad([xa, ta + ph, z1], [xb, tb + ph, z1], [xb, tb + ph, z1 - 0.35], [xa, ta + ph, z1 - 0.35], null, C(PAL.cap));
       G.misc.quad([xa, ta + ph, z0 + 0.35], [xb, tb + ph, z0 + 0.35], [xb, tb + ph, z0], [xa, ta + ph, z0], null, C(PAL.cap));
       if (o.trim) {
-        G.misc.quad([xa, aa, z1 + 0.03], [xb, ab, z1 + 0.03], [xb, ab + 0.2, z1 + 0.03], [xa, aa + 0.2, z1 + 0.03], null, trimC);
-        G.misc.quad([xb, ab, z0 - 0.03], [xa, aa, z0 - 0.03], [xa, aa + 0.2, z0 - 0.03], [xb, ab + 0.2, z0 - 0.03], null, trimC);
+        G.decal.quad([xa, aa, z1 + 0.03], [xb, ab, z1 + 0.03], [xb, ab + 0.2, z1 + 0.03], [xa, aa + 0.2, z1 + 0.03], null, trimC);
+        G.decal.quad([xb, ab, z0 - 0.03], [xa, aa, z0 - 0.03], [xa, aa + 0.2, z0 - 0.03], [xb, ab + 0.2, z0 - 0.03], null, trimC);
       }
       if (o.rail) for (const z of [z0 + 0.17, z1 - 0.17]) {
         G.misc.tube([xa, ta + ph + 0.92, z], [xb, tb + ph + 0.92, z], 0.055, 5, railC, false);
@@ -4760,9 +4913,11 @@ function buildSpecials(G, scene, dyn) {
   /* --- pond islands (as filmed): three square stone-edged planters with damp waterline plinths, four trees each --- */
   for (const [x, z] of [[32, -143], [51, -143], [69, -143]]) {
     G.misc.box(x - 4.34, -1.6, z - 4.34, x + 4.34, -0.78, z + 4.34, C([106, 106, 98]), C([106, 106, 98]), false);
-    G.misc.box(x - 4.3, -0.78, z - 4.3, x + 4.3, 0.30, z + 4.3, C([166, 162, 152]), C([92, 120, 70]), true);
-    G.misc.box(x - 4.36, 0.30, z - 4.36, x + 4.36, 0.42, z + 4.36, C([192, 188, 180]), C([204, 200, 192]), true);
-    G.misc.top(x - 3.8, z - 3.8, x + 3.8, z + 3.8, 0.43, 1, 1, C([86, 128, 64]));
+    G.misc.walls(x - 4.3, z - 4.3, x + 4.3, z + 4.3, -0.78, 0.30, 1, 1, C([166, 162, 152]));
+    /* stone kerb as a ring round the planting, all at one level (a full stone slab with the planting laid 1 cm above it
+       flickered from every view); 3 × 3 cells so every edge is shared whole and no crack can open along it */
+    const rimT = C([204, 200, 192]), plant = C([86, 128, 64]);
+    G.misc.gridBlock([x - 4.36, x - 3.8, x + 3.8, x + 4.36], [z - 4.36, z - 3.8, z + 3.8, z + 4.36], 0.30, 0.42, C([192, 188, 180]), (a, b) => a === 1 && b === 1 ? plant : rimT);
   }
 }
 
@@ -4892,9 +5047,9 @@ function buildRoofs(G, rng) {
   strip(48.6, 84.4, -62.2, -59.2, yT); strip(48.6, 84.4, -57.6, -54.6, yT); tray([[44.6, -62.8], [85, -62.8]], yT);
   (function () {
     const cream = C([222, 206, 172]), pane = C([92, 104, 114]), x0 = 85.6, x1 = 107.4, z0 = -62.0, z1 = -53.2, h = 1.25, t = 0.55;
-    G.misc.box(x0, yT, z0, x1, yT + h, z1, cream, cream, true);
-    G.misc.top(x0 + t, z0 + t, (x0 + x1) / 2 - t / 2, z1 - t, yT + h + 0.02, 1, 1, pane);
-    G.misc.top((x0 + x1) / 2 + t / 2, z0 + t, x1 - t, z1 - t, yT + h + 0.02, 1, 1, pane);
+    // frame and panes as one level grid (panes laid 2 cm over a solid top flickered from afar)
+    const xm = (x0 + x1) / 2;
+    G.misc.gridBlock([x0, x0 + t, xm - t / 2, xm + t / 2, x1 - t, x1], [z0, z0 + t, z1 - t, z1], yT, yT + h, cream, (a, b) => (a === 1 || a === 3) && b === 1 ? pane : cream);
   })();
   // the spine: short rows in two columns, the tray stepping between them; a white kerb along its west edge
   stack(106.2, 113.7, -48.4, 55.4, yT4, { split: 109.95, depth: 1.8, pitch: 3.2 });
@@ -4945,11 +5100,12 @@ function buildRoofs(G, rng) {
     for (let k = 0; k < 14; k++) ac(186 + k * 1.5, -59.0, y);                               // the long row of condensers on the south edge
     // open frame around the roof terrace on the north side: posts, a ring beam and cross beams, in the same brick
     const bk = C(shade(PAL.brick, -0.03)), top = C([206, 176, 160]), y0 = 9.84, yb = 13.3, yt = 14.2;
-    G.misc.box(168, yb, -107.4, 212, yt, -106.6, bk, top); G.misc.box(168, yb, -106.6, 168.8, yt, -86.4, bk, top);
-    for (const x of [182.3, 197]) G.misc.box(x, yb, -106.6, x + 0.7, yt, -86.4, bk, top);
-    G.misc.box(168.8, yb, -97.3, 212, yt, -96.6, bk, top);
-    for (const x of [168, 182.3, 197, 211.3]) G.misc.box(x, y0, -107.4, x + 0.7, yb, -106.7, bk, bk, true);
-    G.misc.box(168, y0, -97.3, 168.7, yb, -96.6, bk, bk, true);
+    // flush with the canteen's north wall, so drawn to win over it there instead of flickering against it
+    G.decal.box(168, yb, -107.4, 212, yt, -106.6, bk, top); G.decal.box(168, yb, -106.6, 168.8, yt, -86.4, bk, top);
+    for (const x of [182.3, 197]) G.decal.box(x, yb, -106.6, x + 0.7, yt, -86.4, bk, top);
+    G.decal.box(168.8, yb, -97.3, 212, yt, -96.6, bk, top);
+    for (const x of [168, 182.3, 197, 211.3]) G.decal.box(x, y0, -107.4, x + 0.7, yb, -106.7, bk, bk, true);
+    G.decal.box(168, y0, -97.3, 168.7, yb, -96.6, bk, bk, true);
     // east-wing rooftop mechanical plant, duct (strictly on east wing x 212..219, NOT floating over the open 3F terrace) & solar strip (04_gym_egate & full_v24_46_33_dorms)
     stack(212.8, 218.2, -105.6, -90.4, y, { depth: 1.8, pitch: 2.65 });
     G.misc.box(213.2, y, -88.2, 217.6, y + 1.35, -84.0, unit, unitTop, true);
@@ -4967,7 +5123,7 @@ function buildRoofs(G, rng) {
         const x0 = xa + i * w, x1 = x0 + w, xp = x0 + off, yp = ry + h;
         G.misc.quad([x0, ry, za], [x0, ry, zb], [xp, yp, zb], [xp, yp, za], null, steep);          // short steep glazed face, west
         G.misc.quad([xp, yp, za], [xp, yp, zb], [x1, ry, zb], [x1, ry, za], null, slope);          // long standing-seam face, east
-        G.misc.box(xp - 0.08, yp - 0.04, za, xp + 0.12, yp + 0.08, zb, ridgeC, ridgeC, false);     // crisp bright metal ridge cap (DJI_0138_04/06)
+        G.decal.box(xp - 0.08, yp - 0.04, za, xp + 0.12, yp + 0.08, zb, ridgeC, ridgeC, false);    // crisp bright metal ridge cap (DJI_0138_04/06), crossing the glazing at a shallow angle
         G.misc.box(x1 - 0.14, ry, za, x1 + 0.06, ry + 0.12, zb, gutterC, gutterC, false);          // dark valley gutter seam
         G.misc.tri([x0, ry, zb], [x1, ry, zb], [xp, yp, zb], null, endC);                           // gable, south
         G.misc.tri([x1, ry, za], [x0, ry, za], [xp, yp, za], null, endC);                           // gable, north
@@ -5554,7 +5710,11 @@ function buildGround(scene, quality, dyn) {
   const mk = t => new THREE.MeshStandardMaterial({ map: t, roughness: 0.96, metalness: 0 });
   // inner ground with holes for water
   const holesRaw = [WATER_CAMPUS, WATER_NE];                                            // sunken campus waters; the canals beyond are FLAT_WATER
-  const groundHoles = holesRaw.concat([GARAGE_RAMP, GARAGE_RAMP_S]);                      // plus both underground car park ramps (floors & walls: buildSpecials)
+  /* the shore cut back round the library's lakeside quay and its seven granite steps (buildSpecials), which go down
+     from just above the ground to the quay at -0.58 m and used to lie buried under the ground sheet; the bank walls
+     follow the cut and line its ends as cheek walls (water, shore shading and trees keep the plain shore) */
+  const shores = [[[-49, -127.5], [-46, -127.5], [-46, -121.2], [76, -121.2], [76, -127.5]].concat(WATER_CAMPUS.slice(1)), WATER_NE];
+  const groundHoles = shores.concat([GARAGE_RAMP, GARAGE_RAMP_S]);                        // plus both underground car park ramps (floors & walls: buildSpecials)
   const V2 = p => new THREE.Vector2(p[0], p[1]);
   const contour = [[IN.x0, IN.z0], [IN.x0 + IN.span, IN.z0], [IN.x0 + IN.span, IN.z0 + IN.span], [IN.x0, IN.z0 + IN.span]];
   const all = contour.concat(...groundHoles), tris = THREE.ShapeUtils.triangulateShape(contour.map(V2), groundHoles.map(h => h.map(V2)));
@@ -5726,7 +5886,7 @@ function buildGround(scene, quality, dyn) {
   waterMat.userData.keepEnv = true;
   enhanceWater(waterMat, true);
   dyn.waterMat = waterMat; dyn.waterNormal = wn; dyn.waterUniforms = waterU;
-  const WG = new Geo(), BG = new Geo(true), yW = -1.1;
+  const WG = new Geo(), BG = new Geo(true), OG = new Geo(true), yW = -1.1;                // OG: the dark culvert mouths, laid on the headwalls
   const bankSub = C([66, 74, 68]), bankWet = C([106, 106, 98]), bankDry = C([154, 150, 140]), bankCap = C([184, 180, 172]);
   for (const h of holesRaw) {
     const t2 = THREE.ShapeUtils.triangulateShape(h.map(V2), []);
@@ -5736,6 +5896,8 @@ function buildGround(scene, quality, dyn) {
       const a = h[t[0]], b = h[t[1]], c = h[t[2]], cross = (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
       if (cross > 0) WG.i.push(base + t[0], base + t[2], base + t[1]); else WG.i.push(base + t[0], base + t[1], base + t[2]);
     }
+  }
+  for (const h of shores) {
     // layered bank walls facing the water: submerged dark stone -> damp wet waterline -> dry weathered stone -> granite rim
     let area = 0; for (let i = 0; i < h.length; i++) { const a = h[i], b = h[(i + 1) % h.length]; area += a[0] * b[1] - b[0] * a[1]; }
     const tiers = [[yW - 0.4, yW + 0.02, bankSub], [yW + 0.02, yW + 0.34, bankWet], [yW + 0.34, -0.10, bankDry], [-0.10, 0, bankCap]];
@@ -5758,7 +5920,7 @@ function buildGround(scene, quality, dyn) {
     const p0 = [lerp(a[0], b[0], 0.22), lerp(a[1], b[1], 0.22)], p1 = [lerp(a[0], b[0], 0.78), lerp(a[1], b[1], 0.78)];
     for (const s of [1, -1]) {
       const ox = nx * 0.23 * s, oz = nz * 0.23 * s;
-      if (s > 0) BG.wall(p0[0] + ox, p0[1] + oz, p1[0] + ox, p1[1] + oz, o0, o1, 0, 1, 0, 1, dark); else BG.wall(p1[0] + ox, p1[1] + oz, p0[0] + ox, p0[1] + oz, o0, o1, 0, 1, 0, 1, dark);
+      if (s > 0) OG.wall(p0[0] + ox, p0[1] + oz, p1[0] + ox, p1[1] + oz, o0, o1, 0, 1, 0, 1, dark); else OG.wall(p1[0] + ox, p1[1] + oz, p0[0] + ox, p0[1] + oz, o0, o1, 0, 1, 0, 1, dark);
     }
   };
   culvert([281, 97], [293, 82], yW - 0.4, 0.45, yW + 0.02, -0.3);
@@ -5785,13 +5947,16 @@ function buildGround(scene, quality, dyn) {
       const a = P[i], b = P[(i + 1) % P.length], dx = b[0] - a[0], dz = b[1] - a[1], L = Math.hypot(dx, dz);
       if (L < 0.05 || onEdge(a, b)) continue;
       const s = area > 0 ? 1 : -1, ox = dz / L * 1.6 * s, oz = -dx / L * 1.6 * s;                      // outward, 1.6 m wide bank
-      BG.quad([a[0], yF + 0.01, a[1]], [a[0] + ox, yF + 0.01, a[1] + oz], [b[0] + ox, yF + 0.01, b[1] + oz], [b[0], yF + 0.01, b[1]], null, bankBand);
+      // just under the water's level: where a band runs out over the next canal the water always covers it, on land it stays 4 cm proud
+      BG.quad([a[0], yF - 0.01, a[1]], [a[0] + ox, yF - 0.01, a[1] + oz], [b[0] + ox, yF - 0.01, b[1] + oz], [b[0], yF - 0.01, b[1]], null, bankBand);
     }
   }
   const flatMesh = FG.mesh(flatMat, { cast: false }); scene.add(flatMesh);
   culvert([508 - 4.5 * 0.562, -147 + 4.5 * 0.828], [508 + 4.5 * 0.562, -147 - 4.5 * 0.828], -0.3, 0.75, 0.05, 0.55);   // the north river's outfall east of the road
   const bankMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 });
   scene.add(BG.mesh(bankMat, { cast: false }));
+  const mouthMat = bankMat.clone(); mouthMat.polygonOffsetFactor = -2; mouthMat.polygonOffsetUnits = -4;      // one step above the headwall they sit 3 cm in front of
+  scene.add(OG.mesh(mouthMat, { cast: false }));
   return { IN, MID, OUT };
 }
 
@@ -6410,6 +6575,102 @@ function startApp(saved) {
     camera.lookAt(cam.t);
     const f = camera.aspect < 1 ? Math.min(75, cam.fov * 1.18) : cam.fov;
     if (Math.abs(f - camera.fov) > 0.01) { camera.fov = f; camera.updateProjectionMatrix(); }
+    fitDepth();
+  }
+  /* ---- depth range ----
+     A 24-bit depth buffer resolves about z² / (near · 2²⁴) at distance z, so with a fixed 2 m near plane two faces 2 cm
+     apart start to fight about 500 m out (全景 looks from 900 m, the zoom limit is 3 km) — the flicker that kept coming
+     back however many faces were nudged apart. So the near plane is pushed out as far as the scene allows: a height
+     field of everything drawn (tallest point in each 10 m cell, with an 80 m summary level) gives a lower bound for the
+     distance from the camera to any geometry, and the near plane sits at 90 % of that bound scaled by the cosine of the
+     frustum's corner angle, so nothing on screen can ever be clipped. From the air that is tens to hundreds of metres
+     (10–200 × the precision); down among the buildings it falls back to the old 2 m. */
+  const CLR = { x0: -5000, z0: -5000, cell: 10, n: 1000, ck: 8, cn: 125, floor: 0.3, h: null, hc: null, key: '', dist: 0 };
+  function buildClearance() {
+    const n = CLR.n, H = new Float32Array(n * n), cs = CLR.cell;
+    const cellOf = (v, o) => clamp(Math.floor((v - o) / cs), 0, n - 1);
+    const mark = (xa, xb, za, zb, y) => {
+      if (!(y > CLR.floor)) return;
+      const i0 = cellOf(xa, CLR.x0), i1 = cellOf(xb, CLR.x0), j0 = cellOf(za, CLR.z0), j1 = cellOf(zb, CLR.z0);
+      for (let j = j0; j <= j1; j++) for (let i = i0, k = j * n + i0; i <= i1; i++, k++) if (H[k] < y) H[k] = y;
+    };
+    const M = new THREE.Matrix4(), bb = new THREE.Box3();
+    scene.updateMatrixWorld(true);
+    scene.traverse(o => {
+      if (o === sky || !(o.isMesh || o.isPoints) || !o.geometry || !o.geometry.attributes.position) return;
+      const g = o.geometry, pos = g.attributes.position;
+      if (o.isInstancedMesh) {
+        if (!g.boundingBox) g.computeBoundingBox();
+        for (let k = 0; k < o.count; k++) { o.getMatrixAt(k, M); M.premultiply(o.matrixWorld); bb.copy(g.boundingBox).applyMatrix4(M); mark(bb.min.x, bb.max.x, bb.min.z, bb.max.z, bb.max.y); }
+        return;
+      }
+      const e = o.matrixWorld.elements, nv = pos.count, W = new Float32Array(nv * 3);
+      for (let i = 0; i < nv; i++) {
+        const x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i);
+        W[i * 3] = e[0] * x + e[4] * y + e[8] * z + e[12]; W[i * 3 + 1] = e[1] * x + e[5] * y + e[9] * z + e[13]; W[i * 3 + 2] = e[2] * x + e[6] * y + e[10] * z + e[14];
+      }
+      if (o.isPoints) { for (let i = 0; i < nv; i++) mark(W[i * 3] - 1, W[i * 3] + 1, W[i * 3 + 2] - 1, W[i * 3 + 2] + 1, W[i * 3 + 1] + 1); return; }
+      const idx = g.index ? g.index.array : null, nt = idx ? idx.length : nv;
+      for (let t = 0; t < nt; t += 3) {
+        const a = (idx ? idx[t] : t) * 3, b = (idx ? idx[t + 1] : t + 1) * 3, c = (idx ? idx[t + 2] : t + 2) * 3;
+        mark(Math.min(W[a], W[b], W[c]), Math.max(W[a], W[b], W[c]), Math.min(W[a + 2], W[b + 2], W[c + 2]), Math.max(W[a + 2], W[b + 2], W[c + 2]), Math.max(W[a + 1], W[b + 1], W[c + 1]));
+      }
+    });
+    const cn = CLR.cn, ck = CLR.ck, Hc = new Float32Array(cn * cn);
+    for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const k = ((j / ck) | 0) * cn + ((i / ck) | 0); if (Hc[k] < H[j * n + i]) Hc[k] = H[j * n + i]; }
+    CLR.h = H; CLR.hc = Hc; CLR.key = '';
+  }
+  /* lower bound for the distance from p to anything drawn that could lie inside the cone of half-angle thC around the
+     view direction a (the cone holds the whole frustum); the ground counts as a plane at the floor height */
+  function clearance(p, a, thC) {
+    const n = CLR.n, cn = CLR.cn, ck = CLR.ck, cs = CLR.cell, ccs = cs * ck, H = CLR.h, Hc = CLR.hc, fl = CLR.floor;
+    const below = Math.acos(clamp(-a.y, -1, 1)) - thC;                                      // the cone's steepest ray, from straight down
+    let best = below <= 0 ? p.y - fl : below < Math.PI / 2 - 1e-3 ? (p.y - fl) / Math.cos(below) : Infinity;
+    /* distance from p to the box [x0, x0 + s] × [y0, y1] × [z0, z0 + s], and whether the box can reach into the cone
+       (tested on its bounding sphere, so tall columns are cut into short pieces first) */
+    const dist = (x0, z0, s, y0, y1) => {
+      const dx = Math.max(0, x0 - p.x, p.x - x0 - s), dz = Math.max(0, z0 - p.z, p.z - z0 - s), dy = Math.max(0, y0 - p.y, p.y - y1);
+      return Math.sqrt(dx * dx + dy * dy + dz * dz);
+    };
+    const inCone = (x0, z0, s, y0, y1) => {
+      const vx = x0 + s / 2 - p.x, vy = (y0 + y1) / 2 - p.y, vz = z0 + s / 2 - p.z, L = Math.sqrt(vx * vx + vy * vy + vz * vz);
+      const R = Math.sqrt(s * s / 2 + (y1 - y0) * (y1 - y0) / 4);
+      return L <= R || Math.acos(clamp((vx * a.x + vy * a.y + vz * a.z) / L, -1, 1)) - Math.asin(R / L) <= thC;
+    };
+    const column = (x, z, s, h) => {                       // nearest piece of the column [fl, h] that can be on screen
+      for (let y0 = fl; y0 < h; y0 += s) {
+        const y1 = Math.min(h, y0 + s), d = dist(x, z, s, y0, y1);
+        if (d < best && inCone(x, z, s, y0, y1)) best = d;
+      }
+    };
+    const ci = Math.floor((p.x - CLR.x0) / ccs), cj = Math.floor((p.z - CLR.z0) / ccs);
+    for (let r = 0; (r - 1) * ccs < best && r <= cn + Math.max(Math.abs(ci), Math.abs(cj)); r++) {
+      for (let j = cj - r; j <= cj + r; j++) {
+        if (j < 0 || j >= cn) continue;
+        const rim = j === cj - r || j === cj + r;
+        for (let i = ci - r; i <= ci + r; i += rim ? 1 : 2 * r) {
+          if (i < 0 || i >= cn) continue;
+          const hc = Hc[j * cn + i], X = CLR.x0 + i * ccs, Z = CLR.z0 + j * ccs;
+          if (hc <= fl || dist(X, Z, ccs, fl, hc) >= best || !inCone(X, Z, ccs, fl, hc)) continue;
+          for (let jj = j * ck; jj < j * ck + ck; jj++) for (let ii = i * ck, k = jj * n + ii; ii < i * ck + ck; ii++, k++) {
+            if (H[k] <= fl) continue;
+            const x = CLR.x0 + ii * cs, z = CLR.z0 + jj * cs;
+            if (dist(x, z, cs, fl, H[k]) < best) column(x, z, cs, H[k]);
+          }
+        }
+      }
+    }
+    return best;
+  }
+  const viewDir = new THREE.Vector3();
+  function fitDepth() {
+    if (!CLR.h) return;
+    const p = camera.position, tv = Math.tan(camera.fov * Math.PI / 360), cosC = 1 / Math.sqrt(1 + tv * tv * (1 + camera.aspect * camera.aspect));
+    camera.getWorldDirection(viewDir);
+    const key = [p.x, p.y, p.z, viewDir.x, viewDir.y, viewDir.z, cosC].join();
+    if (key !== CLR.key) { CLR.key = key; CLR.dist = clearance(p, viewDir, Math.acos(cosC)); }
+    const near = clamp(0.9 * cosC * CLR.dist, 2, 2000);
+    if (Math.abs(near - camera.near) > 0.01 * near) { camera.near = near; camera.updateProjectionMatrix(); }
   }
   /* ---- input ----
      Direct manipulation throughout: what is under a finger stays under it, and nothing moves against the hand.
@@ -6774,10 +7035,17 @@ function startApp(saved) {
   window.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#about').hidden) { $('#about').hidden = true; $('#btnAbout').setAttribute('aria-expanded', 'false'); } });
 
   let prScale = 1, slowFrames = 0;
+  let sizeKey = '';
   function resize() {
     const w = app.clientWidth, h = app.clientHeight; if (!w || !h) return;
-    renderer.setPixelRatio(Math.max(0.6, Math.min(quality.dpr, Math.sqrt(4.2e6 / (w * h))) * prScale));
+    const pr = Math.max(0.6, Math.min(quality.dpr, Math.sqrt(4.2e6 / (w * h))) * prScale), key = w + 'x' + h + '@' + pr;
+    if (key === sizeKey) return;                                       // nothing changed: leave the canvas (and its picture) alone
+    sizeKey = key;
+    renderer.setPixelRatio(pr);
     renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); needRender = 3;
+    /* resizing the canvas wipes it, and the resize observer runs after this frame's draw: paint again now, or the page
+       shows one empty frame (a flash of the background) on every step of a window drag or a phone rotation */
+    if (state.built) { placeCamera(); sky.position.copy(camera.position); renderer.render(scene, camera); }
   }
   if (window.ResizeObserver) new ResizeObserver(resize).observe(app); else window.addEventListener('resize', resize);
   resize();
@@ -6788,8 +7056,10 @@ function startApp(saved) {
     try {
       const rng = mulberry32(20141008);
       await step('烧制红砖与玻璃…', 0.08);
-      const G = { misc: new Geo(true), canopy: new Geo(true), roofDark: new Geo(), roofLight: new Geo(), roofMid: new Geo(), pv: new Geo(), skylight: new Geo(), fence: new Geo(), bars: new Geo(), netDark: new Geo(), netWhite: new Geo() };
+      const G = { misc: new Geo(true), decal: new Geo(true), decal2: new Geo(true), canopy: new Geo(true), roofDark: new Geo(), roofLight: new Geo(), roofMid: new Geo(), pv: new Geo(), skylight: new Geo(), fence: new Geo(), bars: new Geo(), netDark: new Geo(), netWhite: new Geo() };
       for (const k in STYLES) G[k] = new Geo();
+      G.punchD = new Geo(); G.bplainD = new Geo();                                       // textured panels laid just in front of another wall
+      G.hid = new Geo(true);                                                             // closing faces buried inside a pier or under a parapet
       const std = (set, o) => new THREE.MeshStandardMaterial(Object.assign({ map: set.map, normalMap: set.normalMap, emissiveMap: set.emissiveMap, emissive: 0xffffff, emissiveIntensity: 0, roughness: 0.84, metalness: 0 }, o || {}));
       const plainBrick = texBrickPlain(31);
       mats.fin = std(texFin(1, 0.78)); mats.corr = std(texCorrIn(25, 0.76)); mats.dorm = std(texDorm(2, 0.62)); mats.slit = std(texSlit(3, 0.55)); mats.brick = std(texBrick(4)); mats.bplain = std(plainBrick);
@@ -6799,6 +7069,19 @@ function startApp(saved) {
       mats.cw = std(texCurtain(13), { roughness: 0.18, metalness: 0.25 }); mats.old = std(texOldHouse(15)); mats.euro = std(texEuro(16)); mats.perf = std(texPerf(17)); mats.punch = std(texPunch(18)); mats.terra = std(texTerra(20));
       mats.lattice = new THREE.MeshStandardMaterial({ map: texLattice(19), alphaTest: 0.5, side: THREE.DoubleSide, roughness: 0.88 });
       mats.misc = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.82 });
+      /* panes, doors, plates, grilles and frames laid on or just in front of a wall: same material as misc, drawn with a
+         slope-scaled depth bias so they win against the wall at every distance and viewing angle (a fixed gap of a few
+         centimetres fails far away, and on GPUs that snap vertices to 1/16 px it fails at grazing angles even close up).
+         Half a pixel of slope is 8× that snapping error. Only for upright faces: a floor, deck or cap seen at a grazing
+         angle has so steep a depth slope that the bias would lift it over the foot of the walls standing on it. */
+      mats.decal = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.82, polygonOffset: true, polygonOffsetFactor: -0.5, polygonOffsetUnits: -4 });
+      mats.decal2 = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.82, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -8 });   // frames, sills and plates on top of those
+      for (const k of ['punch', 'bplain']) { const m = mats[k + 'D'] = mats[k].clone(); m.polygonOffset = true; m.polygonOffsetFactor = -0.5; m.polygonOffsetUnits = -4; }
+      /* the deck and soffit of a slab where a pier, party wall or parapet stands on or passes through it: never seen, but kept
+         to close the slab (and fill any crack along its edges with the slab's own colour). Its edge lies in the pier's face,
+         at exactly the depth of that face, so as plain misc it showed through along the edge as a line of specks; pushed
+         back by the same bias the decals pull forward, it always loses there. */
+      mats.hid = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.82, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 4 });
       mats.canopy = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.7, side: THREE.DoubleSide });
       mats.roofDark = new THREE.MeshStandardMaterial({ map: texRoof(21, PAL.roof), roughness: 0.92 });
       mats.roofLight = new THREE.MeshStandardMaterial({ map: texRoof(22, PAL.roofLight), roughness: 0.92 });
@@ -6829,6 +7112,7 @@ function startApp(saved) {
       const dot = makeCanvas(64, 64), dx = dot.getContext('2d'), gr = dx.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, 'rgba(255,236,190,1)'); gr.addColorStop(0.25, 'rgba(255,206,130,0.55)'); gr.addColorStop(1, 'rgba(255,190,110,0)'); dx.fillStyle = gr; dx.fillRect(0, 0, 64, 64);
       lamps = new THREE.Points(lg, new THREE.PointsMaterial({ map: toTex(dot, { repeat: false }), size: 11, sizeAttenuation: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0, fog: false }));
       lamps.visible = false; lamps.frustumCulled = false; scene.add(lamps);
+      buildClearance();
       await step('调好阳光…', 0.9);
       setView(saved.cam || HOME, goal); if (!saved.cam) { const fv = fitView(HOME); goal.d = fv.d; goal.el = fv.el; }
       cam.t.copy(goal.t); cam.d = goal.d * 1.5; cam.az = goal.az - 0.35; cam.el = Math.min(1.2, goal.el + 0.25);

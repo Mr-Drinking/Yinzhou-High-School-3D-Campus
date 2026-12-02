@@ -62,9 +62,9 @@ function buildRoofs(G, rng) {
   strip(48.6, 84.4, -62.2, -59.2, yT); strip(48.6, 84.4, -57.6, -54.6, yT); tray([[44.6, -62.8], [85, -62.8]], yT);
   (function () {
     const cream = C([222, 206, 172]), pane = C([92, 104, 114]), x0 = 85.6, x1 = 107.4, z0 = -62.0, z1 = -53.2, h = 1.25, t = 0.55;
-    G.misc.box(x0, yT, z0, x1, yT + h, z1, cream, cream, true);
-    G.misc.top(x0 + t, z0 + t, (x0 + x1) / 2 - t / 2, z1 - t, yT + h + 0.02, 1, 1, pane);
-    G.misc.top((x0 + x1) / 2 + t / 2, z0 + t, x1 - t, z1 - t, yT + h + 0.02, 1, 1, pane);
+    // frame and panes as one level grid (panes laid 2 cm over a solid top flickered from afar)
+    const xm = (x0 + x1) / 2;
+    G.misc.gridBlock([x0, x0 + t, xm - t / 2, xm + t / 2, x1 - t, x1], [z0, z0 + t, z1 - t, z1], yT, yT + h, cream, (a, b) => (a === 1 || a === 3) && b === 1 ? pane : cream);
   })();
   // the spine: short rows in two columns, the tray stepping between them; a white kerb along its west edge
   stack(106.2, 113.7, -48.4, 55.4, yT4, { split: 109.95, depth: 1.8, pitch: 3.2 });
@@ -115,11 +115,12 @@ function buildRoofs(G, rng) {
     for (let k = 0; k < 14; k++) ac(186 + k * 1.5, -59.0, y);                               // the long row of condensers on the south edge
     // open frame around the roof terrace on the north side: posts, a ring beam and cross beams, in the same brick
     const bk = C(shade(PAL.brick, -0.03)), top = C([206, 176, 160]), y0 = 9.84, yb = 13.3, yt = 14.2;
-    G.misc.box(168, yb, -107.4, 212, yt, -106.6, bk, top); G.misc.box(168, yb, -106.6, 168.8, yt, -86.4, bk, top);
-    for (const x of [182.3, 197]) G.misc.box(x, yb, -106.6, x + 0.7, yt, -86.4, bk, top);
-    G.misc.box(168.8, yb, -97.3, 212, yt, -96.6, bk, top);
-    for (const x of [168, 182.3, 197, 211.3]) G.misc.box(x, y0, -107.4, x + 0.7, yb, -106.7, bk, bk, true);
-    G.misc.box(168, y0, -97.3, 168.7, yb, -96.6, bk, bk, true);
+    // flush with the canteen's north wall, so drawn to win over it there instead of flickering against it
+    G.decal.box(168, yb, -107.4, 212, yt, -106.6, bk, top); G.decal.box(168, yb, -106.6, 168.8, yt, -86.4, bk, top);
+    for (const x of [182.3, 197]) G.decal.box(x, yb, -106.6, x + 0.7, yt, -86.4, bk, top);
+    G.decal.box(168.8, yb, -97.3, 212, yt, -96.6, bk, top);
+    for (const x of [168, 182.3, 197, 211.3]) G.decal.box(x, y0, -107.4, x + 0.7, yb, -106.7, bk, bk, true);
+    G.decal.box(168, y0, -97.3, 168.7, yb, -96.6, bk, bk, true);
     // east-wing rooftop mechanical plant, duct (strictly on east wing x 212..219, NOT floating over the open 3F terrace) & solar strip (04_gym_egate & full_v24_46_33_dorms)
     stack(212.8, 218.2, -105.6, -90.4, y, { depth: 1.8, pitch: 2.65 });
     G.misc.box(213.2, y, -88.2, 217.6, y + 1.35, -84.0, unit, unitTop, true);
@@ -137,7 +138,7 @@ function buildRoofs(G, rng) {
         const x0 = xa + i * w, x1 = x0 + w, xp = x0 + off, yp = ry + h;
         G.misc.quad([x0, ry, za], [x0, ry, zb], [xp, yp, zb], [xp, yp, za], null, steep);          // short steep glazed face, west
         G.misc.quad([xp, yp, za], [xp, yp, zb], [x1, ry, zb], [x1, ry, za], null, slope);          // long standing-seam face, east
-        G.misc.box(xp - 0.08, yp - 0.04, za, xp + 0.12, yp + 0.08, zb, ridgeC, ridgeC, false);     // crisp bright metal ridge cap (DJI_0138_04/06)
+        G.decal.box(xp - 0.08, yp - 0.04, za, xp + 0.12, yp + 0.08, zb, ridgeC, ridgeC, false);    // crisp bright metal ridge cap (DJI_0138_04/06), crossing the glazing at a shallow angle
         G.misc.box(x1 - 0.14, ry, za, x1 + 0.06, ry + 0.12, zb, gutterC, gutterC, false);          // dark valley gutter seam
         G.misc.tri([x0, ry, zb], [x1, ry, zb], [xp, yp, zb], null, endC);                           // gable, south
         G.misc.tri([x1, ry, za], [x0, ry, za], [xp, yp, za], null, endC);                           // gable, north

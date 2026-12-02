@@ -551,7 +551,11 @@ function buildGround(scene, quality, dyn) {
   const mk = t => new THREE.MeshStandardMaterial({ map: t, roughness: 0.96, metalness: 0 });
   // inner ground with holes for water
   const holesRaw = [WATER_CAMPUS, WATER_NE];                                            // sunken campus waters; the canals beyond are FLAT_WATER
-  const groundHoles = holesRaw.concat([GARAGE_RAMP, GARAGE_RAMP_S]);                      // plus both underground car park ramps (floors & walls: buildSpecials)
+  /* the shore cut back round the library's lakeside quay and its seven granite steps (buildSpecials), which go down
+     from just above the ground to the quay at -0.58 m and used to lie buried under the ground sheet; the bank walls
+     follow the cut and line its ends as cheek walls (water, shore shading and trees keep the plain shore) */
+  const shores = [[[-49, -127.5], [-46, -127.5], [-46, -121.2], [76, -121.2], [76, -127.5]].concat(WATER_CAMPUS.slice(1)), WATER_NE];
+  const groundHoles = shores.concat([GARAGE_RAMP, GARAGE_RAMP_S]);                        // plus both underground car park ramps (floors & walls: buildSpecials)
   const V2 = p => new THREE.Vector2(p[0], p[1]);
   const contour = [[IN.x0, IN.z0], [IN.x0 + IN.span, IN.z0], [IN.x0 + IN.span, IN.z0 + IN.span], [IN.x0, IN.z0 + IN.span]];
   const all = contour.concat(...groundHoles), tris = THREE.ShapeUtils.triangulateShape(contour.map(V2), groundHoles.map(h => h.map(V2)));
@@ -723,7 +727,7 @@ function buildGround(scene, quality, dyn) {
   waterMat.userData.keepEnv = true;
   enhanceWater(waterMat, true);
   dyn.waterMat = waterMat; dyn.waterNormal = wn; dyn.waterUniforms = waterU;
-  const WG = new Geo(), BG = new Geo(true), yW = -1.1;
+  const WG = new Geo(), BG = new Geo(true), OG = new Geo(true), yW = -1.1;                // OG: the dark culvert mouths, laid on the headwalls
   const bankSub = C([66, 74, 68]), bankWet = C([106, 106, 98]), bankDry = C([154, 150, 140]), bankCap = C([184, 180, 172]);
   for (const h of holesRaw) {
     const t2 = THREE.ShapeUtils.triangulateShape(h.map(V2), []);
@@ -733,6 +737,8 @@ function buildGround(scene, quality, dyn) {
       const a = h[t[0]], b = h[t[1]], c = h[t[2]], cross = (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
       if (cross > 0) WG.i.push(base + t[0], base + t[2], base + t[1]); else WG.i.push(base + t[0], base + t[1], base + t[2]);
     }
+  }
+  for (const h of shores) {
     // layered bank walls facing the water: submerged dark stone -> damp wet waterline -> dry weathered stone -> granite rim
     let area = 0; for (let i = 0; i < h.length; i++) { const a = h[i], b = h[(i + 1) % h.length]; area += a[0] * b[1] - b[0] * a[1]; }
     const tiers = [[yW - 0.4, yW + 0.02, bankSub], [yW + 0.02, yW + 0.34, bankWet], [yW + 0.34, -0.10, bankDry], [-0.10, 0, bankCap]];
@@ -755,7 +761,7 @@ function buildGround(scene, quality, dyn) {
     const p0 = [lerp(a[0], b[0], 0.22), lerp(a[1], b[1], 0.22)], p1 = [lerp(a[0], b[0], 0.78), lerp(a[1], b[1], 0.78)];
     for (const s of [1, -1]) {
       const ox = nx * 0.23 * s, oz = nz * 0.23 * s;
-      if (s > 0) BG.wall(p0[0] + ox, p0[1] + oz, p1[0] + ox, p1[1] + oz, o0, o1, 0, 1, 0, 1, dark); else BG.wall(p1[0] + ox, p1[1] + oz, p0[0] + ox, p0[1] + oz, o0, o1, 0, 1, 0, 1, dark);
+      if (s > 0) OG.wall(p0[0] + ox, p0[1] + oz, p1[0] + ox, p1[1] + oz, o0, o1, 0, 1, 0, 1, dark); else OG.wall(p1[0] + ox, p1[1] + oz, p0[0] + ox, p0[1] + oz, o0, o1, 0, 1, 0, 1, dark);
     }
   };
   culvert([281, 97], [293, 82], yW - 0.4, 0.45, yW + 0.02, -0.3);
@@ -782,12 +788,15 @@ function buildGround(scene, quality, dyn) {
       const a = P[i], b = P[(i + 1) % P.length], dx = b[0] - a[0], dz = b[1] - a[1], L = Math.hypot(dx, dz);
       if (L < 0.05 || onEdge(a, b)) continue;
       const s = area > 0 ? 1 : -1, ox = dz / L * 1.6 * s, oz = -dx / L * 1.6 * s;                      // outward, 1.6 m wide bank
-      BG.quad([a[0], yF + 0.01, a[1]], [a[0] + ox, yF + 0.01, a[1] + oz], [b[0] + ox, yF + 0.01, b[1] + oz], [b[0], yF + 0.01, b[1]], null, bankBand);
+      // just under the water's level: where a band runs out over the next canal the water always covers it, on land it stays 4 cm proud
+      BG.quad([a[0], yF - 0.01, a[1]], [a[0] + ox, yF - 0.01, a[1] + oz], [b[0] + ox, yF - 0.01, b[1] + oz], [b[0], yF - 0.01, b[1]], null, bankBand);
     }
   }
   const flatMesh = FG.mesh(flatMat, { cast: false }); scene.add(flatMesh);
   culvert([508 - 4.5 * 0.562, -147 + 4.5 * 0.828], [508 + 4.5 * 0.562, -147 - 4.5 * 0.828], -0.3, 0.75, 0.05, 0.55);   // the north river's outfall east of the road
   const bankMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 });
   scene.add(BG.mesh(bankMat, { cast: false }));
+  const mouthMat = bankMat.clone(); mouthMat.polygonOffsetFactor = -2; mouthMat.polygonOffsetUnits = -4;      // one step above the headwall they sit 3 cm in front of
+  scene.add(OG.mesh(mouthMat, { cast: false }));
   return { IN, MID, OUT };
 }
