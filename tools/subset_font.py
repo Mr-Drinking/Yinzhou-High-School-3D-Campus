@@ -67,7 +67,7 @@ def collect_chars():
 def subset_woff2(src_path, dst_path, text):
     opts = Options()
     opts.flavor = "woff2"
-    opts.layout_features = ["kern", "liga", "tnum", "pnum", "chws", "halt", "palt", "vchw", "vhal"]
+    opts.layout_features = ["kern", "liga", "calt", "case", "tnum", "pnum", "chws", "halt", "palt", "vchw", "vhal"]
     opts.hinting = False
     font = TTFont(src_path)
     cmap = font.getBestCmap()

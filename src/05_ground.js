@@ -49,7 +49,7 @@ const BOUNDARY_FIELD = [[361.55, -43.59], [421.08, -93.05], [473.35, -159.51], [
 const BOUNDARY_EAST_S = [[351.99, -31.39], [343.8, -3.2], [288.0, 74.0]];
 const BOUNDARY_SE_RAIL = [[38.0, 75.5], [35.0, 102.0]];
 const BOUNDARY_SE_CONC_1 = [[35.0, 102.0], [33.5, 119.5], [53.5, 134.5], [100.2, 93.8]];
-const BOUNDARY_SE_CONC_2 = [[106.0, 88.2], [132.0, 58.5], [161.5, 31.0], [181.5, 31.0], [189.0, 27.5], [278.5, 97.5]];
+const BOUNDARY_SE_CONC_2 = [[106.0, 88.2], [132.0, 58.5], [161.5, 31.0], [181.5, 31.0], [189.0, 27.5]];
 const BOUNDARY_SW = [[-115.8, -231.3], [-243.0, -82.65], [-60.7, 56.4], [-51.2, 55.7]];
 /* the two ramps down to the underground car park:
    1) north ramp between 教学楼 4 and the T3–T4 road (GARAGE_RAMP);

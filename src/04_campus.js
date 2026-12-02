@@ -3626,7 +3626,7 @@ function buildSpecials(G, scene, dyn) {
     railingWall(BOUNDARY_SW);
     concreteWall(BOUNDARY_SE_CONC_1);
     concreteWall(BOUNDARY_SE_CONC_2);
-    // overgrown lush riverside scrub strictly on the river (NE) side of the SE concrete wall opposite the Gym (d2_0003@160–195s, 0004, 0005)
+    // overgrown lush riverside scrub along the south bank of the SE canal opposite the Gym (d2_0003@160–195s, 0004, 0005)
     for (let k = 0; k < 14; k++) {
       const t = (k + 0.5) / 14, sx = lerp(190.5, 274.5, t) + 0.95, sz = lerp(28.0, 93.5, t) - 1.15;
       const r = 0.92 + (k % 3) * 0.25, h = 1.05 + (k % 4) * 0.26;

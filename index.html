@@ -72,11 +72,12 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .group button:hover:not([aria-pressed="true"]) { background: color-mix(in srgb, var(--accent) 12%, transparent); }
 .time-pill button { gap: 6px; font-variant-numeric: tabular-nums; }
 .time-pill #btnClock { padding: 0 12px; letter-spacing: 0; }
+#timeVal { font-feature-settings: "chws" 1, "calt" 1, "case" 1, "tnum" 1; }
 .time-dot { width: 8px; height: 8px; border-radius: 50%; flex: none; background: #e8a438; box-shadow: 0 0 0 2px color-mix(in srgb, #e8a438 28%, transparent); transition: background 0.3s, box-shadow 0.3s; }
 [data-time="dusk"] .time-dot { background: #e06d44; box-shadow: 0 0 0 2px color-mix(in srgb, #e06d44 30%, transparent); }
 [data-time="night"] .time-dot { background: #6b88c9; box-shadow: 0 0 0 2px color-mix(in srgb, #6b88c9 30%, transparent); }
 .time-sub { color: var(--ink-soft); letter-spacing: 0.04em; margin-right: -0.04em; }
-.clock-hud { position: absolute; top: 14px; left: 50%; transform: translateX(-50%); display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; height: 30.5px; padding: 0 14px 0 calc(14px + 0.05em); background: var(--panel); border: 1px solid var(--line); border-radius: 999px; box-shadow: var(--shadow); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); font-size: 12.5px; line-height: normal; letter-spacing: 0.05em; color: var(--ink); font-variant-numeric: tabular-nums; white-space: nowrap; pointer-events: none; z-index: 4; }
+.clock-hud { position: absolute; top: 14px; left: 50%; transform: translateX(-50%); display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; height: 30.5px; padding: 0 14px 0 calc(14px + 0.05em); background: var(--panel); border: 1px solid var(--line); border-radius: 999px; box-shadow: var(--shadow); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); font-size: 12.5px; line-height: normal; letter-spacing: 0.05em; color: var(--ink); font-variant-numeric: tabular-nums; font-feature-settings: "chws" 1, "calt" 1, "tnum" 1; white-space: nowrap; pointer-events: none; z-index: 4; }
 .clock-hud.active { border-color: var(--accent); }
 .compass { width: 38px; height: 38px; padding: 0; flex: none; display: grid; place-items: center; background: var(--panel); border: 1px solid var(--line); border-radius: 50%; box-shadow: var(--shadow); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
 .compass:hover { background: color-mix(in srgb, var(--accent) 12%, var(--panel)); }
@@ -4900,7 +4901,7 @@ function buildSpecials(G, scene, dyn) {
     railingWall(BOUNDARY_SW);
     concreteWall(BOUNDARY_SE_CONC_1);
     concreteWall(BOUNDARY_SE_CONC_2);
-    // overgrown lush riverside scrub strictly on the river (NE) side of the SE concrete wall opposite the Gym (d2_0003@160–195s, 0004, 0005)
+    // overgrown lush riverside scrub along the south bank of the SE canal opposite the Gym (d2_0003@160–195s, 0004, 0005)
     for (let k = 0; k < 14; k++) {
       const t = (k + 0.5) / 14, sx = lerp(190.5, 274.5, t) + 0.95, sz = lerp(28.0, 93.5, t) - 1.15;
       const r = 0.92 + (k % 3) * 0.25, h = 1.05 + (k % 4) * 0.26;
@@ -5397,7 +5398,7 @@ const BOUNDARY_FIELD = [[361.55, -43.59], [421.08, -93.05], [473.35, -159.51], [
 const BOUNDARY_EAST_S = [[351.99, -31.39], [343.8, -3.2], [288.0, 74.0]];
 const BOUNDARY_SE_RAIL = [[38.0, 75.5], [35.0, 102.0]];
 const BOUNDARY_SE_CONC_1 = [[35.0, 102.0], [33.5, 119.5], [53.5, 134.5], [100.2, 93.8]];
-const BOUNDARY_SE_CONC_2 = [[106.0, 88.2], [132.0, 58.5], [161.5, 31.0], [181.5, 31.0], [189.0, 27.5], [278.5, 97.5]];
+const BOUNDARY_SE_CONC_2 = [[106.0, 88.2], [132.0, 58.5], [161.5, 31.0], [181.5, 31.0], [189.0, 27.5]];
 const BOUNDARY_SW = [[-115.8, -231.3], [-243.0, -82.65], [-60.7, 56.4], [-51.2, 55.7]];
 /* the two ramps down to the underground car park:
    1) north ramp between 教学楼 4 and the T3–T4 road (GARAGE_RAMP);
