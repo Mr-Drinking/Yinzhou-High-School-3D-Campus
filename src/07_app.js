@@ -1,7 +1,8 @@
 /* ---------- application: renderer, sky & light, camera, labels, UI ---------- */
 const $ = s => document.querySelector(s);
 /* photo: key of a still from the school TV station's drone footage (PHOTOS is injected by build.py).
-   sub: a minor spot: small label shown only from close by, no chip in the bottom bar. */
+   sub: a minor spot: small label shown only from close by. BAR picks the main places for the bottom bar; the 地点 page
+   of the panel lists every spot (PLACE_GROUPS). */
 const POIS = [
   { id: 'gate', name: '南门 · 连廊', pos: [-2, 13.5, 51.2], view: { t: [-1, 6, 48.0], d: 135, az: 0.0, el: 0.28 }, photo: 'gate', pdate: '2023.12', desc: '学校的正门，在校园南侧。一道贴着陶土板的悬空连廊横跨入口，覆浅金色直立锁边金属坡屋顶，西端顺着日丽东路斜切落地，东端接入教学楼 1。连廊下由一粗一细两处支撑托起：东侧宽墩嵌着圆形校徽与竖排「宁波市鄞州中学」中英文校名，西侧是一根细圆柱；偏左侧是一座横跨校门内外、向南北凸出连廊的红砖保安室，底下通长设银色竖栏电动伸缩门，东侧有蓝色值班篷、人行通道雨棚及紧挨教学楼 1 凸出西南楼梯间的平顶门房。穿过连廊正对中央草坪与图书馆。' },
   { id: 'tower', name: '钟楼', pos: [-33.5, 49.2, -8], view: { t: [-33, 33, -8], d: 88, az: 0.85, el: 0.16 }, photo: 'tower', pcap: '实拍 · 校刊《鄞年・思叙》创刊号候选', desc: '校园的制高点，方形红砖塔身上布满小方窗，南面与行政楼之间隔着绿树。东西两面是浅米石材方钟盘，默认同步宁波当地实时时间（UTC+8）并按太阳高度角驱动全校光影，直接拖拽钟面上的时针或分针即可调节场景时间；南北两面是浅粉石材方板上同色的浮雕校徽：细圆环里是上方仰碗、框中方块、一道横梁与两重拱形组成的篆刻风格图案，下方刻着「1952」。夜里钟盘本身不亮，只有指针和十二道刻度条发光。塔顶是开敞的平台，四面连续红砖女儿墙正中各留一道细竖缝；塔脚朝草坪开一扇拱门，西侧一道两层砖廊连通图书馆与行政楼。' },
@@ -17,7 +18,7 @@ const POIS = [
   { id: 'farm', name: '菜地', sub: true, pos: [-172, 5, -114.8], view: { t: [-170, 1, -115.8], d: 95, az: -2.0, el: 0.6 }, photo: 'garden', pdate: '2026 春', desc: '课间物语对面、路西的一片地。靠路是油菜花田，春天开成一片黄；往西是围着矮篱笆的菜地，四周是砖铺小路。花田北头和菜地西南各有一座木花架，再往西北是一片竹林。旁边架空楼西头的墙脚下卧着一只白色圆筒舱体。' },
   { id: 'history', name: '校史馆', pos: [-113, 10, -23], view: { t: [-113, 3, -25], d: 95, az: 0.2, el: 0.5 }, photo: 'oldhouse', pdate: '2023.12', desc: '钟楼西边花园里的一座工字形灰砖灰瓦平房：东西向南主厅、南北中脊与北端横向坡顶小翼相交，配红色窗框、深灰基座与坡面通风槽，南面门廊的山花上有一颗红星与红色雨棚。东侧草坪上立着一对石墙浮雕。' },
   { id: 'pond', name: '湖 · 水系', pos: [20, 2, -150], view: { t: [24, 0, -140], d: 190, az: 0.25, el: 0.5 }, photo: 'pond', pdate: '2023.12', desc: '校园中部的湖，湖里有三座方形石砌小岛，各种着四棵树。南岸是图书馆北面的条纹广场与亲水石阶，西岸是演播厅的木栈道；湖水向东过带白色石拱边的砖桥（东岸北侧临水立着一座穹顶小亭）连着莲池花园广场与亲水栈道，红砖铺地间嵌着浅色石材分格带，中央立着一块镶金色圆心的白色大理石圆盘雕塑，旁边草坪上卧着一块天然石板，再顺着教学楼与体育馆之间的河道向南、沿校园东南边缘流进金达南路下的涵洞。' },
-  { id: 'dorm', name: '公寓楼 1—6', pos: [162, 21, -171.6], view: { t: [170, 8, -181.6], d: 230, az: 0.45, el: 0.55 }, photo: 'dorm', pdate: '2023.12', desc: '三排对称布置的五层学生公寓（及最北侧三栋六层宿舍），南北立面截然分明：底层整层架空（砖柱、走着管线的浅色吊顶，可以直接穿行到后面庭院），外端楼梯间从庭院一侧经带雨棚的砖门斗进出；南立面从二层起整排向内凹进 1.65 米构成真实的三维生活阳台（每户由通高红砖分户墙分隔，配挑出楼板、红砖压顶栏板与金属栏杆、内凹玻璃推拉门窗、空调外机与晾晒衣物，夜晚室内灯光从凹进阳台透出）；北立面为密排窄高走廊窗并成列外挑红砖设备盒。内侧端头均设高出屋面的实砖楼梯间，西排三栋西山墙上竖写着「公寓楼 2」「公寓楼 4」「公寓楼 6」，东排三栋东山墙上竖写着「公寓楼 1」「公寓楼 3」「公寓楼 5」；1–2 排之间以一层平顶裙房相连，各排之间是铺着石板小路的草坪庭院。公寓楼 1–6 屋顶为白色保温热水管与银白色储水罐、热泵机组（北侧三栋六层宿舍楼顶则敷设亮蓝色热水管与三联蓝色储水罐）。南端与食堂之间是砖砌过街门洞，小卖部（启真教育超市）就在门洞西侧平房里；女寝入口在公寓楼 2 东端，男寝入口在公寓楼 1 西端、门洞北头。' },
+  { id: 'dorm', name: '公寓楼 1–6', pos: [162, 21, -171.6], view: { t: [170, 8, -181.6], d: 230, az: 0.45, el: 0.55 }, photo: 'dorm', pdate: '2023.12', desc: '三排对称布置的五层学生公寓（及最北侧三栋六层宿舍），南北立面截然分明：底层整层架空（砖柱、走着管线的浅色吊顶，可以直接穿行到后面庭院），外端楼梯间从庭院一侧经带雨棚的砖门斗进出；南立面从二层起整排向内凹进 1.65 米构成真实的三维生活阳台（每户由通高红砖分户墙分隔，配挑出楼板、红砖压顶栏板与金属栏杆、内凹玻璃推拉门窗、空调外机与晾晒衣物，夜晚室内灯光从凹进阳台透出）；北立面为密排窄高走廊窗并成列外挑红砖设备盒。内侧端头均设高出屋面的实砖楼梯间，西排三栋西山墙上竖写着「公寓楼 2」「公寓楼 4」「公寓楼 6」，东排三栋东山墙上竖写着「公寓楼 1」「公寓楼 3」「公寓楼 5」；1–2 排之间以一层平顶裙房相连，各排之间是铺着石板小路的草坪庭院。公寓楼 1–6 屋顶为白色保温热水管与银白色储水罐、热泵机组（北侧三栋六层宿舍楼顶则敷设亮蓝色热水管与三联蓝色储水罐）。南端与食堂之间是砖砌过街门洞，小卖部（启真教育超市）就在门洞西侧平房里；女寝入口在公寓楼 2 东端，男寝入口在公寓楼 1 西端、门洞北头。' },
   { id: 'shop', name: '小卖部', pos: [160.4, 6.4, -137.6], view: { t: [158, 2.5, -133], d: 44, az: -0.15, el: 0.28 }, photo: 'shop', pdate: '2026.11', desc: '公寓楼门口的「启真教育超市」。最南一排公寓楼之间的连接体为一层平房，前檐是一道冲孔陶土饰面的宽平弧形拱楣，拱下内凹的红砖墙上开满三组深凹方孔、挂着蓝黄小牌，三级浅灰花岗岩台阶通长；两端各有一扇一样的玻璃双开门，挂着防尘透明门帘，左门上方是深蓝底金字「启真教育超市」招牌，右门上方是一块小蓝牌。紧挨着它西侧是女寝入口；东边是跨在校内道路上的砖砌过街门洞，北半是通往男生宿舍的过道，过道东侧是一间玻璃墙的水果店（侧门开向过道，朝路一面是大块菱形砖花格）；南半的窄洞里，两台自动售货机背靠另一块朝路的菱形砖花格并排立着。门洞下是密排金属条吊顶，路上摆着花岗岩圆球路障。路南从门洞沿食堂北附楼西墙往南是一段有顶回廊，再往南接食堂西侧的底层柱廊直到双层桥。门洞东面路边是一间粉色的垃圾房。' },
   { id: 'dormf', name: '女寝入口', sub: true, pos: [148.2, 4.2, -134.8], view: { t: [150, 2, -131], d: 46, az: 0.25, el: 0.42 }, photo: 'dormf', pdate: '2024.09', desc: '女生寝室入口，位于公寓楼 2 东端实砖楼梯间底层（上方整面红砖墙排布着四行小方窗），宽阔的深色玻璃门厅整体内缩在二层砖墙荫蔽之下、门前围着低矮绿篱，紧挨着启真教育超市拱门西侧。' },
   { id: 'dormm', name: '男寝入口', sub: true, pos: [172.0, 6.8, -134.0], view: { t: [170, 2, -131.6], d: 48, az: -0.4, el: 0.42 }, photo: 'dormm', pdate: '2026.11', desc: '男生寝室入口，位于公寓楼 1 西端实砖楼梯间底层：从路上走进过街门洞北半的过道，尽头就是门头写着「男生宿舍」的深色玻璃门厅，过道东侧是玻璃墙的水果店。与女寝入口对称同型，上方砖墙排布着小方窗。' },
@@ -41,6 +42,17 @@ const POIS = [
   { id: 'pgate', name: '停车场出入口', sub: true, pos: [245.5, 5, 124.5], view: { t: [242, 1, 126], d: 84, az: 0.9, el: 0.6 }, photo: 'pgate', pdate: '2026.09', desc: '停车场通金达南路的车辆出入口，有一间岗亭。' },
   { id: 'lqschool', name: '蓝青学校', pos: [28, 24, -223.5], view: { t: [40, 8, -253.5], d: 260, az: 0.2, el: 0.6 }, photo: 'lqschool', pdate: '2026.09', desc: '湖北岸相邻的蓝青学校，与鄞州中学同期建成，同样是红砖建筑；两校之间在公寓楼东西两侧校道及西北跨河红砖拱桥上设有三道黑色竖杆分隔门。', minor: true }
 ];
+/* the 地点 page of the panel in the top right corner: areas in tour order, places in each roughly as they lie on the
+   ground. A spot left out here still shows, under 其他. */
+const PLACE_GROUPS = [
+  ['校门', ['gate', 'egate', 'segate']],
+  ['中轴', ['lawn', 'tower', 'admin', 'history', 'lib', 'fountain', 'pond']],
+  ['教学', ['teach', 'lab', 'keyi', 'studio', 'farm']],
+  ['生活', ['dorm', 'dormf', 'dormm', 'shop', 'fruit', 'vending', 'canteen', 'bridge2', 'bakery']],
+  ['运动', ['gym', 'field', 'fengyu', 'bball', 'volley', 'futsal', 'tennisw', 'tennise', 'bars', 'bars2']],
+  ['周边', ['parking', 'pgate', 'lqschool']]
+];
+const BAR = ['gate', 'tower', 'lib', 'teach', 'lab', 'keyi', 'dorm', 'canteen', 'gym', 'field'];   // the bottom bar: the main places only
 const HOME = { t: [-1, 4, 22], d: 162, az: 0, el: 0.42, fov: 44 };                       // centred on the middle of 南门, zoomed in clear of south towers
 const WIDE = { t: [120, 0, -130], d: 900, az: 0.5, el: 0.7 };
 const CLOCK_VIEW = { t: [-29.5, 38.5, -8], d: 46, az: 1.15, el: 0.18 };               // close-up of the clock tower east face for hand dragging
@@ -198,8 +210,14 @@ function startApp(saved) {
     const el = $('#clockHud'); if (!el) return;
     clearTimeout(hudTimer); hudTimer = null;
     if (!txt) { el.hidden = true; el.classList.remove('active'); return; }
-    el.textContent = txt; el.classList.toggle('active', Boolean(active)); el.hidden = false;
+    el.textContent = txt; el.classList.toggle('active', Boolean(active)); el.hidden = false; placeHud(el);
     if (autoHideMs) hudTimer = setTimeout(() => { hudTimer = null; if (!clockDrag && !clockHover) { el.hidden = true; el.classList.remove('active'); } }, autoHideMs);
+  }
+  /* centred in the gap between the brand and the toolbar; where the two leave too little room, just under them */
+  function placeHud(el) {
+    el.style.top = '';
+    const h = el.getBoundingClientRect(), t = $('.tools').getBoundingClientRect(), b = $('.brand').getBoundingClientRect();
+    if (h.top < t.bottom && (h.right + 8 > t.left || h.left - 8 < b.right)) el.style.top = Math.round(Math.max(t.bottom, b.bottom) - app.getBoundingClientRect().top + 8) + 'px';
   }
   function updateClockHands(minutes) {
     if (!dyn.clockHands) return;
@@ -760,7 +778,8 @@ function startApp(saved) {
   }
   function selectPoi(id) {
     const p = POIS.find(q => q.id === id); state.poi = id; hideHint();
-    document.querySelectorAll('.spots button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.poi === id)));
+    document.querySelectorAll('.spots [data-poi], #pagePlaces [data-poi]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.poi === id)));
+    if (!roomy()) setPanel(false);                                    // on a smaller screen the panel gives way to the place and its card
     labelEls.forEach(L => L.el.classList.toggle('sel', L.p.id === id));
     const card = $('#card');
     if (!p) { card.hidden = true; return; }
@@ -821,10 +840,52 @@ function startApp(saved) {
       if (Math.abs(e.deltaY) >= Math.abs(e.deltaX)) { e.preventDefault(); spots.scrollLeft += e.deltaY; }
     }, { passive: false });
   })();
-  const mkSpot = (label, fn, poi) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = label; if (poi) b.dataset.poi = poi; b.setAttribute('aria-pressed', 'false'); b.addEventListener('click', fn); spots.appendChild(b); return b; };
-  mkSpot('航拍视角', () => { selectPoi(null); flyTo(HOME); });
-  mkSpot('全景', () => { selectPoi(null); flyTo(WIDE); });
-  POIS.filter(p => !p.sub).forEach(p => mkSpot(p.name.replace(' · ', '·'), () => selectPoi(p.id), p.id));
+  const chip = (p, cls) => { const b = document.createElement('button'); b.type = 'button'; if (cls) b.className = cls; b.textContent = p.name.replace(' · ', '·'); b.dataset.poi = p.id; b.setAttribute('aria-pressed', 'false'); b.addEventListener('click', () => selectPoi(p.id)); return b; };
+  const byId = new Map(POIS.map(p => [p.id, p]));
+  BAR.forEach(id => { if (byId.has(id)) spots.appendChild(chip(byId.get(id))); });
+
+  /* the panel in the top right corner, two pages opened from the two buttons side by side in the toolbar: 地点 lists
+     every place grouped by area, 说明 holds the notes. A wide screen keeps it open beside the place card, so one click
+     hops to the next place; on anything smaller it folds away once a place is picked or the scene is touched. */
+  const panel = $('#panel'), btnPlaces = $('#btnPlaces'), btnAbout = $('#btnAbout');
+  let page = 'places';
+  function roomy() { return app.clientWidth >= 1080; }
+  function setPanel(open, which, focus) {
+    if (which) page = which;
+    panel.hidden = !open;
+    btnPlaces.setAttribute('aria-expanded', String(open && page === 'places')); btnAbout.setAttribute('aria-expanded', String(open && page === 'about'));
+    $('#tabPlaces').setAttribute('aria-selected', String(page === 'places')); $('#tabAbout').setAttribute('aria-selected', String(page === 'about'));
+    $('#pagePlaces').hidden = page !== 'places'; $('#pageAbout').hidden = page !== 'about'; $('#btnWide').hidden = page !== 'places';
+    if (!open) return;
+    hideHint(); fitTools();
+    const sel = page === 'places' && $('#pagePlaces [aria-pressed="true"]');
+    panel.scrollTop = sel ? Math.max(0, sel.offsetTop - panel.clientHeight / 2) : 0;
+    if (focus) (sel || $(page === 'places' ? '#pagePlaces button' : '#tabAbout')).focus({ preventScroll: true });
+  }
+  (function () {
+    const listed = new Set(), list = $('#pagePlaces');
+    PLACE_GROUPS.forEach(g => g[1].forEach(id => listed.add(id)));
+    const groups = PLACE_GROUPS.concat([['其他', POIS.filter(p => !listed.has(p.id)).map(p => p.id)]]);
+    for (const [area, ids] of groups) {
+      const here = ids.filter(id => byId.has(id)); if (!here.length) continue;
+      const row = document.createElement('div'); row.className = 'pl-row'; row.setAttribute('role', 'group'); row.setAttribute('aria-label', area);
+      const h = document.createElement('h3'); h.textContent = area; h.setAttribute('aria-hidden', 'true');
+      const chips = document.createElement('div'); chips.className = 'pl-chips';
+      here.forEach(id => chips.appendChild(chip(byId.get(id), 'pl-chip')));
+      row.appendChild(h); row.appendChild(chips); list.appendChild(row);
+    }
+  })();
+  const openPage = which => e => setPanel(panel.hidden || page !== which, which, e.detail === 0);
+  btnPlaces.addEventListener('click', openPage('places')); btnAbout.addEventListener('click', openPage('about'));
+  $('#tabPlaces').addEventListener('click', () => setPanel(true, 'places')); $('#tabAbout').addEventListener('click', () => setPanel(true, 'about'));
+  $('#panelClose').addEventListener('click', e => { setPanel(false); if (e.detail === 0) (page === 'places' ? btnPlaces : btnAbout).focus(); });
+  $('#btnWide').addEventListener('click', () => { selectPoi(null); flyTo(WIDE); });
+  for (const el of [canvas, labelBox]) el.addEventListener('pointerdown', () => { if (!panel.hidden && !roomy()) setPanel(false); });
+  /* the toolbar takes one row on a computer and two on a phone: the panel, and on a phone the place card and the clock
+     hint, keep clear of its bottom edge */
+  function fitTools() { app.style.setProperty('--tools-b', Math.round($('.tools').getBoundingClientRect().bottom - app.getBoundingClientRect().top) + 'px'); }
+  if (window.ResizeObserver) new ResizeObserver(fitTools).observe($('.tools')); else window.addEventListener('resize', fitTools);
+  fitTools();
   $('#btnClock').addEventListener('click', () => { selectPoi(null); flyTo(CLOCK_VIEW, 1.35); showClockHud('拖拽钟楼上的时针或分针调节场景时间', false, 3600); });
   $('#btnSyncTime').addEventListener('click', () => syncLiveTime(false));
   $('#quickMap').addEventListener('click', () => setTouchMode('map', true));
@@ -834,9 +895,10 @@ function startApp(saved) {
   $('#btnHome').addEventListener('click', () => { selectPoi(null); flyTo(HOME); });
   $('#btnCompass').addEventListener('click', () => { flyTo({ t: [cam.t.x, cam.t.y, cam.t.z], d: cam.d, az: 0, el: cam.el, fov: cam.fov }, 0.7); });
   $('#cardClose').addEventListener('click', () => selectPoi(null));
-  $('#btnAbout').addEventListener('click', () => { const a = $('#about'); a.hidden = !a.hidden; if (!a.hidden) hideHint(); $('#btnAbout').setAttribute('aria-expanded', String(!a.hidden)); });
-  $('#aboutClose').addEventListener('click', () => { $('#about').hidden = true; $('#btnAbout').setAttribute('aria-expanded', 'false'); });
-  window.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#about').hidden) { $('#about').hidden = true; $('#btnAbout').setAttribute('aria-expanded', 'false'); } });
+  window.addEventListener('keydown', e => {
+    if (e.key !== 'Escape' || panel.hidden) return;
+    const back = panel.contains(document.activeElement); setPanel(false); if (back) (page === 'places' ? btnPlaces : btnAbout).focus();
+  });
 
   let prScale = 1, slowFrames = 0;
   let sizeKey = '';

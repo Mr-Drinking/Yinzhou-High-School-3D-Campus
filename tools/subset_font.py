@@ -28,8 +28,18 @@ def find_font(pattern):
     raise FileNotFoundError(f"Could not find system font matching {pattern} in {FONT_DIRS}")
 
 
+JS_TOKENS = re.compile(r"('(?:\\.|[^'\\\n])*'|\"(?:\\.|[^\"\\\n])*\"|`(?:\\.|[^`\\])*`)|//[^\n]*|/\*.*?\*/", re.S)
+CJK = re.compile(r"[　-〿㐀-䶿一-鿿＀-￯]")
+
+
+def strip_comments(text):
+    # an apostrophe in a comment ("station's") would pair up with the next real quote and hide every string after it
+    return JS_TOKENS.sub(lambda m: m.group(1) or " ", text)
+
+
 def extract_strings(text):
-    out = set()
+    text = strip_comments(text)
+    out = set(CJK.findall(text))                    # every CJK character outside comments, even where quotes pair up wrongly
     for m in re.findall(r"'([^'\\]*(?:\\.[^'\\]*)*)'|\"([^\"\\]*(?:\\.[^\"\\]*)*)\"|`([^`\\]*(?:\\.[^`\\]*)*)`", text):
         for ch in (m[0] or m[1] or m[2]):
             if ord(ch) >= 0x20:

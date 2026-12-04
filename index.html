@@ -68,8 +68,12 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .group { display: flex; background: var(--panel); border: 1px solid var(--line); border-radius: 4px; box-shadow: var(--shadow); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); overflow: hidden; }
 .group button { display: inline-flex; align-items: center; justify-content: center; min-height: 36px; padding: 0 12px 0 calc(12px + 0.06em); background: none; border: 0; border-left: 1px solid var(--line); font-size: 13px; line-height: 1; letter-spacing: 0.06em; white-space: nowrap; }
 .group button:first-child { border-left: 0; }
-.group button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); }
-.group button:hover:not([aria-pressed="true"]) { background: color-mix(in srgb, var(--accent) 12%, transparent); }
+.group button[aria-pressed="true"], .group button[aria-expanded="true"] { background: var(--accent); color: var(--accent-ink); }
+.group button:hover:not([aria-pressed="true"]):not([aria-expanded="true"]) { background: color-mix(in srgb, var(--accent) 12%, transparent); }
+#btnPlaces { gap: 5px; padding-left: 10px; }
+#btnPlaces svg { width: 14px; height: 14px; flex: none; }
+#btnPlaces:not([aria-expanded="true"]) svg { color: var(--accent); }
+.tools-break { display: none; }
 .time-pill button { gap: 6px; font-variant-numeric: tabular-nums; }
 .time-pill #btnClock { padding: 0 12px; letter-spacing: 0; }
 #timeVal { font-feature-settings: "chws" 1, "calt" 1, "case" 1, "tnum" 1; }
@@ -92,6 +96,24 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .spots button:last-child { margin-right: auto; }
 .spots button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
 
+/* panel: drops from the toolbar in the top right corner; two pages, 地点 (every place grouped by area) and 说明 */
+#panel { top: calc(var(--tools-b, 52px) + 8px); bottom: auto; left: auto; right: var(--gutter-r); width: min(384px, calc(100% - var(--gutter-l) - var(--gutter-r))); max-height: calc(100% - var(--tools-b, 52px) - 76px); overflow: auto; overscroll-behavior: contain; touch-action: pan-y; scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--ink-soft) 45%, transparent) transparent; padding: 0 16px 16px; }
+.pn-head { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; gap: 8px; margin: 0 -16px 12px; padding: 4px 8px 0 16px; background: var(--panel-solid); border-bottom: 1px solid var(--line); -webkit-user-select: none; user-select: none; }
+.pn-tabs { flex: 1; display: flex; gap: 20px; }
+.pn-tabs button { padding: 9px 0 8px; margin-bottom: -1px; background: none; border: 0; border-bottom: 2px solid transparent; font-family: var(--font-display); font-weight: 900; font-size: 17px; line-height: 1.2; letter-spacing: 0.08em; color: var(--ink-soft); }
+.pn-tabs button[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--accent); }
+.pn-tabs button:hover:not([aria-selected="true"]) { color: var(--ink); }
+#panel .x { position: static; flex: none; }
+#pagePlaces { -webkit-user-select: none; user-select: none; }
+#pageAbout h3 { margin: 0 0 6px; font-family: var(--font-display); font-weight: 900; font-size: 15px; letter-spacing: 0.08em; }
+.pl-row { display: grid; grid-template-columns: 2.4em minmax(0, 1fr); gap: 0 8px; align-items: start; }
+.pl-row + .pl-row { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--line); }
+.pl-row h3 { margin: 0; padding-top: 10px; font-size: 12px; font-weight: 400; line-height: 1; letter-spacing: 0.12em; color: var(--ink-soft); white-space: nowrap; }
+.pl-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.pl-chip { display: inline-flex; align-items: center; justify-content: center; min-height: 32px; padding: 0 11px 0 calc(11px + 0.04em); background: color-mix(in srgb, var(--panel-solid) 55%, transparent); border: 1px solid var(--line); border-radius: 4px; font-size: 13px; line-height: 1; letter-spacing: 0.04em; white-space: nowrap; }
+.pl-chip:hover:not([aria-pressed="true"]) { background: color-mix(in srgb, var(--accent) 12%, transparent); }
+.pl-chip[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+
 /* info card + about */
 .card { box-sizing: border-box; position: absolute; z-index: 6; left: var(--gutter-l); top: 84px; width: min(354px, calc(100% - var(--gutter-l) - var(--gutter-r))); padding: 14px 16px 16px; background: var(--panel); border: 1px solid var(--line); border-top: 3px solid var(--accent); border-radius: 4px; box-shadow: var(--shadow); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); -webkit-user-select: text; user-select: text; }
 .card h2 { margin: 0 28px 6px 0; font-family: var(--font-display); font-weight: 900; font-size: 18px; letter-spacing: 0.08em; text-wrap: balance; }
@@ -110,7 +132,6 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .mode .group button { min-height: 30px; padding: 0 11px 0 calc(11px + 0.06em); font-size: 12px; }
 .has-mode .hint { bottom: 110px; }
 .credit { position: absolute; z-index: 2; right: var(--gutter-r); bottom: 68px; display: inline-flex; align-items: center; padding: 4px 9px 4px calc(9px + 0.1em); border-radius: 3px; background: rgba(20, 14, 12, 0.45); color: #fff; font-size: 11.5px; line-height: 1; letter-spacing: 0.1em; white-space: nowrap; pointer-events: none; }
-#about { top: auto; bottom: 68px; left: auto; right: var(--gutter-r); width: min(394px, calc(100% - var(--gutter-l) - var(--gutter-r))); max-height: min(64%, 470px); overflow: auto; }
 
 /* in-scene labels */
 #labels { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
@@ -142,22 +163,31 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 #loading.fail .bar { display: none; }
 #loading.fail #loadText { color: var(--accent); }
 
+@media (max-width: 960px) {
+  .brand p { display: none; }
+  .tools { max-width: calc(100% - 204px); }
+}
 @media (max-width: 700px) {
   .brand { top: 10px; padding: 6px 10px 6px 6px; gap: 8px; }
   .seal { width: 32px; height: 32px; font-size: 19px; }
   .brand h1 { font-size: 16px; }
   .brand p { display: none; }
-  .tools { top: 10px; gap: 6px; max-width: 58%; }
+  .tools { top: 10px; gap: 0 6px; max-width: calc(100% - var(--gutter-l) - var(--gutter-r)); }
+  /* two rows: time and compass beside the brand, the five buttons under them */
+  .compass { order: 1; }
+  .tools-break { display: block; order: 2; flex-basis: 100%; height: 16px; }
+  .tools .view { order: 3; }
+  .tools .panes { order: 4; }
   .group button { padding: 0 9px 0 calc(9px + 0.06em); font-size: 12.5px; }
   .time-pill #btnClock { padding: 0 9px; }
   .time-sub { display: none; }
-  .clock-hud { top: 98px; height: 25.5px; padding: 0 12px 0 calc(12px + 0.05em); font-size: 11.5px; }
+  .clock-hud { top: calc(var(--tools-b, 92px) + 6px); height: 25.5px; padding: 0 12px 0 calc(12px + 0.05em); font-size: 11.5px; }
   .compass { width: 34px; height: 34px; }
   .compass svg { width: 30px; height: 30px; }
   .card { top: auto; bottom: 64px; left: var(--gutter-l); width: auto; right: var(--gutter-r); max-height: 46%; overflow: auto; }
   .shot img { aspect-ratio: 2.3 / 1; }
+  #card { max-height: calc(100% - var(--tools-b, 92px) - 72px); }
   .shot.cover img { aspect-ratio: auto; max-height: 260px; object-position: center 75%; }
-  #about { bottom: 64px; max-height: 62%; }
   .hint { bottom: 62px; font-size: 11.5px; }
   .mode { bottom: 62px; }
   .credit { bottom: 66px; font-size: 11px; }
@@ -195,11 +225,17 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
       </button>
       <button type="button" id="btnSyncTime" hidden title="恢复为宁波实时时间（UTC+8）">实时</button>
     </div>
-    <div class="group" role="group" aria-label="视图">
+    <div class="group view" role="group" aria-label="视图">
       <button type="button" id="btnLabels" aria-pressed="true">标注</button>
       <button type="button" id="btnOrbit" aria-pressed="false">环绕</button>
       <button type="button" id="btnHome">复位</button>
-      <button type="button" id="btnAbout" aria-expanded="false" aria-controls="about">说明</button>
+    </div>
+    <div class="group panes" role="group" aria-label="地点与说明">
+      <button type="button" id="btnPlaces" aria-expanded="false" aria-controls="panel">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 14.6s4.7-4.6 4.7-8.2a4.7 4.7 0 0 0-9.4 0c0 3.6 4.7 8.2 4.7 8.2Z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><circle cx="8" cy="6.4" r="1.7" fill="currentColor"/></svg>
+        地点
+      </button>
+      <button type="button" id="btnAbout" aria-expanded="false" aria-controls="panel">说明</button>
     </div>
     <button type="button" class="compass" id="btnCompass" title="指北针（点击重置正北朝向）" aria-label="重置正北朝向">
       <svg viewBox="-18 -18 36 36" aria-hidden="true">
@@ -212,6 +248,7 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
         <text id="northLbl" x="0" y="-12.6" text-anchor="middle" dominant-baseline="central" font-size="6.4" fill="var(--ink)" font-family="var(--font-display)" font-weight="700">北</text>
       </svg>
     </button>
+    <i class="tools-break" aria-hidden="true"></i>
   </div>
   <div class="clock-hud chrome" id="clockHud" hidden aria-live="polite"></div>
 
@@ -230,16 +267,26 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
     <p id="cardText"></p>
   </section>
 
-  <section class="card chrome" id="about" hidden>
-    <button type="button" class="x" id="aboutClose" aria-label="关闭">×</button>
-    <h2>关于这个模型</h2>
-    <p>模型制作：2419 沈泽厚。这是一个非官方的三维示意模型，与学校官方无关。场景由程序生成，建筑表面没有使用照片贴图。建筑的位置、尺寸与朝向是在卫星影像上按米制网格逐栋量取的；钟楼、图书馆、科教中心、宿舍、体育馆、看台等的形体与细部，对照鄞中电视台历年的无人机航拍素材（2023–2026）与 B 站 @鄞州中学WESEEIT 画面手工还原，并交叉参考了 2020 级 9 班祝琢越（@暮风WindCarve）制作的《<a href="https://www.bilibili.com/video/BV11s4y1B7x5/" target="_blank" rel="noopener">Minecraft鄞中工程</a>》（BV11s4y1B7x5）存档格局；树木位置由卫星影像识别并按实拍纠偏。地点卡片里的实拍图取自电视台素材及校刊《鄞年・思叙》创刊号封面。</p>
-    <p>触屏：单指拖动地图（左下角可切换为旋转视角），双指捏合缩放、拧转旋转，双指并排上下滑改变俯视角度，双击放大。</p>
-    <p>电脑：左键拖动旋转，右键拖动平移，滚轮朝鼠标所指的位置缩放，双击放大；键盘方向键与 W A S D 也可用。点一下场景里的标注可以飞到那个地点。场景光照默认同步宁波当地时间（UTC+8），按当地经纬度的太阳高度角与方位实时变化；直接拖拽钟楼上的时针或分针即可调节场景时间，点右上角的时间可飞至钟楼或恢复实时时间。</p>
-    <p>屋顶按 2026 年 9 月的航拍还原：光伏板只在教学楼、科教中心的部分楼、食堂和体育馆西馆等屋面上，是一排排架起来的，不是整片铺满；图书馆、钟楼、公寓楼 1–6（白色热水管与储水罐）及北侧六层宿舍（蓝色热水管与储水罐）等没有。</p>
-    <p>层数、楼名和细节难免有出入，仅供参考。河道、道路等地面要素参考 © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> 贡献者的数据。</p>
-    <p>字体：界面正文、地点标注与 3D 建筑字样使用作者制作的衍生字体 <a href="https://github.com/Mr-Drinking/Sarasa-Ui-PropDigits" target="_blank" rel="noopener">Sarasa Ui PD</a>（更纱黑体 Ui 比例数字版，基于更纱黑体、思源黑体与 Inter 制作，按页面用字子集化为 WOFF2 嵌入，遵循 <a href="https://scripts.sil.org/OFL" target="_blank" rel="noopener">SIL Open Font License 1.1</a>）；标题与印章等展示文字优先调用系统宋体 / 思源宋体。</p>
-    <p>开源协议：代码以 <a href="https://www.gnu.org/licenses/gpl-3.0.html" target="_blank" rel="noopener">GNU GPLv3</a> 发布；实拍图（署名「鄞州中学电视台（WESEEIT）」及校刊《鄞年・思叙》）与文案以 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hans" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a> 发布。项目源码见 <a href="https://github.com/Mr-Drinking/Yinzhou-High-School-3D-Campus" target="_blank" rel="noopener">GitHub</a>。</p>
+  <section class="card chrome" id="panel" hidden aria-label="地点与说明">
+    <div class="pn-head">
+      <div class="pn-tabs" role="tablist" aria-label="地点与说明">
+        <button type="button" role="tab" id="tabPlaces" aria-selected="true" aria-controls="pagePlaces">地点</button>
+        <button type="button" role="tab" id="tabAbout" aria-selected="false" aria-controls="pageAbout">说明</button>
+      </div>
+      <button type="button" class="pl-chip" id="btnWide">全景</button>
+      <button type="button" class="x" id="panelClose" aria-label="关闭">×</button>
+    </div>
+    <div id="pagePlaces" role="tabpanel" aria-labelledby="tabPlaces"></div>
+    <div id="pageAbout" role="tabpanel" aria-labelledby="tabAbout" hidden>
+      <h3>关于这个模型</h3>
+      <p>模型制作：2419 沈泽厚。这是一个非官方的三维示意模型，与学校官方无关。场景由程序生成，建筑表面没有使用照片贴图。建筑的位置、尺寸与朝向是在卫星影像上按米制网格逐栋量取的；钟楼、图书馆、科教中心、宿舍、体育馆、看台等的形体与细部，对照鄞中电视台历年的无人机航拍素材（2023–2026）与 B 站 @鄞州中学WESEEIT 画面手工还原，并交叉参考了 2020 级 9 班祝琢越（@暮风WindCarve）制作的《<a href="https://www.bilibili.com/video/BV11s4y1B7x5/" target="_blank" rel="noopener">Minecraft鄞中工程</a>》（BV11s4y1B7x5）存档格局；树木位置由卫星影像识别并按实拍纠偏。地点卡片里的实拍图取自电视台素材及校刊《鄞年・思叙》创刊号封面。</p>
+      <p>触屏：单指拖动地图（左下角可切换为旋转视角），双指捏合缩放、拧转旋转，双指并排上下滑改变俯视角度，双击放大。</p>
+      <p>电脑：左键拖动旋转，右键拖动平移，滚轮朝鼠标所指的位置缩放，双击放大；键盘方向键与 W A S D 也可用。点一下场景里的标注或底栏的地点就能飞过去，右上角的「地点」按区域列出了全部地点。场景光照默认同步宁波当地时间（UTC+8），按当地经纬度的太阳高度角与方位实时变化；直接拖拽钟楼上的时针或分针即可调节场景时间，点右上角的时间可飞至钟楼或恢复实时时间。</p>
+      <p>屋顶按 2026 年 9 月的航拍还原：光伏板只在教学楼、科教中心的部分楼、食堂和体育馆西馆等屋面上，是一排排架起来的，不是整片铺满；图书馆、钟楼、公寓楼 1–6（白色热水管与储水罐）及北侧六层宿舍（蓝色热水管与储水罐）等没有。</p>
+      <p>层数、楼名和细节难免有出入，仅供参考。河道、道路等地面要素参考 © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> 贡献者的数据。</p>
+      <p>字体：界面正文、地点标注与 3D 建筑字样使用作者制作的衍生字体 <a href="https://github.com/Mr-Drinking/Sarasa-Ui-PropDigits" target="_blank" rel="noopener">Sarasa Ui PD</a>（更纱黑体 Ui 比例数字版，基于更纱黑体、思源黑体与 Inter 制作，按页面用字子集化为 WOFF2 嵌入，遵循 <a href="https://scripts.sil.org/OFL" target="_blank" rel="noopener">SIL Open Font License 1.1</a>）；标题与印章等展示文字优先调用系统宋体 / 思源宋体。</p>
+      <p>开源协议：代码以 <a href="https://www.gnu.org/licenses/gpl-3.0.html" target="_blank" rel="noopener">GNU GPLv3</a> 发布；实拍图（署名「鄞州中学电视台（WESEEIT）」及校刊《鄞年・思叙》）与文案以 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hans" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a> 发布。项目源码见 <a href="https://github.com/Mr-Drinking/Yinzhou-High-School-3D-Campus" target="_blank" rel="noopener">GitHub</a>。</p>
+    </div>
   </section>
 
   <nav class="spots chrome" aria-label="地点"></nav>
@@ -6522,7 +6569,8 @@ function buildTrees(scene, rng, quality) {
 /* ---------- application: renderer, sky & light, camera, labels, UI ---------- */
 const $ = s => document.querySelector(s);
 /* photo: key of a still from the school TV station's drone footage (PHOTOS is injected by build.py).
-   sub: a minor spot: small label shown only from close by, no chip in the bottom bar. */
+   sub: a minor spot: small label shown only from close by. BAR picks the main places for the bottom bar; the 地点 page
+   of the panel lists every spot (PLACE_GROUPS). */
 const POIS = [
   { id: 'gate', name: '南门 · 连廊', pos: [-2, 13.5, 51.2], view: { t: [-1, 6, 48.0], d: 135, az: 0.0, el: 0.28 }, photo: 'gate', pdate: '2023.12', desc: '学校的正门，在校园南侧。一道贴着陶土板的悬空连廊横跨入口，覆浅金色直立锁边金属坡屋顶，西端顺着日丽东路斜切落地，东端接入教学楼 1。连廊下由一粗一细两处支撑托起：东侧宽墩嵌着圆形校徽与竖排「宁波市鄞州中学」中英文校名，西侧是一根细圆柱；偏左侧是一座横跨校门内外、向南北凸出连廊的红砖保安室，底下通长设银色竖栏电动伸缩门，东侧有蓝色值班篷、人行通道雨棚及紧挨教学楼 1 凸出西南楼梯间的平顶门房。穿过连廊正对中央草坪与图书馆。' },
   { id: 'tower', name: '钟楼', pos: [-33.5, 49.2, -8], view: { t: [-33, 33, -8], d: 88, az: 0.85, el: 0.16 }, photo: 'tower', pcap: '实拍 · 校刊《鄞年・思叙》创刊号候选', desc: '校园的制高点，方形红砖塔身上布满小方窗，南面与行政楼之间隔着绿树。东西两面是浅米石材方钟盘，默认同步宁波当地实时时间（UTC+8）并按太阳高度角驱动全校光影，直接拖拽钟面上的时针或分针即可调节场景时间；南北两面是浅粉石材方板上同色的浮雕校徽：细圆环里是上方仰碗、框中方块、一道横梁与两重拱形组成的篆刻风格图案，下方刻着「1952」。夜里钟盘本身不亮，只有指针和十二道刻度条发光。塔顶是开敞的平台，四面连续红砖女儿墙正中各留一道细竖缝；塔脚朝草坪开一扇拱门，西侧一道两层砖廊连通图书馆与行政楼。' },
@@ -6538,7 +6586,7 @@ const POIS = [
   { id: 'farm', name: '菜地', sub: true, pos: [-172, 5, -114.8], view: { t: [-170, 1, -115.8], d: 95, az: -2.0, el: 0.6 }, photo: 'garden', pdate: '2026 春', desc: '课间物语对面、路西的一片地。靠路是油菜花田，春天开成一片黄；往西是围着矮篱笆的菜地，四周是砖铺小路。花田北头和菜地西南各有一座木花架，再往西北是一片竹林。旁边架空楼西头的墙脚下卧着一只白色圆筒舱体。' },
   { id: 'history', name: '校史馆', pos: [-113, 10, -23], view: { t: [-113, 3, -25], d: 95, az: 0.2, el: 0.5 }, photo: 'oldhouse', pdate: '2023.12', desc: '钟楼西边花园里的一座工字形灰砖灰瓦平房：东西向南主厅、南北中脊与北端横向坡顶小翼相交，配红色窗框、深灰基座与坡面通风槽，南面门廊的山花上有一颗红星与红色雨棚。东侧草坪上立着一对石墙浮雕。' },
   { id: 'pond', name: '湖 · 水系', pos: [20, 2, -150], view: { t: [24, 0, -140], d: 190, az: 0.25, el: 0.5 }, photo: 'pond', pdate: '2023.12', desc: '校园中部的湖，湖里有三座方形石砌小岛，各种着四棵树。南岸是图书馆北面的条纹广场与亲水石阶，西岸是演播厅的木栈道；湖水向东过带白色石拱边的砖桥（东岸北侧临水立着一座穹顶小亭）连着莲池花园广场与亲水栈道，红砖铺地间嵌着浅色石材分格带，中央立着一块镶金色圆心的白色大理石圆盘雕塑，旁边草坪上卧着一块天然石板，再顺着教学楼与体育馆之间的河道向南、沿校园东南边缘流进金达南路下的涵洞。' },
-  { id: 'dorm', name: '公寓楼 1—6', pos: [162, 21, -171.6], view: { t: [170, 8, -181.6], d: 230, az: 0.45, el: 0.55 }, photo: 'dorm', pdate: '2023.12', desc: '三排对称布置的五层学生公寓（及最北侧三栋六层宿舍），南北立面截然分明：底层整层架空（砖柱、走着管线的浅色吊顶，可以直接穿行到后面庭院），外端楼梯间从庭院一侧经带雨棚的砖门斗进出；南立面从二层起整排向内凹进 1.65 米构成真实的三维生活阳台（每户由通高红砖分户墙分隔，配挑出楼板、红砖压顶栏板与金属栏杆、内凹玻璃推拉门窗、空调外机与晾晒衣物，夜晚室内灯光从凹进阳台透出）；北立面为密排窄高走廊窗并成列外挑红砖设备盒。内侧端头均设高出屋面的实砖楼梯间，西排三栋西山墙上竖写着「公寓楼 2」「公寓楼 4」「公寓楼 6」，东排三栋东山墙上竖写着「公寓楼 1」「公寓楼 3」「公寓楼 5」；1–2 排之间以一层平顶裙房相连，各排之间是铺着石板小路的草坪庭院。公寓楼 1–6 屋顶为白色保温热水管与银白色储水罐、热泵机组（北侧三栋六层宿舍楼顶则敷设亮蓝色热水管与三联蓝色储水罐）。南端与食堂之间是砖砌过街门洞，小卖部（启真教育超市）就在门洞西侧平房里；女寝入口在公寓楼 2 东端，男寝入口在公寓楼 1 西端、门洞北头。' },
+  { id: 'dorm', name: '公寓楼 1–6', pos: [162, 21, -171.6], view: { t: [170, 8, -181.6], d: 230, az: 0.45, el: 0.55 }, photo: 'dorm', pdate: '2023.12', desc: '三排对称布置的五层学生公寓（及最北侧三栋六层宿舍），南北立面截然分明：底层整层架空（砖柱、走着管线的浅色吊顶，可以直接穿行到后面庭院），外端楼梯间从庭院一侧经带雨棚的砖门斗进出；南立面从二层起整排向内凹进 1.65 米构成真实的三维生活阳台（每户由通高红砖分户墙分隔，配挑出楼板、红砖压顶栏板与金属栏杆、内凹玻璃推拉门窗、空调外机与晾晒衣物，夜晚室内灯光从凹进阳台透出）；北立面为密排窄高走廊窗并成列外挑红砖设备盒。内侧端头均设高出屋面的实砖楼梯间，西排三栋西山墙上竖写着「公寓楼 2」「公寓楼 4」「公寓楼 6」，东排三栋东山墙上竖写着「公寓楼 1」「公寓楼 3」「公寓楼 5」；1–2 排之间以一层平顶裙房相连，各排之间是铺着石板小路的草坪庭院。公寓楼 1–6 屋顶为白色保温热水管与银白色储水罐、热泵机组（北侧三栋六层宿舍楼顶则敷设亮蓝色热水管与三联蓝色储水罐）。南端与食堂之间是砖砌过街门洞，小卖部（启真教育超市）就在门洞西侧平房里；女寝入口在公寓楼 2 东端，男寝入口在公寓楼 1 西端、门洞北头。' },
   { id: 'shop', name: '小卖部', pos: [160.4, 6.4, -137.6], view: { t: [158, 2.5, -133], d: 44, az: -0.15, el: 0.28 }, photo: 'shop', pdate: '2026.11', desc: '公寓楼门口的「启真教育超市」。最南一排公寓楼之间的连接体为一层平房，前檐是一道冲孔陶土饰面的宽平弧形拱楣，拱下内凹的红砖墙上开满三组深凹方孔、挂着蓝黄小牌，三级浅灰花岗岩台阶通长；两端各有一扇一样的玻璃双开门，挂着防尘透明门帘，左门上方是深蓝底金字「启真教育超市」招牌，右门上方是一块小蓝牌。紧挨着它西侧是女寝入口；东边是跨在校内道路上的砖砌过街门洞，北半是通往男生宿舍的过道，过道东侧是一间玻璃墙的水果店（侧门开向过道，朝路一面是大块菱形砖花格）；南半的窄洞里，两台自动售货机背靠另一块朝路的菱形砖花格并排立着。门洞下是密排金属条吊顶，路上摆着花岗岩圆球路障。路南从门洞沿食堂北附楼西墙往南是一段有顶回廊，再往南接食堂西侧的底层柱廊直到双层桥。门洞东面路边是一间粉色的垃圾房。' },
   { id: 'dormf', name: '女寝入口', sub: true, pos: [148.2, 4.2, -134.8], view: { t: [150, 2, -131], d: 46, az: 0.25, el: 0.42 }, photo: 'dormf', pdate: '2024.09', desc: '女生寝室入口，位于公寓楼 2 东端实砖楼梯间底层（上方整面红砖墙排布着四行小方窗），宽阔的深色玻璃门厅整体内缩在二层砖墙荫蔽之下、门前围着低矮绿篱，紧挨着启真教育超市拱门西侧。' },
   { id: 'dormm', name: '男寝入口', sub: true, pos: [172.0, 6.8, -134.0], view: { t: [170, 2, -131.6], d: 48, az: -0.4, el: 0.42 }, photo: 'dormm', pdate: '2026.11', desc: '男生寝室入口，位于公寓楼 1 西端实砖楼梯间底层：从路上走进过街门洞北半的过道，尽头就是门头写着「男生宿舍」的深色玻璃门厅，过道东侧是玻璃墙的水果店。与女寝入口对称同型，上方砖墙排布着小方窗。' },
@@ -6562,6 +6610,17 @@ const POIS = [
   { id: 'pgate', name: '停车场出入口', sub: true, pos: [245.5, 5, 124.5], view: { t: [242, 1, 126], d: 84, az: 0.9, el: 0.6 }, photo: 'pgate', pdate: '2026.09', desc: '停车场通金达南路的车辆出入口，有一间岗亭。' },
   { id: 'lqschool', name: '蓝青学校', pos: [28, 24, -223.5], view: { t: [40, 8, -253.5], d: 260, az: 0.2, el: 0.6 }, photo: 'lqschool', pdate: '2026.09', desc: '湖北岸相邻的蓝青学校，与鄞州中学同期建成，同样是红砖建筑；两校之间在公寓楼东西两侧校道及西北跨河红砖拱桥上设有三道黑色竖杆分隔门。', minor: true }
 ];
+/* the 地点 page of the panel in the top right corner: areas in tour order, places in each roughly as they lie on the
+   ground. A spot left out here still shows, under 其他. */
+const PLACE_GROUPS = [
+  ['校门', ['gate', 'egate', 'segate']],
+  ['中轴', ['lawn', 'tower', 'admin', 'history', 'lib', 'fountain', 'pond']],
+  ['教学', ['teach', 'lab', 'keyi', 'studio', 'farm']],
+  ['生活', ['dorm', 'dormf', 'dormm', 'shop', 'fruit', 'vending', 'canteen', 'bridge2', 'bakery']],
+  ['运动', ['gym', 'field', 'fengyu', 'bball', 'volley', 'futsal', 'tennisw', 'tennise', 'bars', 'bars2']],
+  ['周边', ['parking', 'pgate', 'lqschool']]
+];
+const BAR = ['gate', 'tower', 'lib', 'teach', 'lab', 'keyi', 'dorm', 'canteen', 'gym', 'field'];   // the bottom bar: the main places only
 const HOME = { t: [-1, 4, 22], d: 162, az: 0, el: 0.42, fov: 44 };                       // centred on the middle of 南门, zoomed in clear of south towers
 const WIDE = { t: [120, 0, -130], d: 900, az: 0.5, el: 0.7 };
 const CLOCK_VIEW = { t: [-29.5, 38.5, -8], d: 46, az: 1.15, el: 0.18 };               // close-up of the clock tower east face for hand dragging
@@ -6719,8 +6778,14 @@ function startApp(saved) {
     const el = $('#clockHud'); if (!el) return;
     clearTimeout(hudTimer); hudTimer = null;
     if (!txt) { el.hidden = true; el.classList.remove('active'); return; }
-    el.textContent = txt; el.classList.toggle('active', Boolean(active)); el.hidden = false;
+    el.textContent = txt; el.classList.toggle('active', Boolean(active)); el.hidden = false; placeHud(el);
     if (autoHideMs) hudTimer = setTimeout(() => { hudTimer = null; if (!clockDrag && !clockHover) { el.hidden = true; el.classList.remove('active'); } }, autoHideMs);
+  }
+  /* centred in the gap between the brand and the toolbar; where the two leave too little room, just under them */
+  function placeHud(el) {
+    el.style.top = '';
+    const h = el.getBoundingClientRect(), t = $('.tools').getBoundingClientRect(), b = $('.brand').getBoundingClientRect();
+    if (h.top < t.bottom && (h.right + 8 > t.left || h.left - 8 < b.right)) el.style.top = Math.round(Math.max(t.bottom, b.bottom) - app.getBoundingClientRect().top + 8) + 'px';
   }
   function updateClockHands(minutes) {
     if (!dyn.clockHands) return;
@@ -7281,7 +7346,8 @@ function startApp(saved) {
   }
   function selectPoi(id) {
     const p = POIS.find(q => q.id === id); state.poi = id; hideHint();
-    document.querySelectorAll('.spots button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.poi === id)));
+    document.querySelectorAll('.spots [data-poi], #pagePlaces [data-poi]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.poi === id)));
+    if (!roomy()) setPanel(false);                                    // on a smaller screen the panel gives way to the place and its card
     labelEls.forEach(L => L.el.classList.toggle('sel', L.p.id === id));
     const card = $('#card');
     if (!p) { card.hidden = true; return; }
@@ -7342,10 +7408,52 @@ function startApp(saved) {
       if (Math.abs(e.deltaY) >= Math.abs(e.deltaX)) { e.preventDefault(); spots.scrollLeft += e.deltaY; }
     }, { passive: false });
   })();
-  const mkSpot = (label, fn, poi) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = label; if (poi) b.dataset.poi = poi; b.setAttribute('aria-pressed', 'false'); b.addEventListener('click', fn); spots.appendChild(b); return b; };
-  mkSpot('航拍视角', () => { selectPoi(null); flyTo(HOME); });
-  mkSpot('全景', () => { selectPoi(null); flyTo(WIDE); });
-  POIS.filter(p => !p.sub).forEach(p => mkSpot(p.name.replace(' · ', '·'), () => selectPoi(p.id), p.id));
+  const chip = (p, cls) => { const b = document.createElement('button'); b.type = 'button'; if (cls) b.className = cls; b.textContent = p.name.replace(' · ', '·'); b.dataset.poi = p.id; b.setAttribute('aria-pressed', 'false'); b.addEventListener('click', () => selectPoi(p.id)); return b; };
+  const byId = new Map(POIS.map(p => [p.id, p]));
+  BAR.forEach(id => { if (byId.has(id)) spots.appendChild(chip(byId.get(id))); });
+
+  /* the panel in the top right corner, two pages opened from the two buttons side by side in the toolbar: 地点 lists
+     every place grouped by area, 说明 holds the notes. A wide screen keeps it open beside the place card, so one click
+     hops to the next place; on anything smaller it folds away once a place is picked or the scene is touched. */
+  const panel = $('#panel'), btnPlaces = $('#btnPlaces'), btnAbout = $('#btnAbout');
+  let page = 'places';
+  function roomy() { return app.clientWidth >= 1080; }
+  function setPanel(open, which, focus) {
+    if (which) page = which;
+    panel.hidden = !open;
+    btnPlaces.setAttribute('aria-expanded', String(open && page === 'places')); btnAbout.setAttribute('aria-expanded', String(open && page === 'about'));
+    $('#tabPlaces').setAttribute('aria-selected', String(page === 'places')); $('#tabAbout').setAttribute('aria-selected', String(page === 'about'));
+    $('#pagePlaces').hidden = page !== 'places'; $('#pageAbout').hidden = page !== 'about'; $('#btnWide').hidden = page !== 'places';
+    if (!open) return;
+    hideHint(); fitTools();
+    const sel = page === 'places' && $('#pagePlaces [aria-pressed="true"]');
+    panel.scrollTop = sel ? Math.max(0, sel.offsetTop - panel.clientHeight / 2) : 0;
+    if (focus) (sel || $(page === 'places' ? '#pagePlaces button' : '#tabAbout')).focus({ preventScroll: true });
+  }
+  (function () {
+    const listed = new Set(), list = $('#pagePlaces');
+    PLACE_GROUPS.forEach(g => g[1].forEach(id => listed.add(id)));
+    const groups = PLACE_GROUPS.concat([['其他', POIS.filter(p => !listed.has(p.id)).map(p => p.id)]]);
+    for (const [area, ids] of groups) {
+      const here = ids.filter(id => byId.has(id)); if (!here.length) continue;
+      const row = document.createElement('div'); row.className = 'pl-row'; row.setAttribute('role', 'group'); row.setAttribute('aria-label', area);
+      const h = document.createElement('h3'); h.textContent = area; h.setAttribute('aria-hidden', 'true');
+      const chips = document.createElement('div'); chips.className = 'pl-chips';
+      here.forEach(id => chips.appendChild(chip(byId.get(id), 'pl-chip')));
+      row.appendChild(h); row.appendChild(chips); list.appendChild(row);
+    }
+  })();
+  const openPage = which => e => setPanel(panel.hidden || page !== which, which, e.detail === 0);
+  btnPlaces.addEventListener('click', openPage('places')); btnAbout.addEventListener('click', openPage('about'));
+  $('#tabPlaces').addEventListener('click', () => setPanel(true, 'places')); $('#tabAbout').addEventListener('click', () => setPanel(true, 'about'));
+  $('#panelClose').addEventListener('click', e => { setPanel(false); if (e.detail === 0) (page === 'places' ? btnPlaces : btnAbout).focus(); });
+  $('#btnWide').addEventListener('click', () => { selectPoi(null); flyTo(WIDE); });
+  for (const el of [canvas, labelBox]) el.addEventListener('pointerdown', () => { if (!panel.hidden && !roomy()) setPanel(false); });
+  /* the toolbar takes one row on a computer and two on a phone: the panel, and on a phone the place card and the clock
+     hint, keep clear of its bottom edge */
+  function fitTools() { app.style.setProperty('--tools-b', Math.round($('.tools').getBoundingClientRect().bottom - app.getBoundingClientRect().top) + 'px'); }
+  if (window.ResizeObserver) new ResizeObserver(fitTools).observe($('.tools')); else window.addEventListener('resize', fitTools);
+  fitTools();
   $('#btnClock').addEventListener('click', () => { selectPoi(null); flyTo(CLOCK_VIEW, 1.35); showClockHud('拖拽钟楼上的时针或分针调节场景时间', false, 3600); });
   $('#btnSyncTime').addEventListener('click', () => syncLiveTime(false));
   $('#quickMap').addEventListener('click', () => setTouchMode('map', true));
@@ -7355,9 +7463,10 @@ function startApp(saved) {
   $('#btnHome').addEventListener('click', () => { selectPoi(null); flyTo(HOME); });
   $('#btnCompass').addEventListener('click', () => { flyTo({ t: [cam.t.x, cam.t.y, cam.t.z], d: cam.d, az: 0, el: cam.el, fov: cam.fov }, 0.7); });
   $('#cardClose').addEventListener('click', () => selectPoi(null));
-  $('#btnAbout').addEventListener('click', () => { const a = $('#about'); a.hidden = !a.hidden; if (!a.hidden) hideHint(); $('#btnAbout').setAttribute('aria-expanded', String(!a.hidden)); });
-  $('#aboutClose').addEventListener('click', () => { $('#about').hidden = true; $('#btnAbout').setAttribute('aria-expanded', 'false'); });
-  window.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#about').hidden) { $('#about').hidden = true; $('#btnAbout').setAttribute('aria-expanded', 'false'); } });
+  window.addEventListener('keydown', e => {
+    if (e.key !== 'Escape' || panel.hidden) return;
+    const back = panel.contains(document.activeElement); setPanel(false); if (back) (page === 'places' ? btnPlaces : btnAbout).focus();
+  });
 
   let prScale = 1, slowFrames = 0;
   let sizeKey = '';
